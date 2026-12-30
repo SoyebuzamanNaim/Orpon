@@ -196,14 +196,8 @@ test.describe("P3–P5 isolated community UI", () => {
       .getByLabel("Editable description", { exact: true })
       .fill("Manually written synthetic books description.");
     await page
-      .getByLabel("Draft title", { exact: true })
-      .fill("Synthetic unused books");
-    await page
       .getByLabel("Draft category", { exact: true })
       .selectOption("BOOKS");
-    await page
-      .getByLabel("Non-sensitive facts for the suggestion", { exact: true })
-      .fill("Unused school books in fictional packaging.");
     await page
       .getByRole("button", {
         name: "Request AI writing suggestion",
@@ -380,11 +374,14 @@ test.describe("P3 and P5 contract boundaries", () => {
           receiptReads += 1;
           await success(route, {
             allocationId: recordId,
+            listingId: partnerId,
+            donorUserId: individualSession.userId,
+            recipientUserId: organizationId,
+            notice: "Synthetic confirmation; no tax certification.",
             batchId: null,
             quantity: 3,
             unit: "UNIT",
             confirmedAt: timestamp,
-            state: "CONFIRMED",
             synthetic: true,
           });
           return true;
@@ -478,6 +475,8 @@ test.describe("P3 and P5 contract boundaries", () => {
           await success(route, {
             description: "Fictional new books, as described by the donor.",
             category: "BOOKS",
+            reviewRequired: true,
+            provider: "GROQ",
           });
           return true;
         }
@@ -486,14 +485,8 @@ test.describe("P3 and P5 contract boundaries", () => {
     });
     await page.goto("/portal/templates");
     await page
-      .getByLabel("Draft title", { exact: true })
-      .fill("Synthetic unused books");
-    await page
       .getByLabel("Draft category", { exact: true })
       .selectOption("BOOKS");
-    await page
-      .getByLabel("Non-sensitive facts for the suggestion", { exact: true })
-      .fill("Unused fictional books.");
     await page
       .getByRole("button", {
         name: "Request AI writing suggestion",
@@ -504,8 +497,8 @@ test.describe("P3 and P5 contract boundaries", () => {
       page.getByLabel("Editable description", { exact: true }),
     ).toHaveValue("Fictional new books, as described by the donor.");
     await page
-      .getByLabel("Non-sensitive facts for the suggestion", { exact: true })
-      .fill("The donor corrected these fictional facts.");
+      .getByLabel("Draft item condition", { exact: true })
+      .selectOption("NEW");
     await expect(
       page.getByLabel("Editable description", { exact: true }),
     ).toHaveValue("");
@@ -513,8 +506,8 @@ test.describe("P3 and P5 contract boundaries", () => {
       .getByLabel("Editable description", { exact: true })
       .fill("A newly reviewed manual description.");
     await page
-      .getByLabel("Draft title", { exact: true })
-      .fill("A corrected synthetic title");
+      .getByLabel("Draft unit", { exact: true })
+      .selectOption("PACK");
     await expect(
       page.getByLabel("Editable description", { exact: true }),
     ).toHaveValue("A newly reviewed manual description.");

@@ -3,7 +3,7 @@ import { API_BASE, IdSchema, PaginationQuerySchema, TimestampSchema, pageSchema,
 import { CategorySchema, CreateDonationInputSchema, DonationSchema, QuantitySchema, UnitSchema } from "./rescue";
 import { SafeTemplateSchema } from "./coordination";
 
-export const ENHANCEMENTS_CONTRACT_REVISION = "1.0.0-p5" as const;
+export const ENHANCEMENTS_CONTRACT_REVISION = "1.1.0-completion" as const;
 const Reason = z.string().trim().min(3).max(1000);
 const Amount = z.number().nonnegative().max(1_000_000).multipleOf(0.001);
 const FoodCategory = z.enum(["PACKAGED_FOOD", "PRODUCE", "PREPARED_FOOD"]);
@@ -37,6 +37,7 @@ export const enhancementEndpoints = {
   sponsorOfferAction: { method: "POST", path: `${API_BASE}/sponsor-offers/{id}/actions`, input: SponsorOfferActionSchema, output: successSchema(SponsorOfferSchema) },
   listListingTemplates: { method: "GET", path: `${API_BASE}/listing-templates`, query: PaginationQuerySchema, output: pageSchema(ListingTemplateSchema) },
   createListingTemplate: { method: "POST", path: `${API_BASE}/listing-templates`, input: ListingTemplateInputSchema, output: successSchema(ListingTemplateSchema) },
+  getListingTemplate: { method: "GET", path: `${API_BASE}/listing-templates/{id}`, output: successSchema(ListingTemplateSchema) },
   createTemplateDraft: { method: "POST", path: `${API_BASE}/listing-templates/{id}/create-draft`, input: CreateDonationInputSchema, output: successSchema(DonationSchema) },
   listMembers: { method: "GET", path: `${API_BASE}/organizations/{id}/members`, query: PaginationQuerySchema, output: pageSchema(TeamMemberSchema) },
   inviteMember: { method: "POST", path: `${API_BASE}/organizations/{id}/members`, input: z.strictObject({ userId: IdSchema, role: z.literal("STAFF") }), output: successSchema(TeamMemberSchema) },

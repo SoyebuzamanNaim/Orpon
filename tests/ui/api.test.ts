@@ -164,6 +164,8 @@ describe("browser request transport and frozen rescue input", () => {
   });
 });
 
+const report = { organizationId: id, from: "2026-12-01T00:00:00.000Z", to: "2027-01-01T00:00:00.000Z" };
+
 describe("authorized CSV download", () => {
   it("returns a blob only for a successful CSV representation", async () => {
     const fetcher = vi
@@ -175,7 +177,7 @@ describe("authorized CSV download", () => {
       );
     vi.stubGlobal("fetch", fetcher);
     expect(
-      await (await fetchImpactCsv({ organizationId: id })).text(),
+      await (await fetchImpactCsv(report)).text(),
     ).toContain("UNIT,2");
     expect(fetcher.mock.calls[0][1]).toMatchObject({
       credentials: "same-origin",
@@ -200,7 +202,7 @@ describe("authorized CSV download", () => {
           ),
         ),
     );
-    await expect(fetchImpactCsv()).rejects.toMatchObject({
+    await expect(fetchImpactCsv(report)).rejects.toMatchObject({
       code: "FORBIDDEN",
       status: 403,
     });
@@ -216,7 +218,7 @@ describe("authorized CSV download", () => {
           }),
         ),
     );
-    await expect(fetchImpactCsv()).rejects.toMatchObject({
+    await expect(fetchImpactCsv(report)).rejects.toMatchObject({
       code: "INVALID_RESPONSE",
     });
   });

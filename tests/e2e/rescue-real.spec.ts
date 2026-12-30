@@ -293,6 +293,17 @@ test.describe("P2 real disposable synthetic rescue browser journey", () => {
         .click();
       await checked(await schedule, 200);
 
+      await volunteer.page.goto("/portal/availability");
+      await volunteer.page.getByLabel("Start time", { exact: true }).fill(localTime(-5));
+      await volunteer.page.getByLabel("End time", { exact: true }).fill(localTime(30));
+      await volunteer.page.getByLabel("Service area", { exact: true }).fill("Demo North");
+      await volunteer.page.getByLabel("Resource category", { exact: true }).selectOption("BOOKS");
+      await volunteer.page.getByLabel("Capacity unit", { exact: true }).selectOption("UNIT");
+      await volunteer.page.getByLabel("Carrying quantity", { exact: true }).fill("10");
+      const availability = mutation(volunteer.page, "/api/v1/availability");
+      await volunteer.page.getByRole("button", { name: "Add availability", exact: true }).click();
+      await checked(await availability, 201);
+
       await volunteer.page.goto(`/portal/tasks/${taskId}`);
       await volunteer.page
         .getByLabel("Task action", { exact: true })

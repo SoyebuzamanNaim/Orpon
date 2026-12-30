@@ -1,8 +1,7 @@
 import { z } from "zod";
+import { ReportQuerySchema } from "@/contracts/enhancements";
 import {
   ErrorEnvelopeSchema,
-  IdSchema,
-  TimestampSchema,
   foundationEndpoints as endpoints,
 } from "@/contracts";
 
@@ -172,13 +171,7 @@ export { request as requestEndpoint };
 export async function fetchImpactCsv(
   query: { organizationId?: string; from?: string; to?: string } = {},
 ): Promise<Blob> {
-  const filters = z
-    .strictObject({
-      organizationId: IdSchema.optional(),
-      from: TimestampSchema.optional(),
-      to: TimestampSchema.optional(),
-    })
-    .safeParse(query);
+  const filters = ReportQuerySchema.safeParse(query);
   if (!filters.success)
     throw new ApiRequestError(
       "Check the report scope and dates.",
@@ -202,7 +195,7 @@ export async function fetchImpactCsv(
       "Reconnect before requesting the current report.",
       "OFFLINE",
     );
-  const params = new URLSearchParams({ format: "CSV" });
+  const params = new URLSearchParams();
   for (const [key, value] of Object.entries(filters.data))
     if (value) params.set(key, value);
   let response: Response;

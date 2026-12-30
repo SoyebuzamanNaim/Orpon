@@ -10,6 +10,7 @@ import {
   IdSchema,
   type DonationDTO,
 } from "@/contracts";
+import { enhancementEndpoints, ListingTemplateSchema } from "@/contracts/enhancements";
 import { coordinationEndpoints } from "@/contracts/coordination";
 import { Button, Field, LoadingState, Notice, Status } from "@/components/ui";
 import { ApiRequestError, requestEndpoint } from "@/lib/client/api";
@@ -41,8 +42,11 @@ function iso(value: FormDataEntryValue | null) {
 }
 
 export function DonationEditor({ id }: { id?: string }) {
+  const params = useSearchParams();
+  const templateId = params.get("templateId");
+  const [template, setTemplate] = useState<z.output<typeof ListingTemplateSchema> | null>(null);
   const [initial, setInitial] = useState<DonationDTO | null>(null);
-  const [loading, setLoading] = useState(Boolean(id));
+  const [loading, setLoading] = useState(Boolean(id || templateId));
   const [error, setError] = useState("");
   useEffect(() => {
     let alive = true;
@@ -61,12 +65,14 @@ export function DonationEditor({ id }: { id?: string }) {
             setLoading(false);
           }
         });
-    return () => {
-      alive = false;
-    };
-  }, [id]);
+    else if (templateId)
+      void requestEndpoint(enhancementEndpoints.getListingTemplate, { id: templateId }).then((result) => {
+        if (alive) { setTemplate(result.data); setLoading(false); }
+      }).catch((failure) => { if (alive) { setError(serviceError(failure)); setLoading(false); } });
+    return () => { alive = false; };
+  }, [id, templateId]);
   if (loading) return <LoadingState />;
-  if (id && !initial)
+  if ((id && !initial) || (templateId && !template))
     return (
       <section className="stack">
         <h1>Donation unavailable</h1>
@@ -88,19 +94,19 @@ export function DonationEditor({ id }: { id?: string }) {
         <Link href={`/donations/${initial.id}`}>View donation</Link>
       </section>
     );
-  return <DonationForm key={id ?? "new"} initial={initial} />;
+  return <DonationForm key={id ?? templateId ?? "new"} initial={initial} template={template} />;
 }
 
-function DonationForm({ initial }: { initial: DonationDTO | null }) {
+function DonationForm({ initial, template }: { initial: DonationDTO | null; template: z.output<typeof ListingTemplateSchema> | null }) {
   const { session, activeOrganizationId } = useSession();
   const router = useRouter();
   const params = useSearchParams();
   const recurrenceReference = params.get("recurrenceId");
-  const [kind, setKind] = useState<"FOOD" | "ITEM">(initial?.kind ?? "ITEM");
+  const [kind, setKind] = useState<"FOOD" | "ITEM">(initial?.kind ?? template?.template.kind ?? "ITEM");
   const [source, setSource] = useState(
     initial?.food?.source ?? "HOUSEHOLD_PACKAGED",
   );
-  const [unit, setUnit] = useState(initial?.unit ?? "UNIT");
+  const [unit, setUnit] = useState(initial?.unit ?? template?.template.unit ?? "UNIT");
   const [review, setReview] = useState<DonationInput | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -227,7 +233,10 @@ function DonationForm({ initial }: { initial: DonationDTO | null }) {
     setBusy(true);
     setError("");
     try {
-      if (!initial && recurrenceReference) {
+      if (!initial && template) {
+        const result = await requestEndpoint(enhancementEndpoints.createTemplateDraft, { id: template.id, body: review });
+        setSaved(result.data);
+      } else if (!initial && recurrenceReference) {
         const recurrenceId = IdSchema.safeParse(recurrenceReference);
         if (!recurrenceId.success)
           throw new ApiRequestError(
@@ -340,7 +349,7 @@ function DonationForm({ initial }: { initial: DonationDTO | null }) {
             <Field label="Offer for">
               <select
                 name="organizationId"
-                defaultValue={initial ? "" : activeOrganizationId}
+                defaultValue={initial ? "" : template ? template.organizationId ?? "" : activeOrganizationId}
               >
                 <option value="">Myself</option>
                 {session?.memberships
@@ -363,7 +372,7 @@ function DonationForm({ initial }: { initial: DonationDTO | null }) {
               name="title"
               minLength={3}
               maxLength={160}
-              defaultValue={initial?.title}
+              defaultValue={initial?.title ?? template?.template.title}
               required
               placeholder="What are you sharing?"
             />
@@ -377,7 +386,7 @@ function DonationForm({ initial }: { initial: DonationDTO | null }) {
               name="description"
               minLength={3}
               maxLength={3000}
-              defaultValue={initial?.description}
+              defaultValue={initial?.description ?? template?.template.description}
               required
             />
           </Field>
@@ -389,6 +398,7 @@ function DonationForm({ initial }: { initial: DonationDTO | null }) {
                 defaultValue={
                   initial?.kind === kind
                     ? initial.category
+                    : template?.template.kind === kind ? template.template.category
                     : kind === "FOOD"
                       ? "PACKAGED_FOOD"
                       : "HOUSEHOLD"
@@ -438,7 +448,7 @@ function DonationForm({ initial }: { initial: DonationDTO | null }) {
               <Field label="Condition">
                 <select
                   name="condition"
-                  defaultValue={initial?.condition ?? "GOOD"}
+                  defaultValue={initial?.condition ?? template?.template.condition ?? "GOOD"}
                 >
                   <option value="NEW">New</option>
                   <option value="GOOD">Good</option>

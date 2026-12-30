@@ -1,7 +1,5 @@
 import { z } from "zod";
 import {
-  IdSchema,
-  TimestampSchema,
   pageSchema,
   successSchema,
 } from "@/contracts";
@@ -39,90 +37,23 @@ export {
   recurrenceSchema,
 };
 
-// P3/P4 schemas above are imported from Naim's executable contracts. The
-// remaining defensive P5 presentation schemas implement the documented baseline
-// locally until Naim publishes its executable enhancement contract.
-const text = z.string().max(5000);
-const count = z.number().finite().nonnegative();
-const actions = z.array(z.string().max(60)).max(30).default([]);
-export const wasteRecordSchema = z.object({
-  id: IdSchema,
-  date: z.iso.date(),
-  category: text,
-  unit: text,
-  produced: count,
-  surplus: count,
-  rescued: count,
-  discarded: count,
-  basis: z.enum(["MEASURED", "DECLARED"]),
-  synthetic: z.boolean(),
-});
-export const wasteAnalyticsSchema = z.object({
-  period: text,
-  synthetic: z.boolean(),
-  rows: z.array(
-    z.object({
-      date: text,
-      category: text,
-      unit: text,
-      produced: count,
-      surplus: count,
-      rescued: count,
-      discarded: count,
-      basis: text,
-    }),
-  ),
-});
-export const sponsorSchema = z.object({
-  id: IdSchema,
-  organizationId: IdSchema,
-  type: z.enum(["TRANSPORT", "PACKAGING", "EQUIPMENT", "STORAGE", "VENUE"]),
-  description: text,
-  quantity: count,
-  unit: text,
-  availableFrom: TimestampSchema,
-  availableUntil: TimestampSchema,
-  state: z.enum([
-    "AVAILABLE",
-    "OFFERED",
-    "ACCEPTED",
-    "PLEDGED",
-    "FULFILLED",
-    "CANCELLED",
-  ]),
-  eligibleActions: actions,
-});
-export const templateSchema = z.object({
-  id: IdSchema,
-  title: text,
-  category: text,
-  description: text,
-  unit: text,
-  eligibleActions: actions,
-});
-export const memberSchema = z.object({
-  id: IdSchema,
-  userId: IdSchema,
-  displayName: text,
-  role: z.enum(["OWNER", "STAFF"]),
-  state: z.enum(["PENDING", "ACTIVE", "REVOKED"]),
-  eligibleActions: actions,
-});
-export const receiptSchema = z.object({
-  allocationId: IdSchema,
-  batchId: IdSchema.nullable(),
-  quantity: count,
-  unit: text,
-  confirmedAt: TimestampSchema,
-  state: z.literal("CONFIRMED"),
-  synthetic: z.boolean(),
-});
-export const aiDraftSchema = z.object({ description: text, category: text });
-export const draftReferenceSchema = z.object({
-  id: IdSchema,
-  status: z.literal("DRAFT"),
-});
-export const acknowledgementSchema = z.object({ id: IdSchema });
+// Presentation and transport share the executable enhancement contracts.
+export {
+  WasteRecordSchema as wasteRecordSchema,
+  WasteAnalyticsSchema as wasteAnalyticsSchema,
+  SponsorOfferSchema as sponsorSchema,
+  ListingTemplateSchema as templateSchema,
+  TeamMemberSchema as memberSchema,
+  ReceiptSchema as receiptSchema,
+  AiListingSuggestionSchema as aiDraftSchema,
+} from "@/contracts/enhancements";
+import {
+  WasteRecordSchema as wasteRecordSchema,
+  SponsorOfferSchema as sponsorSchema,
+  ListingTemplateSchema as templateSchema,
+  TeamMemberSchema as memberSchema,
+  enhancementEndpoints,
+} from "@/contracts/enhancements";
 
 export const communityPages = {
   partnerships: pageSchema(partnershipSchema),
@@ -154,6 +85,7 @@ function frozenEndpoint(path: string, method: string) {
   return [
     ...Object.values(partnershipEndpoints),
     ...Object.values(coordinationEndpoints),
+    ...Object.values(enhancementEndpoints),
   ].find(
     (endpoint) =>
       endpoint.method === method &&

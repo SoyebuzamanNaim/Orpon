@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { z } from "zod";
-import { IdSchema, TimestampSchema, successSchema } from "@/contracts";
+import { IdSchema, successSchema } from "@/contracts";
+import {
+  AiListingInputSchema, ListingTemplateInputSchema, SponsorOfferInputSchema,
+  WasteInputSchema, enhancementEndpoints,
+} from "@/contracts/enhancements";
 import { Button, Field, Notice, Status } from "@/components/ui";
 import {
   aiDraftSchema,
   communityPages,
   communityWrite,
-  draftReferenceSchema,
   memberSchema,
   receiptSchema,
   sponsorSchema,
@@ -40,37 +42,15 @@ import {
 import { ImpactPage } from "./impact";
 
 const analyticsEnvelope = successSchema(wasteAnalyticsSchema);
-const wasteInput = z
-  .strictObject({
-    date: z.iso.date(),
-    category: z.enum(categories),
-    unit: z.enum(units),
-    produced: z.number().nonnegative(),
-    surplus: z.number().nonnegative(),
-    rescued: z.number().nonnegative(),
-    discarded: z.number().nonnegative(),
-    basis: z.enum(["MEASURED", "DECLARED"]),
-  })
-  .refine(
-    (value) =>
-      value.surplus <= value.produced &&
-      value.rescued + value.discarded <= value.surplus,
-    "Surplus cannot exceed production, and rescued plus discarded cannot exceed surplus.",
-  )
-  .refine(
-    (value) =>
-      ["KG", "L"].includes(value.unit) ||
-      [value.produced, value.surplus, value.rescued, value.discarded].every(
-        Number.isInteger,
-      ),
-    "Counted units require whole production, surplus, rescued and discarded quantities.",
-  );
+const wasteInput = WasteInputSchema;
+const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const defaultPeriod = () => ({ from: `${today().slice(0, 4)}-01-01`, to: today() });
 
 export function Analytics() {
   const { activeOrganizationId, session } = useSession();
-  const [start, setStart] = useState("");
-  const [end, setEnd] = useState("");
-  const [period, setPeriod] = useState<{ start?: string; end?: string }>({});
+  const [start, setStart] = useState(defaultPeriod().from);
+  const [end, setEnd] = useState(defaultPeriod().to);
+  const [period, setPeriod] = useState(defaultPeriod);
   const [cursor, setCursor] = useState<string>();
   const records = useResource(
     `/organizations/${encoded(activeOrganizationId || "unselected")}/waste-records`,
@@ -108,13 +88,14 @@ export function Analytics() {
             onSubmit={(event) => {
               event.preventDefault();
               if (start && end && start > end) return;
-              setPeriod({ start: start || undefined, end: end || undefined });
+              setPeriod({ from: start, to: end });
               setCursor(undefined);
             }}
           >
             <Field label="Records from">
               <input
                 type="date"
+                required
                 max={end || undefined}
                 value={start}
                 onChange={(event) => setStart(event.target.value)}
@@ -123,6 +104,7 @@ export function Analytics() {
             <Field label="Records to">
               <input
                 type="date"
+                required
                 min={start || undefined}
                 value={end}
                 onChange={(event) => setEnd(event.target.value)}
@@ -135,11 +117,12 @@ export function Analytics() {
           <ResourceState {...analytics} retry={analytics.reload} />
           {analytics.data && (
             <article className="panel stack">
-              <h2>{analytics.data.data.period}</h2>
+              <h2>{analytics.data.data.from} – {analytics.data.data.to}</h2>
               {analytics.data.data.synthetic && (
                 <p className="demo-label">Synthetic demonstration data</p>
               )}
-              <WasteTable rows={analytics.data.data.rows} />
+              <WasteTable rows={analytics.data.data.weeks.map((week) => ({ ...week, date: week.week }))} />
+              {analytics.data.data.definitions.map((definition) => <p className="muted" key={definition}>{definition}</p>)}
             </article>
           )}
           <ResourceState {...records} retry={records.reload} />
@@ -159,10 +142,10 @@ export function Analytics() {
             setCursor={setCursor}
           />
           <ImpactCsvExport
-            key={`${activeOrganizationId}:${period.start}:${period.end}`}
+            key={`${activeOrganizationId}:${period.from}:${period.to}`}
             organizationId={activeOrganizationId}
-            from={period.start ? `${period.start}T00:00:00.000Z` : undefined}
-            to={period.end ? endOfUtcDate(period.end) : undefined}
+            from={period.from ? `${period.from}T00:00:00.000Z` : undefined}
+            to={period.to ? endOfUtcDate(period.to) : undefined}
           />
           <EntityForm
             key={activeOrganizationId}
@@ -375,27 +358,11 @@ const sponsorTypes = [
   "STORAGE",
   "VENUE",
 ] as const;
-const sponsorInput = z
-  .strictObject({
-    organizationId: IdSchema,
-    type: z.enum(sponsorTypes),
-    description: z.string().trim().min(5).max(2000),
-    quantity: z.number().positive().max(1000000),
-    unit: z.string().trim().min(1).max(60),
-    availableFrom: TimestampSchema,
-    availableUntil: TimestampSchema,
-  })
-  .refine(
-    (value) =>
-      Date.parse(value.availableUntil) > Date.parse(value.availableFrom) &&
-      Date.parse(value.availableUntil) > Date.now(),
-    "The end of availability must follow its start and must be in the future.",
-  );
+const sponsorInput = SponsorOfferInputSchema;
 export function Sponsor() {
   const { session, activeOrganizationId } = useSession();
   const [cursor, setCursor] = useState<string>();
   const resource = useResource("/sponsor-offers", communityPages.sponsors, {
-    organizationId: activeOrganizationId || undefined,
     cursor,
   });
   const sponsor =
@@ -417,10 +384,10 @@ export function Sponsor() {
         {resource.data?.data.map((offer) => (
           <li className="panel" key={offer.id}>
             <div className="actions">
-              <h2>{readable(offer.type)}</h2>
+              <h2>{readable(offer.category)}</h2>
               <Status>{readable(offer.state)}</Status>
             </div>
-            <p>{offer.description}</p>
+            <p>Recipient organization: <code>{offer.targetOrganizationId}</code></p>
             <p>
               {offer.quantity} {offer.unit}
             </p>
@@ -428,8 +395,12 @@ export function Sponsor() {
               {dateText(offer.availableFrom)} – {dateText(offer.availableUntil)}
             </p>
             <EntityActions
-              actions={offer.eligibleActions}
-              allowed={["OFFER", "ACCEPT", "FULFILL", "CANCEL"]}
+              actions={[
+                ...(session?.memberships.some((m) => m.organizationId === offer.targetOrganizationId && m.state === "ACTIVE") && offer.state === "OFFERED" ? ["ACCEPT"] : []),
+                ...(session?.memberships.some((m) => m.organizationId === offer.organizationId && m.state === "ACTIVE") && offer.state === "ACCEPTED" ? ["REPORT_FULFILMENT"] : []),
+                ...(session?.memberships.some((m) => m.organizationId === offer.targetOrganizationId && m.state === "ACTIVE") && offer.state === "FULFILMENT_REPORTED" ? ["CONFIRM_FULFILMENT"] : []),
+                ...(["OFFERED", "ACCEPTED"].includes(offer.state) ? ["CANCEL"] : []),
+              ]}
               path={`/sponsor-offers/${encoded(offer.id)}/actions`}
               output={sponsorSchema}
               refresh={resource.reload}
@@ -454,16 +425,15 @@ export function Sponsor() {
         output={sponsorSchema}
         fields={[
           {
-            name: "type",
+            name: "category",
             label: "Support type",
             type: "select",
             options: sponsorTypes,
             required: true,
           },
           {
-            name: "description",
-            label: "What can your organization provide?",
-            type: "textarea",
+            name: "targetOrganizationId",
+            label: "Recipient organization reference",
             required: true,
           },
           {
@@ -477,8 +447,9 @@ export function Sponsor() {
           {
             name: "unit",
             label: "Unit",
+            type: "select",
+            options: ["TRIP", "BOX", "KG", "L", "HOUR", "UNIT"],
             required: true,
-            hint: "For example boxes, vehicle trips, storage crates or venue hours. No monetary values.",
           },
           {
             name: "availableFrom",
@@ -495,8 +466,8 @@ export function Sponsor() {
         ]}
         build={(values) => ({
           organizationId: activeOrganizationId,
-          type: values.type,
-          description: values.description,
+          category: values.category,
+          targetOrganizationId: values.targetOrganizationId,
           quantity: Number(values.quantity),
           unit: values.unit,
           availableFrom: toUtc(values.availableFrom),
@@ -516,14 +487,9 @@ export function Sponsor() {
   );
 }
 
-const templateInput = z.strictObject({
-  title: z.string().trim().min(3).max(160),
-  description: z.string().trim().min(3).max(3000),
-  category: z.enum(categories),
-  unit: z.enum(units),
-});
+const templateInput = ListingTemplateInputSchema;
 export function Templates() {
-  const router = useRouter();
+  const { activeOrganizationId } = useSession();
   const [cursor, setCursor] = useState<string>();
   const resource = useResource("/listing-templates", communityPages.templates, {
     cursor,
@@ -543,30 +509,13 @@ export function Templates() {
       <ul className="record-list">
         {resource.data?.data.map((template) => (
           <li className="panel" key={template.id}>
-            <h2>{template.title}</h2>
-            <p>{template.description}</p>
-            <p className="muted">
-              {readable(template.category)} · {template.unit}
-            </p>
-            {template.eligibleActions.includes("CREATE_DRAFT") && (
-              <EntityForm
-                title="Start a fresh donation"
-                path={`/listing-templates/${encoded(template.id)}/create-draft`}
-                input={z.object({})}
-                output={draftReferenceSchema}
-                fields={[]}
-                build={() => ({})}
-                label="Create draft from template"
-                onSaved={(draft) =>
-                  router.push(`/portal/donations/${encoded(draft.id)}/edit`)
-                }
-              >
-                <p>
-                  Time-sensitive and safety information must be entered again
-                  before submission.
-                </p>
-              </EntityForm>
-            )}
+            <h2>{template.name}</h2>
+            <p>{template.template.description}</p>
+            <p className="muted">{readable(template.template.category)} · {template.template.unit}</p>
+            <Link className="button" href={`/portal/donations/new?templateId=${encoded(template.id)}`}>
+              Start a fresh donation
+            </Link>
+            <p>Enter fresh quantity, pickup times and any food safety information before saving.</p>
           </li>
         ))}
       </ul>
@@ -581,6 +530,7 @@ export function Templates() {
         input={templateInput}
         output={templateSchema}
         fields={[
+          { name: "name", label: "Template name", required: true },
           { name: "title", label: "Listing title", required: true },
           {
             name: "description",
@@ -604,10 +554,13 @@ export function Templates() {
           },
         ]}
         build={(values) => ({
-          title: values.title,
-          description: values.description,
-          category: values.category,
-          unit: values.unit,
+          name: values.name,
+          ...(activeOrganizationId ? { organizationId: activeOrganizationId } : {}),
+          template: {
+            kind: ["PACKAGED_FOOD", "PRODUCE", "PREPARED_FOOD"].includes(values.category) ? "FOOD" : "ITEM",
+            title: values.title, description: values.description, category: values.category, unit: values.unit,
+            ...(["PACKAGED_FOOD", "PRODUCE", "PREPARED_FOOD"].includes(values.category) ? {} : { condition: "GOOD" }),
+          },
         })}
         label="Save template"
         onSaved={resource.reload}
@@ -622,11 +575,7 @@ export function Templates() {
   );
 }
 
-const aiInput = z.strictObject({
-  title: z.string().trim().min(3).max(160),
-  category: z.enum(categories),
-  facts: z.string().trim().min(3).max(2000),
-});
+const aiInput = AiListingInputSchema;
 export function AiListingAssistant({
   onSuggestion,
 }: {
@@ -635,9 +584,9 @@ export function AiListingAssistant({
     category: string;
   }) => void;
 }) {
-  const [title, setTitle] = useState("");
   const [category, setCategory] = useState("");
-  const [facts, setFacts] = useState("");
+  const [unit, setUnit] = useState("UNIT");
+  const [condition, setCondition] = useState("GOOD");
   const [description, setDescription] = useState("");
   const [descriptionSource, setDescriptionSource] = useState<
     "manual" | "suggested"
@@ -663,10 +612,11 @@ export function AiListingAssistant({
     setMessage("");
     const requestGeneration = generation.current;
     try {
-      const parsed = aiInput.safeParse({ title, category, facts });
+      const food = ["PACKAGED_FOOD", "PRODUCE", "PREPARED_FOOD"].includes(category);
+      const parsed = aiInput.safeParse({ kind: food ? "FOOD" : "ITEM", category, unit, ...(food ? {} : { condition }) });
       if (!parsed.success) {
         setError(
-          parsed.error.issues[0]?.message ?? "Add a title, category and facts.",
+          parsed.error.issues[0]?.message ?? "Choose a category, unit and condition.",
         );
         return;
       }
@@ -707,22 +657,11 @@ export function AiListingAssistant({
       <h2>Optional listing writing assistant</h2>
       <p>
         Write manually at any time. If you request a suggestion, only the
-        fictional facts entered below are sent to the server-side AI service.
+        category, unit and item condition are sent to the server-side AI service.
         Never include personal details, ingredients, allergens or safety dates.
       </p>
       <form className="stack" onSubmit={suggest}>
         <div className="form-grid">
-          <Field label="Draft title">
-            <input
-              value={title}
-              maxLength={160}
-              required
-              onChange={(event) => {
-                setTitle(event.target.value);
-                invalidateSuggestion();
-              }}
-            />
-          </Field>
           <Field label="Draft category">
             <select
               value={category}
@@ -741,17 +680,8 @@ export function AiListingAssistant({
             </select>
           </Field>
         </div>
-        <Field label="Non-sensitive facts for the suggestion">
-          <textarea
-            value={facts}
-            maxLength={2000}
-            required
-            onChange={(event) => {
-              setFacts(event.target.value);
-              invalidateSuggestion();
-            }}
-          />
-        </Field>
+        <Field label="Draft unit"><select value={unit} onChange={(event) => { setUnit(event.target.value); invalidateSuggestion(); }}>{units.map((value) => <option key={value}>{value}</option>)}</select></Field>
+        {!["PACKAGED_FOOD", "PRODUCE", "PREPARED_FOOD"].includes(category) && <Field label="Draft item condition"><select value={condition} onChange={(event) => { setCondition(event.target.value); invalidateSuggestion(); }}>{["NEW", "GOOD", "FAIR"].map((value) => <option key={value}>{value}</option>)}</select></Field>}
         <div>
           <Button type="submit" variant="secondary" disabled={busy}>
             {busy ? "Requesting suggestion…" : "Request AI writing suggestion"}
@@ -788,16 +718,10 @@ export function AiListingAssistant({
   );
 }
 
-const inviteInput = z.strictObject({
-  email: z.email().max(254),
-  role: z.literal("STAFF"),
-});
-const memberActionInput = z.strictObject({
-  action: z.literal("REVOKE"),
-  reason: z.string().trim().min(3).max(1000),
-});
+const inviteInput = enhancementEndpoints.inviteMember.input;
+const memberActionInput = enhancementEndpoints.memberAction.input;
 export function Team() {
-  const { activeOrganizationId, session } = useSession();
+  const { activeOrganizationId, session, refresh } = useSession();
   const [cursor, setCursor] = useState<string>();
   const owner =
     session?.memberships.some(
@@ -818,6 +742,15 @@ export function Team() {
         Manage reviewed organization access. Team membership never grants an
         admin or food-reviewer role.
       </Heading>
+      {session?.memberships.filter((membership) => membership.state === "PENDING").map((membership) => (
+        <EntityForm key={membership.organizationId} title="Review team invitation"
+          path={`/organizations/${encoded(membership.organizationId)}/members/${encoded(session.userId)}/actions`}
+          input={memberActionInput} output={memberSchema}
+          fields={[{ name: "action", label: "Invitation decision", type: "select", options: ["ACCEPT", "REVOKE"], required: true }, { name: "reason", label: "Decision reason", required: true }]}
+          build={(values) => ({ action: values.action, reason: values.reason })} label="Confirm invitation decision" onSaved={() => { void refresh(); resource.reload(); }}>
+          <p>Organization reference: <code>{membership.organizationId}</code>. Accept only an invitation you recognize. Revoke declines the invitation.</p>
+        </EntityForm>
+      ))}
       {!activeOrganizationId ? (
         <Notice>Select an organization to manage its team.</Notice>
       ) : (
@@ -830,16 +763,16 @@ export function Team() {
           )}
           <ul className="record-list">
             {resource.data?.data.map((member) => (
-              <li className="panel" key={member.id}>
+              <li className="panel" key={member.userId}>
                 <div className="actions">
-                  <h2>{member.displayName}</h2>
+                  <h2>{member.userId}</h2>
                   <Status>{readable(member.role)}</Status>
                   <Status>{readable(member.state)}</Status>
                 </div>
-                {owner && member.eligibleActions.includes("REVOKE") && (
+                {owner && member.role === "STAFF" && member.state !== "REVOKED" && (
                   <EntityForm
                     title="Revoke team access"
-                    path={`/organizations/${encoded(activeOrganizationId)}/members/${encoded(member.id)}/actions`}
+                    path={`/organizations/${encoded(activeOrganizationId)}/members/${encoded(member.userId)}/actions`}
                     input={memberActionInput}
                     output={memberSchema}
                     fields={[
@@ -874,13 +807,12 @@ export function Team() {
             output={memberSchema}
             fields={[
               {
-                name: "email",
-                label: "Synthetic demo account email",
-                type: "email",
+                name: "userId",
+                label: "Synthetic demo account user ID",
                 required: true,
               },
             ]}
-            build={(values) => ({ email: values.email, role: "STAFF" })}
+            build={(values) => ({ userId: values.userId, role: "STAFF" })}
             label="Invite staff member"
             disabled={!owner}
             onSaved={resource.reload}
