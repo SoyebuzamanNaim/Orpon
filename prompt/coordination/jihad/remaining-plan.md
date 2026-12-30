@@ -21,3 +21,5 @@ P1 is integrated and READY. P2 contract revision `1.0.0-p2` is frozen; P2 backen
 | Handoff and release rehearsal                       | Lead                              | Per-phase evidence, proposed-contract gaps, exact branch/commit and demo script     |
 
 Public deployment, remote database work, gate updates and integration merges remain Naim-owned. Public recording/upload and submission are not claimed without actual authorized execution.
+
+Implementation complete: discovery, operations, community/business, PWA and navigation are committed at `bf66aca`, with the production validation recorded in `p06.md`. The branch subsequently consumed main through `3a4af43`, including the actual P2 backend and exact P3/P4 contracts; their initial provisional frontend shapes were replaced. P5 remains explicitly documented pending its executable contract. No READY gate is inferred from isolated tests.
