@@ -34,12 +34,13 @@ const projectId = createHash("sha256").update(`${projectUrl}:p1`).digest("hex").
 const manifestFile = `supabase/.temp/demo-accounts-${projectId}.json`;
 await readFile(manifestFile,"utf8");
 const log = await open("supabase/.temp/api-test-server.log", "w", 0o600);
-const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", "3100"], {
+function launchServer() { return spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", "3100"], {
   env, stdio: ["ignore", log.fd, log.fd],
-});
+}); }
+let server = launchServer();
 let exited = false;
 server.once("exit", () => { exited = true; });
-try {
+async function awaitReady() {
   let ready = false;
   for (let n=0;n<100;n++) {
     if (exited) throw new Error("API test server exited; inspect the ignored local server log.");
@@ -48,6 +49,9 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
   if (!ready) throw new Error("API server or its database RPC did not become ready; inspect the ignored server log.");
+}
+try {
+  await awaitReady();
   let code = 0;
   for (const file of ["foundation", "rescue", "partnership", "coordination"]) {
     const tests = spawn(process.execPath, ["--test", `tests/backend/${file}-api.integration.mjs`], {
@@ -58,6 +62,13 @@ try {
   }
   if (code !== 0) process.exitCode = 1;
   if (code === 0 && process.env.ORPON_RUN_BROWSER_TESTS === "true") {
+    // API setup logins must not exhaust the per-worker auth budget of browser journeys.
+    server.kill("SIGTERM");
+    await once(server, "exit");
+    exited = false;
+    server = launchServer();
+    server.once("exit", () => { exited = true; });
+    await awaitReady();
     const browser = spawn(process.execPath, ["node_modules/@playwright/test/cli.js", "test", "--workers=2"], {
       env: { ...env, PLAYWRIGHT_BASE_URL: appUrl, ORPON_TEST_ACCOUNT_FILE: manifestFile }, stdio: "inherit",
     });
