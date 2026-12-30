@@ -48,7 +48,7 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
   if (!ready) throw new Error("API server or its database RPC did not become ready; inspect the ignored server log.");
-  const tests = spawn(process.execPath, ["--test", "--test-concurrency=1", "tests/backend/foundation-api.integration.mjs", "tests/backend/rescue-api.integration.mjs", "tests/backend/partnership-api.integration.mjs"], {
+  const tests = spawn(process.execPath, ["--test", "--test-concurrency=1", "tests/backend/foundation-api.integration.mjs", "tests/backend/rescue-api.integration.mjs", "tests/backend/partnership-api.integration.mjs", "tests/backend/coordination-api.integration.mjs"], {
     env: { ...env, ORPON_LOCAL_API_TESTS: "true", ORPON_TEST_BASE_URL: appUrl, ORPON_TEST_ACCOUNT_FILE: manifestFile }, stdio: "inherit",
   });
   const [code] = await once(tests, "exit");
