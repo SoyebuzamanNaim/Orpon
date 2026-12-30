@@ -30,6 +30,8 @@ const env = {
 };
 const seed = spawnSync(process.execPath, ["scripts/seed-demo.mjs"], { env, stdio: "inherit" });
 if (seed.status !== 0) throw new Error("The disposable local synthetic seed failed.");
+const rerun = spawnSync(process.execPath, ["scripts/seed-demo.mjs"], { env, stdio: "inherit" });
+if (rerun.status !== 0) throw new Error("The disposable local synthetic seed was not idempotent.");
 const projectId = createHash("sha256").update(`${projectUrl}:p1`).digest("hex").slice(0,12);
 const manifestFile = `supabase/.temp/demo-accounts-${projectId}.json`;
 await readFile(manifestFile,"utf8");
@@ -70,7 +72,7 @@ try {
     server.once("exit", () => { exited = true; });
     await awaitReady();
     const browser = spawn(process.execPath, ["node_modules/@playwright/test/cli.js", "test", "--workers=2"], {
-      env: { ...env, PLAYWRIGHT_BASE_URL: appUrl, ORPON_TEST_ACCOUNT_FILE: manifestFile }, stdio: "inherit",
+      env: { ...env, PLAYWRIGHT_BASE_URL: appUrl, ORPON_TEST_ACCOUNT_FILE: manifestFile, ORPON_LOCAL_API_TESTS: "true", ORPON_PWA_TEST: "true" }, stdio: "inherit",
     });
     const [browserCode] = await once(browser, "exit");
     if (browserCode !== 0) process.exitCode = 1;
