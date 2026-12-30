@@ -34,6 +34,9 @@ jobs:
       - run: npm run db:reset:local
       - run: npm run test:db
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
       - run: npm run test:api
+        env:
+          ORPON_RUN_BROWSER_TESTS: "true"
       - if: always()
         run: npm run db:stop
