@@ -1,5 +1,5 @@
 begin;
-select plan(14);
+select plan(18);
 insert into auth.users(id,email,raw_user_meta_data) select ('a0000000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid,'p5-'||n||'@demo.orpon.test','{}'::jsonb from generate_series(1,3) n;
 insert into public.organizations(id,created_by,name,type,description,area,verification_state) values
  ('a1000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000001','Synthetic business','BUSINESS','Demo','Demo North','APPROVED'),
@@ -28,6 +28,23 @@ select is(public.orpon_enhancements('sponsorOfferAction',jsonb_build_object('id'
 select throws_ok($$select public.orpon_enhancements('sponsorOfferAction',jsonb_build_object('id',current_setting('orpon_test.offer'),'action','CONFIRM_FULFILMENT','reason','Own confirmation'))$$,'P0001','FORBIDDEN','Sponsor cannot confirm own fulfilment');
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"a0000000-0000-4000-8000-000000000001"}',true);
 select is(public.orpon_enhancements('sponsorOfferAction',jsonb_build_object('id',current_setting('orpon_test.offer'),'action','CONFIRM_FULFILMENT','reason','Independent confirmation'))->>'state','FULFILLED','Recipient independently confirms fulfilment');
+reset role;
+insert into public.listings(id,donor_user_id,kind,title,description,category,unit,quantity,status,area,latitude,longitude,pickup_point_id,pickup_start,pickup_end,cutoff,condition)
+ values('a2000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000001','ITEM','Synthetic books','Demo only','BOOKS','UNIT',1,'PUBLISHED','Demo North',23.81,90.41,'60000000-0000-4000-8000-000000000001',now()-interval '1 minute',now()+interval '2 hours',now()+interval '2 hours','GOOD');
+insert into public.claims(id,listing_id,requester_user_id,requested_quantity,quantity,state,method,confirmed_at)
+ values('a3000000-0000-4000-8000-000000000001','a2000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000002',1,1,'CONFIRMED','SELF_PICKUP',now());
+set local role authenticated;
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"a0000000-0000-4000-8000-000000000001"}',true);
+select throws_ok($$select public.orpon_enhancements('allocationReceipt','{"id":"a3000000-0000-4000-8000-000000000001"}')$$,'P0001','CONFLICT','Receipt requires a persisted impact event');
+reset role;
+insert into public.impact_events(allocation_id,donor_user_id,recipient_user_id,kind,category,unit,quantity)
+ values('a3000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000002','ITEM','BOOKS','UNIT',1);
+set local role authenticated;
+select is(public.orpon_enhancements('allocationReceipt','{"id":"a3000000-0000-4000-8000-000000000001"}')->>'unit','UNIT','Donor can view confirmed receipt with correct unit');
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"a0000000-0000-4000-8000-000000000002"}',true);
+select lives_ok($$select public.orpon_enhancements('allocationReceipt','{"id":"a3000000-0000-4000-8000-000000000001"}')$$,'Recipient can view confirmed receipt');
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"a0000000-0000-4000-8000-000000000003"}',true);
+select throws_ok($$select public.orpon_enhancements('allocationReceipt','{"id":"a3000000-0000-4000-8000-000000000001"}')$$,'P0001','NOT_FOUND','Unrelated user cannot view receipt');
 reset role;
 select * from finish();
 rollback;
