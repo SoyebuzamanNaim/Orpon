@@ -17,6 +17,22 @@ npm run dev
 
 The scaffold opens at http://localhost:3000. It does not require provider credentials. P1 authentication will require the local Supabase URL and publishable key in `.env.local`. Keep all local keys out of Git, public logs, screenshots, and chat. Never use a service-role key for browser code or normal user requests.
 
+If you already have Supabase credentials in the ignored root `.env`, Next.js
+loads them directly; preserve that file and avoid conflicting values in
+`.env.local`. Naim's existing hosted credentials passed read-only Auth and SDK
+connection checks on 31 December 2026. That verifies reachability only, not the
+hosted schema, RLS policies, or a complete authenticated workflow. No hosted
+migration was applied.
+
+Naim also requested Cloudinary. The optional server-only `CLOUDINARY_URL` entry
+is included in `.env.example`; copy the API environment variable from your
+Cloudinary product environment into the ignored `.env`. Follow the
+[Cloudinary configuration guide](https://cloudinary.com/documentation/node_integration#configure).
+Browser access was unavailable for account sign-in during setup, so Cloudinary
+credentials, connection and uploads remain unverified. No Cloudinary SDK or
+upload endpoint is installed in P0. Private verification evidence must retain
+the architecture's restricted storage/access policy.
+
 ## Disposable local database
 
 Docker must be running. The pinned Supabase CLI is a project dependency; no hosted project or remote migration is needed for P0.
