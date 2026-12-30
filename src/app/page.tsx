@@ -1,13 +1,106 @@
+import Link from "next/link";
+
 export default function Home() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center gap-6 px-6 py-16">
-      <p className="text-sm font-semibold uppercase tracking-widest">SDG 17 · Partnerships for the goals</p>
-      <h1 className="text-5xl font-semibold tracking-tight">Orpon</h1>
-      <p className="text-xl leading-relaxed">Connecting communities to share surplus food and resources.</p>
-      <p className="rounded-lg border border-current/20 p-4 leading-relaxed">
-        Development scaffold. Workflows are not available yet. This project is for synthetic
-        demonstration only; no real food distribution is enabled.
-      </p>
-    </main>
+    <div className="home-page">
+      <section className="home-hero" aria-labelledby="home-title">
+        <div className="hero-copy">
+          <p className="mission-line">A little surplus. A shared purpose.</p>
+          <h1 id="home-title">
+            Good things
+            <br />
+            go further
+            <br />
+            together.
+          </h1>
+          <p className="hero-description">
+            Bring your organization, your time or your resources. Orpon helps
+            communities build partnerships around what they can share.
+          </p>
+          <div className="actions">
+            <Link href="/register" className="button">
+              Join the community
+            </Link>
+            <Link href="/partners" className="text-link">
+              Meet the partners
+            </Link>
+          </div>
+          <p className="hero-footnote">
+            Start with an account and an organization profile.
+          </p>
+        </div>
+        <aside className="community-board" aria-label="How collaboration works">
+          <div className="board-intro">
+            <span className="board-symbol" aria-hidden="true">
+              ✳
+            </span>
+            <p>
+              More than a donation.
+              <br />
+              <strong>A connection that lasts.</strong>
+            </p>
+          </div>
+          <ol className="journey">
+            <li>
+              <span className="journey-number">1</span>
+              <div>
+                <h2>Bring what you can</h2>
+                <p>
+                  Food businesses, community groups, volunteers and individuals
+                  all have a place.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span className="journey-number">2</span>
+              <div>
+                <h2>Find common ground</h2>
+                <p>
+                  Make your service area and capabilities visible to potential
+                  partners.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span className="journey-number">3</span>
+              <div>
+                <h2>Build toward shared action</h2>
+                <p>
+                  Partnership, resource-sharing and handover workflows are
+                  planned for later phases.
+                </p>
+              </div>
+            </li>
+          </ol>
+          <div className="board-note">
+            Foundation preview · Accounts, profiles and verification
+          </div>
+        </aside>
+      </section>
+      <section className="purpose-section" aria-labelledby="purpose-title">
+        <div>
+          <p className="mission-line">Partnerships for the goals</p>
+          <h2 id="purpose-title">
+            Stronger communities
+            <br />
+            begin with each other.
+          </h2>
+        </div>
+        <div className="stack">
+          <p>
+            Orpon brings cross-sector cooperation into one shared space. Its
+            purpose is to connect surplus resources with community needs through
+            accountable, lasting collaboration.
+          </p>
+          <p className="muted">
+            This foundation preview uses synthetic data. Real prepared-food
+            operations require validated local policy and authorization.
+          </p>
+          <Link href="/safety" className="text-link">
+            Read our safety approach
+          </Link>
+        </div>
+      </section>
+    </div>
   );
 }
