@@ -93,9 +93,9 @@ describe("wire responses and public projections", () => {
     expect(foundationEndpoints.login.output.safeParse({ data: session }).success).toBe(true);
     expect(foundationEndpoints.logout.output.safeParse({ data: { sessionCleared: false } }).success).toBe(false);
   });
-  it("keeps docs honest about absent demo accounts and unimplemented APIs", () => {
+  it("keeps docs honest about absent demo accounts and pending integration", () => {
     expect(PublicDocsSchema.safeParse(publicDocs).success).toBe(true);
     expect(publicDocs.demoAccounts).toEqual([]);
-    expect(publicDocs.limitations.join(" ")).toContain("not implemented");
+    expect(publicDocs.limitations.join(" ")).toContain("pending verification");
   });
 });
