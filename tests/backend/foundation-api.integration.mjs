@@ -58,7 +58,7 @@ test("P1 uses persisted auth, authorization and verification across independent 
     donor=await login("donor"); other=await login("receiver"); admin=await login("admin");
     for(const key of ["businessA","businessB","ngo","volunteer"]) await login(key);
   });
-  await t.test("registration creates an individual and ignores no privilege flags",async()=>{
+  await t.test("registration creates only an approved individual role",async()=>{
     const signup=actor();
     const response=await signup.request("/auth/register","POST",{ displayName:"Synthetic New Member",email:`p1-${randomUUID()}@demo.orpon.test`,password:"Synthetic-password-123" });
     assert.equal(response.status,201);
@@ -127,6 +127,25 @@ test("P1 uses persisted auth, authorization and verification across independent 
     assert.equal((await admin.request(path,"POST",{action:"REINSTATE",reason:"Synthetic reinstatement test"})).status,200);
     assert.equal((await donor.request("/me")).status,200);
     assert.equal((await admin.request(`/admin/users/${personas.admin.userId}/actions`,"POST",{action:"SUSPEND",reason:"Self suspension attempt"})).status,403);
+    const users=await admin.request("/admin/users?limit=1&state=ACTIVE");
+    assert.equal(users.status,200); assert.equal(users.result.data.length,1);
+    assert.equal(Object.hasOwn(users.result.data[0],"email"),false);
+  });
+  await t.test("organization edits require fresh review and cannot replay an old approval",async()=>{
+    const edit=await donor.request(`/organizations/${organization.id}`,"PATCH",{description:"Synthetic updated description"});
+    assert.equal(edit.status,200); assert.equal(edit.result.data.verificationState,"PENDING");
+    assert.equal((await guest.request(`/organizations/${organization.id}`)).status,404);
+    const stale=await admin.request(`/admin/verifications/${application.id}/decision`,"POST",{action:"APPROVE",reason:"Stale synthetic approval"});
+    assert.equal(stale.status,409);
+    const apply=await donor.request("/verification-requests","POST",{target:{type:"ORGANIZATION",organizationId:organization.id},details:"Synthetic updated supporting details"});
+    assert.equal(apply.status,201);
+    const reject=await admin.request(`/admin/verifications/${apply.result.data.id}/decision`,"POST",{action:"REJECT",reason:"Synthetic rejection with reason"});
+    assert.equal(reject.status,200); assert.equal(reject.result.data.state,"REJECTED");
+  });
+  await t.test("a stale cookie cannot authenticate a session",async()=>{
+    const stale=actor();
+    const cookie="orpon-auth=base64-"+Buffer.from(JSON.stringify({access_token:"expired.invalid.session",refresh_token:"invalid-refresh-token",expires_at:1,token_type:"bearer"})).toString("base64url");
+    assert.equal((await stale.request("/me","GET",undefined,{cookie})).status,401);
   });
   await t.test("publishable clients cannot bypass table boundaries or run maintenance",async()=>{
     const client=createClient(manifest.projectUrl,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
