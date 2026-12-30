@@ -12,7 +12,7 @@ async function login(key){const jar=new Map();const req=async(path,method="GET",
  const {email,password}=manifest.accounts.find(a=>a.key===key);assert.equal((await req("/auth/login","POST",{email,password})).status,200,`Synthetic ${key} login`);return req;}
 const item=()=>({kind:"ITEM",title:"Synthetic coordination books",description:"Synthetic coordination only",category:"BOOKS",unit:"UNIT",quantity:1,area:"Demo North",publicPin:{latitude:23.81,longitude:90.41},pickupPointId:"60000000-0000-4000-8000-000000000001",pickupWindow:{start:at(-1),end:at(120)},condition:"GOOD"});
 test("P4 private coordination and fresh recurring drafts",async t=>{
- const donor=await login("donor"),receiver=await login("receiver"),volunteer=await login("volunteer"),other=await login("businessB"),admin=await login("admin");let listingId,claimId,conversationId;
+ const donor=await login("donor"),receiver=await login("receiver"),volunteer=await login("volunteer"),other=await login("businessB"),admin=await login("admin");let claimId,conversationId;
  async function task(request=receiver,method="SELF_PICKUP"){
   const listing=await donor("/donations","POST",item());assert.equal(listing.status,201);
   assert.equal((await donor(`/donations/${listing.data.id}/actions`,"POST",{action:"PUBLISH",reason:"Synthetic publish"})).status,200);
@@ -21,7 +21,7 @@ test("P4 private coordination and fresh recurring drafts",async t=>{
   return{listingId:listing.data.id,claimId:c.data.id,taskId:approved.data.taskId};
  }
  await t.test("context participants alone can read/send; retry and block work",async()=>{
-  ({listingId,claimId}=await task());
+  ({claimId}=await task());
   const conversation=await donor("/conversations","POST",{contextType:"CLAIM",contextId:claimId});assert.equal(conversation.status,201);conversationId=conversation.data.id;
   const key=randomUUID();for(let n=0;n<2;n++)assert.equal((await donor(`/conversations/${conversationId}/messages`,"POST",{body:"Synthetic pickup coordination"},key)).status,201);
   assert.equal((await volunteer(`/conversations/${conversationId}/messages`)).status,404);
