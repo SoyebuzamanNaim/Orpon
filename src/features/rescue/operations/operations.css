@@ -1,0 +1,83 @@
+.operation-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+.operation-meta > div {
+  min-width: 0;
+}
+.operation-meta dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.operation-meta dd {
+  margin: 0.2rem 0 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.operation-progress {
+  width: 100%;
+  accent-color: var(--forest);
+  height: 1rem;
+}
+.operation-report summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.operation-report[open] summary {
+  margin-bottom: 1rem;
+}
+.operation-form-section {
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding: 1.25rem 0 0;
+  margin: 0;
+  min-width: 0;
+}
+.operation-form-section legend {
+  padding-right: 0.75rem;
+  font-weight: 600;
+}
+.operation-token {
+  font-size: clamp(1.5rem, 5vw, 2.5rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.14em;
+  overflow-wrap: anywhere;
+}
+.operation-checkbox {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+}
+.operation-checkbox input {
+  flex-shrink: 0;
+  margin-top: 0.25rem;
+}
+.operation-record-id {
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.operation-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.operation-selected {
+  outline: 2px solid var(--forest);
+  outline-offset: 2px;
+}
+.operation-reason {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.operation-match {
+  border-left: 4px solid var(--forest);
+}
+.operation-steps {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.65rem;
+}

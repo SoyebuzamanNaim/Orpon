@@ -2,10 +2,22 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+} from "react";
 import { Button, Field, Notice, Status, LoadingState } from "@/components/ui";
 import { api, ApiRequestError, describeError } from "@/lib/client/api";
 import { useSession } from "@/lib/client/session";
+import { WorkspaceActivity } from "@/features/workspace/activity";
+
+function subscribeWideLayout(notify: () => void) {
+  const media = window.matchMedia("(min-width: 701px)");
+  media.addEventListener("change", notify);
+  return () => media.removeEventListener("change", notify);
+}
 
 export function AccountNavigation() {
   const { session } = useSession();
@@ -29,6 +41,12 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [logoutError, setLogoutError] = useState("");
   const [busy, setBusy] = useState(false);
+  const wideLayout = useSyncExternalStore(
+    subscribeWideLayout,
+    () => window.matchMedia("(min-width: 701px)").matches,
+    () => true,
+  );
+  const [navigationOpen, setNavigationOpen] = useState(false);
   const [organizationNames, setOrganizationNames] = useState<
     Record<string, string>
   >({});
@@ -92,6 +110,12 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
     );
   const nav = [
     { href: "/portal", label: "Workspace", show: true },
+    { href: "/portal/donations", label: "My donations", show: true },
+    { href: "/portal/needs", label: "My needs", show: true },
+    { href: "/portal/claims", label: "Claims", show: true },
+    { href: "/portal/tasks", label: "Pickup & delivery", show: true },
+    { href: "/portal/messages", label: "Messages", show: true },
+    { href: "/portal/notifications", label: "Notifications", show: true },
     {
       href: "/portal/profile",
       label: "Profile",
@@ -131,49 +155,135 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               .join(", ") || "Account"}
           </p>
         </div>
-        {activeOrganizationId && (
-          <Field label="Active organization">
-            <select
-              value={activeOrganizationId}
-              onChange={(event) => setActiveOrganizationId(event.target.value)}
-            >
-              {session.memberships
-                .filter((member) => member.state === "ACTIVE")
-                .map((member) => (
-                  <option
-                    key={member.organizationId}
-                    value={member.organizationId}
-                  >
-                    {organizationNames[member.organizationId] ??
-                      `Organization ${member.organizationId.slice(0, 8)}`}
-                  </option>
-                ))}
-            </select>
-          </Field>
-        )}
-        <nav className="workspace-nav">
-          {nav
-            .filter((link) => link.show)
-            .map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={path === link.href ? "page" : undefined}
-              >
-                {link.label}
-              </Link>
-            ))}
-        </nav>
-        {logoutError && <Notice tone="error">{logoutError}</Notice>}
         <Button
+          className="mobile-workspace-toggle"
           variant="secondary"
-          onClick={() => void logout()}
-          disabled={busy}
+          aria-expanded={navigationOpen}
+          aria-controls="workspace-menu"
+          onClick={() => setNavigationOpen((value) => !value)}
         >
-          {busy ? "Signing out…" : "Sign out"}
+          Workspace menu
         </Button>
+        <div
+          id="workspace-menu"
+          className="stack"
+          hidden={!wideLayout && !navigationOpen}
+          onClick={(event) => {
+            if (event.target instanceof Element && event.target.closest("a"))
+              setNavigationOpen(false);
+          }}
+        >
+          {activeOrganizationId && (
+            <Field label="Active organization">
+              <select
+                value={activeOrganizationId}
+                onChange={(event) =>
+                  setActiveOrganizationId(event.target.value)
+                }
+              >
+                {session.memberships
+                  .filter((member) => member.state === "ACTIVE")
+                  .map((member) => (
+                    <option
+                      key={member.organizationId}
+                      value={member.organizationId}
+                    >
+                      {organizationNames[member.organizationId] ??
+                        `Organization ${member.organizationId.slice(0, 8)}`}
+                    </option>
+                  ))}
+              </select>
+            </Field>
+          )}
+          <nav className="workspace-nav">
+            {nav
+              .filter((link) => link.show)
+              .map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={
+                    path === link.href ||
+                    (link.href !== "/portal" &&
+                      path.startsWith(`${link.href}/`))
+                      ? "page"
+                      : undefined
+                  }
+                >
+                  {link.label}
+                </Link>
+              ))}
+            <details
+              className="workspace-nav-group"
+              open={
+                path.startsWith("/portal/partnerships") ||
+                path.startsWith("/portal/campaigns")
+              }
+            >
+              <summary>Partnerships & campaigns</summary>
+              <Link href="/portal/partnerships">Partnerships</Link>
+              <Link href="/portal/campaigns">Campaigns</Link>
+              <Link href="/impact">Shared impact</Link>
+            </details>
+            <details
+              className="workspace-nav-group"
+              open={[
+                "/portal/availability",
+                "/portal/capacity",
+                "/portal/pickup-points",
+                "/portal/recurrences",
+                "/portal/moderation",
+              ].some((href) => path.startsWith(href))}
+            >
+              <summary>Coordination tools</summary>
+              {session.roles.includes("VOLUNTEER") && (
+                <Link href="/portal/availability">Volunteer availability</Link>
+              )}
+              {activeOrganizationId && (
+                <Link href="/portal/capacity">Receiving capacity</Link>
+              )}
+              <Link href="/portal/pickup-points">Public pickup points</Link>
+              <Link href="/portal/recurrences">Recurring commitments</Link>
+              {(session.roles.includes("ADMIN") ||
+                session.capabilities.includes("FOOD_REVIEW")) && (
+                <Link href="/portal/moderation">Safety & moderation</Link>
+              )}
+            </details>
+            <details
+              className="workspace-nav-group"
+              open={[
+                "/portal/analytics",
+                "/portal/sponsor",
+                "/portal/templates",
+                "/portal/team",
+              ].some((href) => path.startsWith(href))}
+            >
+              <summary>Reports & organization tools</summary>
+              <Link href="/portal/analytics">Analytics & reports</Link>
+              <Link href="/portal/receipts">Handover receipts</Link>
+              {session.roles.includes("SPONSOR") && (
+                <Link href="/portal/sponsor">In-kind support</Link>
+              )}
+              <Link href="/portal/templates">Listing templates</Link>
+              {activeOrganizationId && (
+                <Link href="/portal/team">Team members</Link>
+              )}
+            </details>
+          </nav>
+          {logoutError && <Notice tone="error">{logoutError}</Notice>}
+          <Button
+            variant="secondary"
+            onClick={() => void logout()}
+            disabled={busy}
+          >
+            {busy ? "Signing out…" : "Sign out"}
+          </Button>
+        </div>
       </aside>
-      <div className="workspace-content" key={session.userId}>
+      <div
+        className="workspace-content"
+        key={`${session.userId}:${activeOrganizationId}`}
+      >
         {session.demoMode && (
           <p className="demo-label">
             Synthetic demo workspace. Use fictional details only.
@@ -193,10 +303,57 @@ export function WorkspaceOverview() {
       <div className="page-heading">
         <h1>Your workspace</h1>
         <p>
-          Welcome, {session.displayName}. Start with your profile and the people
-          you represent.
+          Welcome, {session.displayName}. Coordinate what you can share and what
+          your community needs.
         </p>
       </div>
+      <div className="card-grid">
+        <article className="panel stack">
+          <h2>Share a resource</h2>
+          <p>
+            Offer eligible food or a useful item, with a clear quantity and
+            pickup window.
+          </p>
+          <Link href="/portal/donations/new">Create a donation</Link>
+        </article>
+        <article className="panel stack">
+          <h2>Find what is needed</h2>
+          <p>
+            Post a need or browse resources. Requests only reserve stock after
+            approval.
+          </p>
+          <div className="actions">
+            <Link href="/portal/needs/new">Post a need</Link>
+            <Link href="/explore">Explore resources</Link>
+          </div>
+        </article>
+        {activeOrganizationId && (
+          <article className="panel stack">
+            <h2>Build a partnership</h2>
+            <p>
+              Agree on responsibilities, then coordinate contributions toward a
+              shared campaign.
+            </p>
+            <div className="actions">
+              <Link href="/portal/partnerships">Manage partnerships</Link>
+              <Link href="/portal/campaigns">Your campaigns</Link>
+            </div>
+          </article>
+        )}
+        {session.roles.includes("VOLUNTEER") && (
+          <article className="panel stack">
+            <h2>Offer your time</h2>
+            <p>
+              Set your availability and find eligible pickup and delivery tasks.
+            </p>
+            <div className="actions">
+              <Link href="/portal/availability">Set availability</Link>
+              <Link href="/portal/tasks">View tasks</Link>
+            </div>
+          </article>
+        )}
+      </div>
+      <WorkspaceActivity />
       <div className="panel stack">
         <h2>Your approved roles</h2>
         <div className="actions">
@@ -246,8 +403,9 @@ export function WorkspaceOverview() {
         )}
       </div>
       <Notice>
-        Foundation preview. Resource listings, partnerships, campaigns and
-        deliveries become available in later phases.
+        Changes require confirmation from the service. If no confirmation
+        arrives, reconnect and refresh the current status before retrying; the
+        service may already have received your request.
       </Notice>
     </section>
   );

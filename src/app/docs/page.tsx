@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { publicDocs } from "@/content/public-docs";
 import { Notice } from "@/components/ui";
+import Link from "next/link";
 
 export const metadata: Metadata = { title: "Project documentation" };
 
@@ -13,6 +14,41 @@ export default function DocsPage() {
         <p className="muted">Current phase · {publicDocs.phase}</p>
       </header>
       <Notice>{publicDocs.syntheticDataNotice}</Notice>
+      <section className="panel stack">
+        <h2>Using the workspace</h2>
+        <p>
+          Browse <Link href="/explore">resources</Link>,{" "}
+          <Link href="/needs">community needs</Link> and{" "}
+          <Link href="/campaigns">campaigns</Link>. Sign in to use donations,
+          claims, handovers and organization tools.
+        </p>
+        <p>
+          A request is not a reservation. Pledged contributions do not count as
+          delivered resources. Only the connected service can approve
+          quantities, authorize a pickup or confirm receipt.
+        </p>
+        <p>
+          If a service is unavailable, the screen reports it and keeps your form
+          entries. A lost connection may occur after a request is received;
+          refresh current status before retrying. The app does not replace
+          missing services with simulated successes or sample impact totals.
+        </p>
+      </section>
+      <section className="panel stack">
+        <h2>Offline and device support</h2>
+        <p>
+          Installation is offered by supporting browsers. The offline cache
+          contains only a public fallback page and application icons; private
+          pages, messages, stock, authentication and map tiles are excluded. No
+          changes are queued while offline.
+        </p>
+        <p>
+          Maps have a list and area-filter fallback. QR scanning starts only
+          after you choose it and requires browser support and camera
+          permission. The eight-digit handover PIN remains available without a
+          camera.
+        </p>
+      </section>
       <section className="panel stack">
         <h2>Setup</h2>
         <ol className="readable-list">

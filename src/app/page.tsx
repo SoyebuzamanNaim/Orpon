@@ -24,9 +24,12 @@ export default function Home() {
             <Link href="/partners" className="text-link">
               Meet the partners
             </Link>
+            <Link href="/explore" className="text-link">
+              Explore resources
+            </Link>
           </div>
           <p className="hero-footnote">
-            Start with an account and an organization profile.
+            Explore public resources, then sign in to share or request.
           </p>
         </div>
         <aside className="community-board" aria-label="How collaboration works">
@@ -66,14 +69,15 @@ export default function Home() {
               <div>
                 <h2>Build toward shared action</h2>
                 <p>
-                  Partnership, resource-sharing and handover workflows are
-                  planned for later phases.
+                  Coordinate resources and follow each request through approval,
+                  pickup and independent confirmation.
                 </p>
               </div>
             </li>
           </ol>
           <div className="board-note">
-            Foundation preview · Accounts, profiles and verification
+            Synthetic demonstration. Actions require the connected service and
+            the appropriate permissions.
           </div>
         </aside>
       </section>
@@ -93,7 +97,7 @@ export default function Home() {
             accountable, lasting collaboration.
           </p>
           <p className="muted">
-            This foundation preview uses synthetic data. Real prepared-food
+            This demonstration uses synthetic data. Real prepared-food
             operations require validated local policy and authorization.
           </p>
           <Link href="/safety" className="text-link">
