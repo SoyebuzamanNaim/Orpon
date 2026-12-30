@@ -7,8 +7,8 @@
 | P0 BOOTSTRAP_READY | N/A | READY | — | 890c8ae29dd2c02520988287482d1818cf1acbed | N/A | 969ff73a47808385d5d1196dea9c464443a134ea | Clean install/lint/types/38 tests/build and CI 11 SQL tests passed. Integrated with Naim approval. Local Docker unavailable; hosted Supabase read-only connection verified. |
 | P1 FOUNDATION_READY | READY | READY | a0ec5384282f09f5b22dbfe47d345a7ede385eab | 2ebdb3a6512e1763ff9964a7350d65d7a67190f8 | e257913f5499a8d3a2a827df553e6e65b6bd054f | 1399d0a9800ed17f8424fbcfb6ee9472e3568b1e | [CI 52844864834](https://github.com/SoyebuzamanNaim/Orpon/actions/runs/52844864834) passed clean install/lint/types/46 unit/build, 80 SQL assertions, 14 HTTP tests and all 20 browser tests including three real API journeys. Seed namespaces isolated by forward migration. Hosted/public deployment separate. |
 | P2 RESCUE_READY | READY | IN_PROGRESS | 5d98828c724e419f0ef4935d11087fd76a49f0a4 | 572d7ea | — | — | Backend merged after CI 52846994113: lint/types/50 unit/build, 107 SQL, 21 HTTP (real concurrent approvals, PIN replay/rate limit, custody and recall), 20 P1 browser tests passed. P2 UI/browser acceptance pending; no hosted P2 migration/deployment claimed. |
-| P3 PARTNERSHIP_READY | IN_PROGRESS | IN_PROGRESS | 3fad956 | — | — | — | Typed contract on main; backend implementation proceeding under user authorization without waiting for P2 UI. Contract checks pending. |
-| P4 COORDINATION_READY | PENDING | PENDING | — | — | — | — | — |
+| P3 PARTNERSHIP_READY | READY | IN_PROGRESS | 3fad956 | b29dbeb | — | — | Backend CI 52849430525 passed 53 unit, 126 SQL, 25 HTTP and 20 foundation browser tests. Multi-party confirmed campaign tested. P3 UI and integrated acceptance pending. |
+| P4 COORDINATION_READY | IN_PROGRESS | IN_PROGRESS | d6e1877 | — | — | — | Contract candidate on main; backend CI in progress. Full UI/PWA evidence pending. |
 | P5 ENHANCEMENTS_READY | PENDING | PENDING | — | — | — | — | — |
 | P6 RELEASE_READY | N/A (stable freeze) | PENDING | — | — | — | — | — |
 
