@@ -2,7 +2,7 @@
 
 Orpon connects individuals, food businesses, NGOs, volunteers, and in-kind sponsors for safe food rescue and non-food redistribution. The project aligns with Domain C, SDG 17, target 17.17: effective cross-sector partnerships.
 
-**Current scope: P0 bootstrap only.** This repository contains a newly generated Next.js scaffold, typed P1 API contracts, policy checks, and local database/test tooling. Authentication, domain APIs, completed workflows, demo accounts, and public deployment are not implemented. This is a synthetic demonstration project; no real personal data or real food distribution is permitted.
+**Current scope: P1 backend.** P0 is integrated into main. The backend implements the frozen foundation API for cookie authentication, profiles, organizations, verification, approved roles and account moderation. Jihad retains presentation and browser-test ownership; the home page remains the bare P0 scaffold. Listings, rescue, partnerships, campaigns and public deployment are not implemented. This is a synthetic demonstration project; no real personal data or real food distribution is permitted. The full P1 gate still needs Jihad's connected frontend evidence.
 
 ## Local setup
 
@@ -15,7 +15,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-The scaffold opens at http://localhost:3000. It does not require provider credentials. P1 authentication will require the local Supabase URL and publishable key in `.env.local`. Keep all local keys out of Git, public logs, screenshots, and chat. Never use a service-role key for browser code or normal user requests.
+The scaffold opens at http://localhost:3000. The API requires a migrated Supabase database and its URL/publishable key. Keep all local keys out of Git, public logs, screenshots, and chat. Normal API requests use only the publishable key and the caller's validated session; the service-role key is restricted to authorized seeding.
 
 If you already have Supabase credentials in the ignored root `.env`, Next.js
 loads them directly; preserve that file and avoid conflicting values in
@@ -50,7 +50,7 @@ npm run db:stop
 
 Startup output is stored in ignored `supabase/.temp/orpon-start.log`, with restricted file permissions, because CLI output may contain local keys. Do not upload that log. Local services use ports 54321 (API), 54322 (Postgres), and 54324 (test mail inbox).
 
-The P0 migration creates a private schema and revokes automatic public mutation/execute privileges. It creates no domain tables or users. P1 must add reviewed forward migrations, RLS on each exposed table, explicit grants, user-scoped auth, and a synthetic-only seed. Do not rewrite applied migrations. No demo login or successful RLS/auth workflow is claimed by P0.
+The P0 migrations establish private default permissions. P1 adds profiles, approved role grants, qualified reviewer permissions, organizations, memberships, verification, synthetic food-donor reviews, append-only audit records and private retry records. RLS is enabled, and anonymous/authenticated clients have no direct table grants. `orpon_foundation` is the explicit, user-scoped RPC boundary; it validates the actor, active state, membership and approval permission before accessing private rows. Public directory results include only approved, public-safe fields. Do not rewrite applied migrations; add forward migrations.
 
 Local email confirmation is disabled for disposable synthetic development only. Hosted provider configuration and any hosted DDL require separate authorization. No seed or remote reset runs automatically.
 
@@ -62,14 +62,37 @@ npm run typecheck
 npm test
 npm run build
 npm run test:db
+npm run test:api
 npm run test:e2e
 ```
 
-`typecheck` generates Next.js route types before TypeScript checking. Unit tests cover P1 wire schemas, input boundaries, privilege-field rejection, public/private projections, production policy, and refusal of remote DB arguments. Database tests use real local PostgreSQL and pgTAP to test schema/default privileges; they do not replace P1 RLS tests.
+`typecheck` generates Next.js route types before TypeScript checking. Unit tests cover schemas, input and origin boundaries, body-size limits, safe errors, auth throttling and policy. SQL tests exercise default grants, RLS boundaries, metadata privilege injection, membership isolation, account/role suspension, qualified food review and authorized retry behavior.
+
+`test:api` requires a production build and this project's running disposable local Supabase stack. It obtains local test credentials privately from the CLI, creates seven fictional accounts, starts an isolated production server and tests the real HTTP API across separate cookie sessions. It refuses hosted databases. Test server logs and account passwords stay under ignored `supabase/.temp/`; neither is uploaded by CI. Hosted testing is a separate check and is never inferred from local CI success.
 
 `test:e2e` is wired to Playwright and `tests/e2e/`. It intentionally fails when no browser tests exist. Jihad owns those tests and must add real API browser journeys; no fixture-only pass or `passWithNoTests` is configured. Set `PLAYWRIGHT_BASE_URL` to the isolated running application. Browser binaries can be installed with `npx playwright install chromium` when those tests are ready.
 
-CI runs clean install, lint, type checking, unit tests, build, and a separate disposable local database job. It uses no hosted credentials. Record actual execution outcomes in the [gate ledger](prompt/coordination/GATES.md) and [Naim handoff](prompt/coordination/naim/p00.md); a configured check is not a verified pass.
+CI runs clean install, lint, type checking, unit tests, build, and a separate disposable database/API integration job. It uses no hosted credentials. Record actual outcomes in the [gate ledger](prompt/coordination/GATES.md) and [Naim's handoffs](prompt/coordination/naim/); a configured check is not a verified pass.
+
+## P1 API and synthetic accounts
+
+All 15 operations in `src/contracts/foundation.ts` are implemented under `/api/v1`. Responses are checked against the frozen schemas and have safe error codes and request IDs. Private/auth responses use `Cache-Control: private, no-store`.
+
+- Mutation requests require an exact `Origin` matching `APP_URL`, `Content-Type: application/json`, and a body of at most 16 KiB. Logout accepts `{}`.
+- Sessions use HttpOnly, SameSite=Lax cookies. API handlers validate the Supabase user and DB authorization on each protected request; no browser role flag is trusted. HTTPS `APP_URL` enables Secure cookies. Client presentation should use the same-origin API, not read auth cookies in JavaScript.
+- Domain mutations accept `Idempotency-Key` (8–128 letters/numbers/underscores/hyphens). Retries are scoped to actor/action, reject a changed payload and recheck access before returning a private result.
+- Directory pagination uses a UUID cursor and a bounded limit. A pending organization is visible only to its active owner or admin; approved public output excludes memberships and evidence. Editing an approved organization requires another review.
+- Verification supports minimal synthetic text details. P1 does not implement private file upload; nonempty `evidenceIds` receive an eligibility error. Admin authority cannot be requested. A separate explicit qualified-reviewer grant is needed for synthetic food-donor approval; admin status alone is insufficient.
+- Synthetic registrations use `.test` email domains. Hosted confirmation settings may return `VERIFICATION_REQUIRED`; seeded personas are explicitly confirmed by the authorized maintenance API. No regulatory food approval or real dispatch is enabled.
+- Auth endpoints have bounded per-process throttling plus Supabase Auth's provider limits. Add a shared application limiter before running multiple production instances; current limits do not claim global application throttling.
+
+For an authorized isolated demo database, apply the ordered migrations, configure its server-only maintenance key in ignored `.env`, then run:
+
+```sh
+ORPON_ALLOW_DEMO_SEED=true npm run seed:demo
+```
+
+This creates business A/B, NGO, individual donor/receiver, volunteer and admin personas. The admin's food-review permission is explicitly synthetic. Random throwaway passwords are stored with restricted permissions in `supabase/.temp/demo-accounts-<project>.json`; the script prints only the file path. Re-running uses that project-specific manifest and does not overwrite an existing password or reset a database. Never publish provider keys alongside demo passwords. Working hosted personas are not claimed until their actual logins have been checked.
 
 ## Contracts and ownership
 
@@ -80,11 +103,11 @@ Start with [AGENTS.md](AGENTS.md) and the authoritative [kit instructions](promp
 - P0 is the one-time bare page/layout bootstrap exception. After `BOOTSTRAP_READY`, Naim must not edit presentation paths.
 - Planned UI directories are documented in [architecture](prompt/specs/02_ARCHITECTURE_AND_DB.md); empty directories do not persist in Git. Their owner creates the first implementation.
 
-The P1 contract draft exports Zod inputs, DTOs, error envelopes, pagination, endpoint descriptors, and TypeScript types from `src/contracts/index.ts`, revision `1.0.0-p1`. It covers all 15 foundation operations in [API specification](prompt/specs/03_API_CONTRACT.md). These descriptors are schemas, not working endpoints. Privileged roles cannot be requested in registration or granted by a role application. Administrative/reviewer permissions must come from approved server-side grants.
+The frozen P1 contract exports Zod inputs, DTOs, error envelopes, pagination, endpoint descriptors, and TypeScript types from `src/contracts/index.ts`, revision `1.0.0-p1`. It covers all 15 foundation operations in [API specification](prompt/specs/03_API_CONTRACT.md). Privileged roles cannot be requested in registration or granted by a role application. Administrative/reviewer permissions come from approved server-side grants.
 
-`src/content/public-docs.ts` is the validated public `/docs` content adapter. Jihad builds the page. Its demo-account list remains empty until working synthetic accounts are seeded and verified. Public organization output excludes private evidence, contact details, and memberships.
+`src/content/public-docs.ts` is the validated public `/docs` content adapter. Jihad builds the page. Its demo-account list remains empty until hosted synthetic accounts are seeded and verified. Local test accounts alone do not establish publicly working demo logins.
 
-P0 is developed on `naim/p0-bootstrap` at the user's request. Main must receive the reviewed bootstrap and P1 contract before either P1 implementation branch starts. Only Naim updates the authoritative gate ledger, with exact evidence. No automatic merge or deployment is authorized by a feature-branch push.
+P0 is merged, and the P1 contract was frozen on main before `naim/p1-foundation` was created. Naim authorized merging the completed, reviewed backend into main; frontend ownership remains with Jihad. Only Naim updates the gate ledger, with exact evidence. A backend merge is distinct from a passed full P1 integration gate. No public deployment is authorized by a feature-branch push.
 
 ## Policy and limitations
 
@@ -92,7 +115,7 @@ P0 is developed on `naim/p0-bootstrap` at the user's request. Main must receive 
 - `ORPON_REAL_PREPARED_FOOD_ENABLED=true` is rejected in every environment until an approved operational SOP is implemented.
 - `ORPON_DEMO_MODE=true` denotes isolated synthetic data, not a simulated successful backend. No production mock API or fallback exists.
 - Public maps, tiles, QR, optional AI, notifications, partnerships, resource allocation, and impact metrics are not active in P0.
-- P1 must implement auth/session verification and server authorization; passing schema tests is not proof of authorization.
+- P1 auth/authorization must pass SQL and real HTTP integration tests; passing schema tests alone is insufficient.
 - No real dispatch, food-safety certification, actual partner relationship, measured impact, or submission readiness is claimed.
 - The supplied round cutoff is 31 December 2026, 6:00 PM Bangladesh time. Official portal notices remain authoritative; later notices could not be verified during bootstrap.
 
@@ -100,10 +123,17 @@ P0 is developed on `naim/p0-bootstrap` at the user's request. Main must receive 
 
 Naim directed OpenAI Codex to generate the fresh framework scaffold, contracts, configuration, tests, and documentation. Ponytail and Caveman are development-assistance skills, not app dependencies. Naim and Jihad remain responsible for review, testing, authorship, and competition compliance. No source from another project was copied. The original user-supplied prompt kit is preserved.
 
+P1 backend implementation, review fixes and tests were assisted by Codex using
+Ponytail, Ponytail Review and the user-installed Vercel React Best Practices
+skill. These are development guidance, not runtime dependencies. Naim's P1
+handoff records the review findings, fixes, exact test evidence and remaining
+hosted/UI limitations.
+
 | Tool/library | Version source | Contribution | License/terms |
 |---|---|---|---|
 | OpenAI Codex | Session provider | AI-assisted implementation and validation | Provider terms |
 | Ponytail / Caveman skills | Local skills used during development | Scope discipline and concise communication | MIT |
+| Ponytail Review / Vercel React Best Practices skills | Local skills used for P1 | Authorization/retry review and Next.js server guidance | MIT |
 | create-next-app | 16.5.3 | Newly generated standard framework scaffold | MIT |
 | Next.js / React / React DOM | Exact `package.json` pins | App routing and rendering | MIT |
 | Tailwind CSS / Turbopack loader | Exact pins | Styling toolchain | MIT |

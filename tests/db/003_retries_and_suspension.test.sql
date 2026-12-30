@@ -1,0 +1,34 @@
+begin;
+set local search_path = public, extensions;
+select no_plan();
+insert into auth.users(id,email,raw_user_meta_data) values
+ ('30000000-0000-4000-8000-000000000001','retry@demo.orpon.test','{"displayName":"Synthetic Retry"}');
+select ok(not has_function_privilege('anon','public.orpon_seed_demo(jsonb)','EXECUTE'),'Anonymous cannot run maintenance seed');
+select ok(not has_function_privilege('authenticated','public.orpon_seed_demo(jsonb)','EXECUTE'),'Ordinary users cannot run maintenance seed');
+select ok(has_function_privilege('service_role','public.orpon_seed_demo(jsonb)','EXECUTE'),'Authorized maintenance can run seed');
+set local role authenticated;
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"30000000-0000-4000-8000-000000000001"}',true);
+select lives_ok($$select public.orpon_foundation('createOrganization','{"name":"Synthetic Retry Org","type":"NGO","description":"Demo","area":"Demo North","capabilities":[]}','org-retry-key')$$,'Create organization accepts idempotency key');
+select lives_ok($$select public.orpon_foundation('createOrganization','{"name":"Synthetic Retry Org","type":"NGO","description":"Demo","area":"Demo North","capabilities":[]}','org-retry-key')$$,'Create retry returns original organization');
+reset role;
+select is((select count(*)::integer from public.organizations where name='Synthetic Retry Org'),1,'Retries create exactly one organization');
+select set_config('orpon_test.retry_org',(select id::text from public.organizations where name='Synthetic Retry Org'),true);
+update public.organizations set verification_state='APPROVED' where id=current_setting('orpon_test.retry_org')::uuid;
+insert into public.role_grants(user_id,role,state) values('30000000-0000-4000-8000-000000000001','NGO','SUSPENDED');
+set local role authenticated;
+select ok(not (public.orpon_foundation('me')->'roles' ? 'NGO'),'Organization membership cannot restore a suspended role');
+reset role;
+update public.role_grants set state='APPROVED' where user_id='30000000-0000-4000-8000-000000000001' and role='NGO';
+set local role authenticated;
+select ok(public.orpon_foundation('me')->'roles' ? 'NGO','Explicit reinstatement restores role');
+select lives_ok($$select public.orpon_foundation('createVerification','{"target":{"type":"ROLE","requestedRole":"VOLUNTEER"},"details":"Synthetic retry request"}','verification-retry')$$,'Verification creation accepts retry key');
+select lives_ok($$select public.orpon_foundation('createVerification','{"target":{"type":"ROLE","requestedRole":"VOLUNTEER"},"details":"Synthetic retry request"}','verification-retry')$$,'Verification retry returns original request');
+reset role;
+select is((select count(*)::integer from public.verification_requests where requester_user_id='30000000-0000-4000-8000-000000000001'),1,'Verification retry does not duplicate request');
+update public.organization_memberships set state='REVOKED' where organization_id=current_setting('orpon_test.retry_org')::uuid;
+set local role authenticated;
+select throws_ok($$select public.orpon_foundation('createOrganization','{"name":"Synthetic Retry Org","type":"NGO","description":"Demo","area":"Demo North","capabilities":[]}','org-retry-key')$$,
+  'P0001','NOT_FOUND','Cached private result cannot bypass revoked membership');
+reset role;
+select * from finish();
+rollback;

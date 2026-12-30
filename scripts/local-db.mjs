@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
+import { startupDiagnostics } from "./db-diagnostics.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const commands = {
@@ -30,6 +31,7 @@ if (command === "start") {
   console.log(result.status === 0
     ? "Local Supabase started. Retrieve local keys privately with npx supabase status; keys are not printed here."
     : "Local Supabase failed to start. Inspect ignored supabase/.temp/orpon-start.log locally; it may contain credentials.");
+  if (result.status !== 0) console.error(startupDiagnostics(`${result.stdout ?? ""}\n${result.stderr ?? ""}`));
 }
 if (result.error) console.error(`Local Supabase ${command} could not execute: ${result.error.code ?? "unknown error"}`);
 process.exit(result.status ?? 1);

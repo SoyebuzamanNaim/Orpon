@@ -86,7 +86,7 @@ describe("wire responses and public projections", () => {
     expect(ERROR_HTTP_STATUS.CONFLICT).toBe(409);
     expect(ERROR_HTTP_STATUS.BACKEND_UNAVAILABLE).toBe(503);
   });
-  it("publishes all 15 documented P1 operations without implementing endpoints", () => {
+  it("covers all 15 documented P1 operations with wire schemas", () => {
     expect(Object.keys(foundationEndpoints)).toHaveLength(15);
     expect(new Set(Object.values(foundationEndpoints).map((endpoint) => `${endpoint.method} ${endpoint.path}`)).size).toBe(15);
     expect(foundationEndpoints.register.output.safeParse({ data: { state: "VERIFICATION_REQUIRED" } }).success).toBe(true);

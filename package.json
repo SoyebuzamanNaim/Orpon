@@ -10,6 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:db": "node scripts/local-db.mjs test",
+    "test:api": "node scripts/test-api-local.mjs",
+    "seed:demo": "node scripts/seed-demo.mjs",
     "test:e2e": "playwright test",
     "check:env": "node scripts/check-env.mjs",
     "db:start": "node scripts/local-db.mjs start",
