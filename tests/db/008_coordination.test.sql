@@ -1,5 +1,5 @@
 begin;
-select plan(20);
+select plan(24);
 insert into auth.users(id,email,raw_user_meta_data)
 select ('90000000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid,'coordination-'||n||'@demo.orpon.test','{}'::jsonb from generate_series(1,5) n;
 insert into public.role_grants(user_id,role,state) values('90000000-0000-4000-8000-000000000004','VOLUNTEER','APPROVED'),('90000000-0000-4000-8000-000000000005','ADMIN','APPROVED');
@@ -39,5 +39,10 @@ select throws_ok($$select public.orpon_coordination('createPickupPoint','{"name"
 select throws_ok($$select * from public.messages$$,'42501',null,'No direct private message access');
 reset role;
 select is((select count(*)::integer from public.messages),1,'Only authorized message persisted');
+update public.claims set state='PICKED_UP',picked_up_at=now() where id='92000000-0000-4000-8000-000000000001';
+select ok((select orpon_private.task_dto(t,c,'90000000-0000-4000-8000-000000000001')->'eligibleActions' @> '["ISSUE_RECEIPT_TOKEN"]'::jsonb from public.delivery_tasks t join public.claims c on c.id=t.claim_id where c.id='92000000-0000-4000-8000-000000000001'),'Self pickup donor may issue receipt token');
+select ok((select not (orpon_private.task_dto(t,c,'90000000-0000-4000-8000-000000000002')->'eligibleActions' @> '["ISSUE_RECEIPT_TOKEN"]'::jsonb) from public.delivery_tasks t join public.claims c on c.id=t.claim_id where c.id='92000000-0000-4000-8000-000000000001'),'Self pickup receiver cannot issue own token');
+select ok((select not (orpon_private.task_dto(t,c,'90000000-0000-4000-8000-000000000002')->'eligibleActions' @> '["MARK_DELIVERED"]'::jsonb) from public.delivery_tasks t join public.claims c on c.id=t.claim_id where c.id='92000000-0000-4000-8000-000000000001'),'Self pickup does not offer volunteer delivery');
+select ok((select orpon_private.task_dto(t,c,'90000000-0000-4000-8000-000000000002')->'eligibleActions' @> '["REDEEM_RECEIPT_TOKEN"]'::jsonb from public.delivery_tasks t join public.claims c on c.id=t.claim_id where c.id='92000000-0000-4000-8000-000000000001'),'Self pickup receiver can redeem receipt token');
 select * from finish();
 rollback;
