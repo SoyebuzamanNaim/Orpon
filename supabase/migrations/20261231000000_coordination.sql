@@ -190,7 +190,7 @@ begin
     if replay and p_command='deleteAvailability' then return old.result; end if;
     raise exception 'NOT_FOUND';
    end if;
-   if exists(select 1 from public.delivery_tasks dt join public.claims cl on cl.id=dt.claim_id where dt.assignee=actor and cl.state in ('RESERVED','PICKED_UP','DELIVERED') and (dt.schedule_start,dt.schedule_end) overlaps(a.starts_at,a.ends_at)) then raise exception 'CONFLICT'; end if;
+   if exists(select 1 from public.delivery_tasks dt join public.claims claim_row on claim_row.id=dt.claim_id where dt.assignee=actor and claim_row.state in ('RESERVED','PICKED_UP','DELIVERED') and (dt.schedule_start,dt.schedule_end) overlaps(a.starts_at,a.ends_at)) then raise exception 'CONFLICT'; end if;
   end if;
   if p_command='deleteAvailability' then
    perform orpon_private.assert_fields(p_payload,array['id'],array['id']); v_id:=a.id; delete from public.volunteer_availability where id=a.id; result:=jsonb_build_object('deleted',true);
