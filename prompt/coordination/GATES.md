@@ -9,7 +9,7 @@
 | P2 RESCUE_READY | READY | IN_PROGRESS | 5d98828c724e419f0ef4935d11087fd76a49f0a4 | 572d7ea | — | — | Backend merged after CI 52846994113: lint/types/50 unit/build, 107 SQL, 21 HTTP (real concurrent approvals, PIN replay/rate limit, custody and recall), 20 P1 browser tests passed. P2 UI/browser acceptance pending; no hosted P2 migration/deployment claimed. |
 | P3 PARTNERSHIP_READY | READY | IN_PROGRESS | 3fad956 | b29dbeb | — | — | Backend CI 52849430525 passed 53 unit, 126 SQL, 25 HTTP and 20 foundation browser tests. Multi-party confirmed campaign tested. P3 UI and integrated acceptance pending. |
 | P4 COORDINATION_READY | IN_PROGRESS | IN_PROGRESS | d6e1877 | — | — | — | Contract candidate on main; backend CI in progress. Full UI/PWA evidence pending. |
-| P5 ENHANCEMENTS_READY | PENDING | PENDING | — | — | — | — | — |
+| P5 ENHANCEMENTS_READY | READY | IN_PROGRESS | cf2f800 | — | — | — | Contract 1.0.0-p5 typecheck/schema tests/lint passed. Naim explicitly authorized P5 backend continuation while UI gates remain pending; no full coordination/enhancement readiness claimed. |
 | P6 RELEASE_READY | N/A (stable freeze) | PENDING | — | — | — | — | — |
 
 States: PENDING, IN_PROGRESS, READY, BLOCKED, or DEFERRED (optional only, explicitly disclosed; never equivalent to passed). Contract freeze records base commit with schemas before starting phase branches. Naim updates after review. If a gate fails, record blocker/owner/next action; no bypass. A gate update commit may follow integrated implementation SHA; record both if needed. Final SHA must include approved release docs and all actual source, not a placeholder.
