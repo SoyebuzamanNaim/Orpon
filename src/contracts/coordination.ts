@@ -11,8 +11,14 @@ export const MessageInputSchema=z.strictObject({body:z.string().trim().min(1).ma
 export const MessageSchema=MessageInputSchema.extend({id:IdSchema,senderUserId:IdSchema,createdAt:TimestampSchema});
 export const AvailabilityInputSchema=z.strictObject({start:TimestampSchema,end:TimestampSchema,area:AreaSchema,category:CategorySchema,unit:UnitSchema,quantity:QuantitySchema}).refine(v=>Date.parse(v.end)>Date.parse(v.start),"End must follow start.");
 export const AvailabilitySchema=AvailabilityInputSchema.safeExtend({id:IdSchema});
-export const PickupPointInputSchema=z.strictObject({name:z.string().trim().min(3).max(160),area:AreaSchema,latitude:z.number().min(-90).max(90),longitude:z.number().min(-180).max(180),foodAllowed:z.boolean(),publicManaged:z.literal(true)});
-export const PickupPointSchema=z.strictObject({id:IdSchema,name:z.string(),area:AreaSchema,latitude:z.number(),longitude:z.number(),foodAllowed:z.boolean(),approved:z.boolean(),synthetic:z.literal(true)});
+const PickupDetails = {
+  openingHours: z.string().trim().min(3).max(500).default("Arrange through the task coordinator"),
+  contactAlias: z.string().trim().min(2).max(100).default("Community coordinator"),
+  accessibility: z.string().trim().min(3).max(500).default("Not assessed; ask the coordinator"),
+  allowedCategories: z.array(CategorySchema).min(1).max(8).default(CategorySchema.options),
+};
+export const PickupPointInputSchema=z.strictObject({name:z.string().trim().min(3).max(160),area:AreaSchema,latitude:z.number().min(-90).max(90),longitude:z.number().min(-180).max(180),foodAllowed:z.boolean(),publicManaged:z.literal(true),...PickupDetails});
+export const PickupPointSchema=z.strictObject({id:IdSchema,name:z.string(),area:AreaSchema,latitude:z.number(),longitude:z.number(),foodAllowed:z.boolean(),approved:z.boolean(),synthetic:z.literal(true),...PickupDetails,reviewState:z.enum(["PENDING","APPROVED","REJECTED"]).optional()});
 export const SafeTemplateSchema=z.strictObject({kind:z.enum(["FOOD","ITEM"]),title:z.string().trim().min(3).max(160),description:z.string().trim().min(3).max(3000),category:CategorySchema,unit:UnitSchema,condition:z.enum(["NEW","GOOD","FAIR"]).optional()});
 export const RecurrenceInputSchema=z.strictObject({kind:z.enum(["DONATION","PARTNERSHIP"]),organizationId:IdSchema.optional(),partnershipId:IdSchema.optional(),frequency:z.enum(["DAILY","WEEKLY"]),nextDue:TimestampSchema,template:SafeTemplateSchema}).refine(v=>(v.kind==="PARTNERSHIP")===!!v.partnershipId,"Partnership schedules require an agreement.");
 export const RecurrenceSchema=z.strictObject({id:IdSchema,kind:z.enum(["DONATION","PARTNERSHIP"]),organizationId:IdSchema.nullable(),partnershipId:IdSchema.nullable(),frequency:z.enum(["DAILY","WEEKLY"]),nextDue:TimestampSchema,template:SafeTemplateSchema,state:z.enum(["PROPOSED","ACTIVE","PAUSED","ENDED"])});

@@ -22,7 +22,7 @@ import {
   useOperation,
   useResource,
 } from "./common";
-import { FoodReviewQueue, ConversationReports } from "@/features/community/completion";
+import { FoodReviewQueue, ConversationReports, AllocationPolicy } from "@/features/community/completion";
 import { CustodyDisposition } from "./backups";
 
 export function Moderation() {
@@ -46,7 +46,7 @@ export function Moderation() {
         </Notice>
       ) : (
         <>
-          {canModerate && <><ReportQueue /><ConversationReports /></>}
+          {canModerate && <><ReportQueue /><ConversationReports /><AllocationPolicy editable /></>}
           {canReview && <FoodReviewQueue />}
           {(canReview || canModerate) && (
             <>

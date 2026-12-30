@@ -39,6 +39,8 @@ import {
   type InputDefinition,
 } from "./shared";
 
+import { PickupProposals } from "./completion";
+
 const notificationPage = pageSchema(NotificationSchema);
 const conversationPage = pageSchema(ConversationSchema);
 const messagePage = pageSchema(MessageSchema);
@@ -52,6 +54,10 @@ function notificationHref(eventType: string, entityId: string) {
     return `/portal/claims/${encoded(entityId)}`;
   if (/^CAMPAIGN_/.test(eventType)) return `/campaigns/${encoded(entityId)}`;
   if (/^PARTNERSHIP_/.test(eventType)) return "/portal/partnerships";
+  if (/^(RESERVATION_EXPIRED|PICKUP_REMINDER)$/.test(eventType)) return `/portal/claims/${encoded(entityId)}`;
+  if (eventType === "LISTING_EXPIRED") return `/donations/${encoded(entityId)}`;
+  if (eventType === "RECURRENCE_DUE") return "/portal/recurrences";
+  if (eventType === "TEAM_INVITED") return "/portal/team";
   if (/^FOOD_/.test(eventType)) return "/portal/tasks";
   return undefined;
 }
@@ -550,6 +556,8 @@ export function PickupPoints() {
               <Status>Synthetic point</Status>
             </div>
             <p>{point.area}</p>
+            <p>Hours: {point.openingHours}</p><p>Contact: {point.contactAlias}</p>
+            <p>Accessibility: {point.accessibility}</p><p>Allowed resources: {point.allowedCategories.map(readable).join(", ")}</p>
             <p>
               {point.foodAllowed
                 ? "Food handling permitted subject to batch and task checks."
@@ -604,6 +612,8 @@ export function PickupPoints() {
         nextCursor={resource.data?.meta.nextCursor}
         setCursor={setCursor}
       />
+      {session && <PickupProposals />}
+      {session?.roles.includes("ADMIN") && <PickupProposals admin />}
       {session?.roles.includes("ADMIN") && (
         <section className="stack">
           <h2>Review a proposal by reference</h2>
@@ -689,10 +699,15 @@ export function PickupPoints() {
       )}
       <EntityForm
         title="Propose a public pickup point"
+        initial={{ categoryPolicy: "ALL_ELIGIBLE" }}
         path="/pickup-points"
         input={PickupPointInputSchema}
         output={PickupPointSchema}
         fields={[
+          { name: "openingHours", label: "Public opening hours", required: true },
+          { name: "contactAlias", label: "Public contact alias", required: true },
+          { name: "accessibility", label: "Accessibility arrangements", type: "textarea", required: true },
+          { name: "categoryPolicy", label: "Permitted resource categories", type: "select", options: [{ value: "ALL_ELIGIBLE", label: "All eligible categories" }, ...categories.map((category) => ({ value: category, label: readable(category) }))], required: true },
           { name: "name", label: "Public location name", required: true },
           { name: "area", label: "Area", required: true },
           {
@@ -727,6 +742,10 @@ export function PickupPoints() {
           },
         ]}
         build={(values) => ({
+          openingHours: values.openingHours,
+          contactAlias: values.contactAlias,
+          accessibility: values.accessibility,
+          allowedCategories: (values.categoryPolicy === "ALL_ELIGIBLE" ? [...categories] : [values.categoryPolicy]).filter((category) => values.foodAllowed === "true" || !["PACKAGED_FOOD", "PRODUCE", "PREPARED_FOOD"].includes(category)),
           name: values.name,
           area: values.area,
           latitude: Number(values.latitude),

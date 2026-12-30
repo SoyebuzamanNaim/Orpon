@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { pageSchema, successSchema } from "@/contracts/common";
 import { DonationSchema } from "@/contracts/rescue";
+import { Button } from "@/components/ui";
+import { PickupPointSchema, coordinationEndpoints } from "@/contracts/coordination";
+import { AllocationPolicySchema, AllocationPolicyInputSchema } from "@/contracts/completion";
 import { MessageSchema } from "@/contracts/coordination";
 import { CampaignParticipantSchema, ConversationDecisionSchema, ConversationReportSchema, ReliabilitySchema } from "@/contracts/completion";
 import { EntityForm, Pager, ResourceState, dateText, encoded, readable, useResource } from "./shared";
@@ -81,4 +84,39 @@ function ReportedMessages({ reportId }: { reportId: string }) {
     <ol className="record-list">{resource.data?.data.map((message) => <li key={message.id}><p>{message.body}</p><small>{dateText(message.createdAt)} · Sender <code>{message.senderUserId}</code></small></li>)}</ol>
     <Pager cursor={cursor} nextCursor={resource.data?.meta.nextCursor} setCursor={setCursor} />
   </div>;
+}
+
+export function PickupProposals({ admin = false }: { admin?: boolean }) {
+  const [cursor, setCursor] = useState<string>();
+  const resource = useResource(admin ? "/admin/pickup-points" : "/me/pickup-points", pageSchema(PickupPointSchema), { cursor });
+  return <section className="stack"><h2>{admin ? "Pickup points awaiting review" : "Your pickup point proposals"}</h2>
+    <Button variant="secondary" onClick={resource.reload}>Refresh proposals</Button>
+    <ResourceState {...resource} retry={resource.reload} />
+    {resource.data?.data.map((point) => <article className="panel stack" key={point.id}>
+      <h3>{point.name} · {readable(point.reviewState ?? (point.approved ? "APPROVED" : "PENDING"))}</h3>
+      <p>{point.area} · Reference <code>{point.id}</code></p>
+      <p>Hours: {point.openingHours}</p><p>Contact: {point.contactAlias}</p><p>Access: {point.accessibility}</p>
+      <p>Resources: {point.allowedCategories.map(readable).join(", ")}</p>
+      {admin && <EntityForm title="Decide pickup proposal" path={`/pickup-points/${point.id}/decision`} input={coordinationEndpoints.decidePickupPoint.input} output={PickupPointSchema}
+        fields={[{ name: "decision", label: "Queue proposal decision", type: "select", options: ["APPROVE", "REJECT"], required: true }, { name: "reason", label: "Queue review reason", required: true }]}
+        build={(values) => ({ approve: values.decision === "APPROVE", reason: values.reason })} label="Save proposal review" onSaved={resource.reload} />}
+    </article>)}
+    <Pager cursor={cursor} nextCursor={resource.data?.meta.nextCursor} setCursor={setCursor} />
+  </section>;
+}
+
+export function AllocationPolicy({ editable = false }: { editable?: boolean }) {
+  const resource = useResource("/allocation-policy", successSchema(AllocationPolicySchema));
+  const policy = resource.data?.data;
+  return <section className="panel stack"><h2>Fair allocation rules</h2>
+    <ResourceState {...resource} retry={resource.reload} />
+    {policy && <>
+      <p>Up to {policy.maxActiveClaims} active requests per person and {policy.maxDailyConfirmations} confirmed handovers in a rolling day. Expired offers do not occupy a pending-request slot.</p>
+      <p>{policy.urgencyFirst ? "Urgent needs are ranked first. " : "Urgency does not change rank. "}Ranking then favors fewer confirmed handovers in the past {policy.recentDays} days, a larger unmet share and a shorter estimated distance. Safety and capacity remain mandatory.</p>
+      {editable && <EntityForm key={JSON.stringify(policy)} title="Update allocation rules" path="/admin/allocation-policy" method="PATCH" input={AllocationPolicyInputSchema} output={AllocationPolicySchema}
+        initial={{ maxActiveClaims: String(policy.maxActiveClaims), maxDailyConfirmations: String(policy.maxDailyConfirmations), recentDays: String(policy.recentDays), urgencyFirst: String(policy.urgencyFirst) }}
+        fields={[{ name: "maxActiveClaims", label: "Maximum active claims per person", type: "number", min: 1, max: 100, step: 1, required: true }, { name: "maxDailyConfirmations", label: "Maximum daily confirmations", type: "number", min: 1, max: 1000, step: 1, required: true }, { name: "recentDays", label: "Recent fulfillment period in days", type: "number", min: 1, max: 30, step: 1, required: true }, { name: "urgencyFirst", label: "Rank urgent needs first", type: "checkbox" }, { name: "reason", label: "Allocation policy reason", type: "textarea", required: true }]}
+        build={(values) => ({ maxActiveClaims: Number(values.maxActiveClaims), maxDailyConfirmations: Number(values.maxDailyConfirmations), recentDays: Number(values.recentDays), urgencyFirst: values.urgencyFirst === "true", reason: values.reason })} label="Save allocation policy" onSaved={resource.reload} />}
+    </>}
+  </section>;
 }

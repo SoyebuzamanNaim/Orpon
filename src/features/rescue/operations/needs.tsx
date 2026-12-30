@@ -12,6 +12,7 @@ import {
   type NeedDTO,
 } from "@/contracts";
 import { Button, EmptyState, Field, Notice, Status } from "@/components/ui";
+import { AllocationPolicy } from "@/features/community/completion";
 import { rescueApi } from "@/lib/client/rescue-api";
 import { useSession } from "@/lib/client/session";
 import {
@@ -98,6 +99,7 @@ export function NeedBoard({ own = false }: { own?: boolean }) {
           fulfilment; promises and reservations are shown separately.
         </p>
       </header>
+      <details className="panel"><summary>How fair allocation works</summary><AllocationPolicy /></details>
       <div className="actions">
         <Link className="button" href="/portal/needs/new">
           Post a need

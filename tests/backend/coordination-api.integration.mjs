@@ -66,6 +66,7 @@ test("P4 private coordination and fresh recurring drafts",async t=>{
   const second=await other("/claims","POST",{listingId:listing.data.id,quantity:1,method:"SELF_PICKUP"});
   assert.equal(first.status,201);assert.equal(second.status,201);
   assert.equal((await donor(`/claims/${first.data.id}/actions`,"POST",{action:"APPROVE",reason:"Synthetic initial approval"})).status,200);
+  const alternatives=await donor(`/claims/${first.data.id}/alternatives`);assert.equal(alternatives.status,200);assert.ok(alternatives.data.some(candidate=>candidate.id===second.data.id&&candidate.recommendation.reasons.length>0));
   const reassigned=await donor(`/claims/${first.data.id}/reassign`,"POST",{action:"REASSIGN",candidateClaimId:second.data.id,reason:"Synthetic consented backup"});
   assert.equal(reassigned.status,200);assert.equal(reassigned.data.id,second.data.id);assert.equal(reassigned.data.state,"RESERVED");
   assert.equal((await donor(`/claims/${first.data.id}`)).data.state,"CANCELLED");

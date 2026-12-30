@@ -127,6 +127,7 @@ function Candidates({
             {resource.data.data.map((candidate) => (
               <li key={candidate.id} className="stack">
                 <h3>Pending claim {candidate.id.slice(0, 8)}</h3>
+                {candidate.recommendation && <ul>{candidate.recommendation.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>}
                 <p>
                   {candidate.requestedQuantity} requested. Final quantity and
                   eligibility are checked by the server.

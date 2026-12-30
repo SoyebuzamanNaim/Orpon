@@ -65,6 +65,7 @@ export const CapacitySchema = CapacityInputSchema.extend({ organizationId: IdSch
 export const CreateClaimInputSchema = z.strictObject({ listingId: IdSchema, quantity: QuantitySchema, organizationId: IdSchema.optional(), needId: IdSchema.optional(), method: z.enum(["SELF_PICKUP", "VOLUNTEER"]) });
 export const ClaimActionInputSchema = z.strictObject({ action: z.enum(["APPROVE", "REJECT", "WITHDRAW", "CANCEL"]), quantity: QuantitySchema.optional(), reason: Reason });
 export const ClaimSchema = z.strictObject({ id: IdSchema, listingId: IdSchema, requesterUserId: IdSchema, organizationId: IdSchema.nullable(), needId: IdSchema.nullable(),
+  recommendation: z.strictObject({ reasons: z.array(z.string()), recentConfirmed: z.number().int().nonnegative() }).optional(),
   requestedQuantity: z.number(), allocatedQuantity: z.number(), state: z.enum(["REQUESTED", "RESERVED", "PICKED_UP", "DELIVERED", "CONFIRMED", "REJECTED", "CANCELLED", "EXPIRED", "QUARANTINED", "FAILED"]), reservationExpiry: TimestampSchema.nullable(), taskId: IdSchema.nullable() });
 export const TaskActionInputSchema = z.strictObject({ action: z.enum(["SCHEDULE", "ACCEPT", "CONFIRM_PICKUP", "MARK_DELIVERED", "CONFIRM_RECEIPT", "REJECT", "FAIL"]),
   schedule: Window.optional(), reason: Reason.optional(), safetyConfirmed: z.boolean().optional() });

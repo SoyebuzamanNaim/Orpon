@@ -2,6 +2,7 @@ import { z } from "zod";
 import { API_BASE, IdSchema, PaginationQuerySchema, TimestampSchema, pageSchema, successSchema } from "./common";
 import { CampaignSchema } from "./partnerships";
 import { DonationSchema } from "./rescue";
+import { PickupPointSchema } from "./coordination";
 import { MessageSchema } from "./coordination";
 import { ProfileSchema } from "./foundation";
 
@@ -10,7 +11,13 @@ export const ReliabilitySchema = z.strictObject({ organizationId: IdSchema, conf
 export const CampaignParticipantSchema = z.strictObject({ organizationId: IdSchema, name: z.string(), state: z.enum(["INVITED", "JOINED"]) });
 export const ConversationReportSchema = z.strictObject({ id: IdSchema, conversationId: IdSchema, reason: z.string(), state: z.enum(["OPEN", "MODERATED", "CLOSED"]), createdAt: TimestampSchema, decisionReason: z.string().nullable() });
 export const ConversationDecisionSchema = z.strictObject({ action: z.enum(["MODERATE", "CLOSE"]), reason: z.string().trim().min(3).max(1000) });
+export const AllocationPolicySchema = z.strictObject({ maxActiveClaims: z.number().int().min(1).max(100), maxDailyConfirmations: z.number().int().min(1).max(1000), urgencyFirst: z.boolean(), recentDays: z.number().int().min(1).max(30) });
+export const AllocationPolicyInputSchema = AllocationPolicySchema.extend({ reason: z.string().trim().min(3).max(1000) });
 export const completionEndpoints = {
+  allocationPolicy: { method: "GET", path: `${API_BASE}/allocation-policy`, output: successSchema(AllocationPolicySchema) },
+  updateAllocationPolicy: { method: "PATCH", path: `${API_BASE}/admin/allocation-policy`, input: AllocationPolicyInputSchema, output: successSchema(AllocationPolicySchema) },
+  pickupPointQueue: { method: "GET", path: `${API_BASE}/admin/pickup-points`, query: PaginationQuerySchema, output: pageSchema(PickupPointSchema) },
+  myPickupPoints: { method: "GET", path: `${API_BASE}/me/pickup-points`, query: PaginationQuerySchema, output: pageSchema(PickupPointSchema) },
   getProfile: { method: "GET", path: `${API_BASE}/me/profile`, output: successSchema(ProfileSchema) },
   foodReviewQueue: { method: "GET", path: `${API_BASE}/admin/food-reviews`, query: PaginationQuerySchema, output: pageSchema(DonationSchema) },
   organizationReliability: { method: "GET", path: `${API_BASE}/organizations/{id}/reliability`, output: successSchema(ReliabilitySchema) },

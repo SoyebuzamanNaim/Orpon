@@ -375,6 +375,9 @@ test("pickup proposal requires public-managed confirmation and returns an unappr
     .getByLabel("Public location name", { exact: true })
     .fill(point.name);
   await page.getByLabel("Area", { exact: true }).fill(point.area);
+  await page.getByLabel("Public opening hours", { exact: true }).fill("Daily 09:00–17:00");
+  await page.getByLabel("Public contact alias", { exact: true }).fill("Demo desk");
+  await page.getByLabel("Accessibility arrangements", { exact: true }).fill("Step-free synthetic entrance");
   await page.getByLabel("Public point latitude").fill("23.75");
   await page.getByLabel("Public point longitude").fill("90.38");
   await page
@@ -389,6 +392,10 @@ test("pickup proposal requires public-managed confirmation and returns an unappr
     .click();
   await expect(page.getByText(/Not approved for handover/)).toBeVisible();
   expect(body).toEqual({
+    openingHours: "Daily 09:00–17:00",
+    contactAlias: "Demo desk",
+    accessibility: "Step-free synthetic entrance",
+    allowedCategories: ["CLOTHING", "BOOKS", "FURNITURE", "HOUSEHOLD", "WORKING_ELECTRONICS"],
     name: point.name,
     area: point.area,
     latitude: 23.75,
