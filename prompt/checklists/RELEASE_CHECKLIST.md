@@ -1,0 +1,16 @@
+# Orpon final release checklist
+- [ ] Official portal notices, current time and eligibility confirmed; both developers registered.
+- [ ] Repository new within allowed round; actual progressive authorship, no old code, no prohibited human help.
+- [ ] Product title Orpon everywhere, Domain C, UN Target 17.17.
+- [ ] Core backend and browser journeys actually pass; test evidence and limitations recorded.
+- [ ] Food safety hard gates, expiry, recall, custody, no race/overclaim, privacy and restricted household demo verified.
+- [ ] All applicable roles (individual, business, NGO, volunteer, admin, sponsor if implemented) have working throwaway demo account.
+- [ ] Real synthetic persisted demo, no real personal data, no public secrets; no fake results; synthetic and simulated features labeled.
+- [ ] Lint, typecheck, unit, database, e2e, build results captured; no unreported skip.
+- [ ] Public HTTPS deployment from exact reviewed commit; private env configured; live app incognito responsive tested.
+- [ ] Map attribution/fallback, AI manual fallback; PWA offline no state writes.
+- [ ] README and public /docs setup, test commands, demo credentials, third-party/AI detailed disclosures, limitations.
+- [ ] Public repository, exact final SHA, all deliverables same version.
+- [ ] One playable public demo video <=3:00, labels synthetic and actual working features.
+- [ ] Team leader submit complete portal form before official 6 PM Bangladesh time cutoff (or official updated cutoff); retain receipt.
+- [ ] Freeze code/deployment after cutoff; maintain existing links/availability until results; no post-deadline edits.

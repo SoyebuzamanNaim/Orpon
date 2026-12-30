@@ -1,0 +1,14 @@
+# P0 — Naim: bootstrap, contract foundation and safe development environment
+Prerequisite: fresh empty repository during round, Orpon kit docs only; actual registered identity, Git remote authorized. If repository has old code, stop. P0 is the one-time scaffold exception.
+
+Tasks:
+1. Verify current time, repo creation eligibility and team registration with user. Initialize a standard current stable Next.js App Router app in a fresh temp folder using create-next-app with TypeScript, Tailwind, ESLint, npm, src directory and @ alias; choose/pin verified compatible versions and Node LTS. Copy only newly generated framework scaffold into repo root without overwriting kit docs or copying nested .git. Preserve Orpon AGENTS.md; retain framework docs separately. Never reuse another project.
+2. Build folder skeleton defined in specs/02 and ownership map; remove default template branding, use Orpon. Bootstrap minimal root layout/page only (Jihad owns after gate).
+3. Set npm scripts for lint, typecheck, Vitest, DB integration test runner, Playwright e2e and build; install only needed baseline packages (Supabase SDK/SSR, Zod, test tooling, Leaflet if compatible, QR only if selected dependency approved). Pin package-lock and Node. Configure CI no secrets in public logs, no bogus test scripts.
+4. Create .env.example with safe placeholders, server-only separation, .gitignore; add demo-mode policy and production fixture guard architecture. Set up Supabase local/authorized disposable free DB approach, initial migration workflow and secure seed strategy; no actual remote DDL without user approval. Auth provider configuration may await credentials, record blocker appropriately.
+5. Create src/contracts base typed envelopes, common enums/DTOs, error codes, version metadata and P1 input/output schemas per specs/03. Freeze P1 contract only when validated; document changes. P1 API implementation is not P0.
+6. Add baseline README with purpose, setup, ownership and current limitations; public /docs content adapter contract (Jihad builds page later). Root scripts/config only Naim.
+7. Validate npm ci from clean, npm run lint, typecheck, test and build; basic tests must be real assertions. If DB setup cannot run, mark DB blocked and explain; do not claim DB ready. Verify no secret or old code, git history and clean tracked state.
+
+Gate: BOOTSTRAP_READY requires successful clean framework build, documented pinned versions/scripts/contracts, shared folder ownership, repo push and no secret. DB auth environment readiness required before P1 full gate (local can suffice). Record actual P0 integration SHA and P1 contract revision in GATES.md. Commit and push main under approved bootstrap authority; send exact URL/SHA to Jihad. No ongoing root layout/client edits after P0.
+Handoff: coordination/naim/p00.md.

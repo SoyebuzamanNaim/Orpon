@@ -1,0 +1,3 @@
+# P0 — Jihad: wait for bootstrap and prepare without conflicts
+Do not scaffold Next.js, initialize a different git repo, modify package/lockfile, migrations or API contracts. Read kit and verify that Naim has published BOOTSTRAP_READY on origin/main. If not, provide your human exact gate needed; review UI spec and note questions in your own approved handoff only after shared repo exists. No source edits before ownership handoff.
+Once ready, clone/pull same repo, verify Node and npm ci, run baseline lint/typecheck/build. Read P1 frozen contract schema and confirm phase base SHA. If baseline fails, tell Naim; do not patch his files. Start P1 only after P1 contract gate READY.

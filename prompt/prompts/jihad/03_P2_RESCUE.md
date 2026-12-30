@@ -1,0 +1,10 @@
+# P2 — Jihad: Food Rescue, Resource Sharing, Need Board and claim experience
+Prerequisite P1 READY and P2 contract READY. Branch jihad/p2-rescue. Own frontend M03/M04/M05/M08–M11/M14/M17.
+
+Build:
+1. /explore food/items filters, searchable cards, pagination and interactive Leaflet map/list synchronization with map attribution, coarse public coordinates, no exact home pins. Map dynamically client-only when necessary, list remains functional without tiles. Label straight-line estimates.
+2. Donation create/edit/details/my listings: source-specific food form (business, packaged/produce, restricted household synthetic prepared), ingredients/allergens, prep and storage history, packaging, amount/unit, pickup window, review and rejection; block customer leftovers; never "100% safe". Non-food condition/photo, optional expiry. User review before submit. Use server errors and authorization.
+3. Need Board, personal/organization/assisted needs (minimal private info), capacity management, matching cards with explanation and eligible actions. Claim UI: quantity, request vs reservation, approval/partial selection, stale/conflict/expiry, cancellation. Re-fetch actual server data.
+4. Task flows self-pickup/volunteer accept and schedule, stage status, authorized PIN handover, independent receiver confirm, safety reject/fail, recall banner and report interface; no fake completed state. Privacy-safe pickup details only to participants. Role dashboards link these actual workflows.
+5. Tests for quantity validation, map failure/list fallback, form errors, recall/expiry, responsive layouts, separate actors and task stage. Fixture mode permitted locally only while backend work; label fixture. 
+After backend merge sync origin/main; using separate synthetic sessions, perform real persisted listing -> need -> claim -> approval -> self-pickup or volunteer -> independent receiver confirmation; verify partial allocation and rejection; test household demo and individual non-food/food eligibility if supported. Do not patch server. Report real browser tests and remaining limitations in coordination/jihad/p02.md, push own branch.

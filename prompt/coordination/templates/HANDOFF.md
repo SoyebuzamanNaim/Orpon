@@ -1,0 +1,13 @@
+# Phase handoff — [PXX] — [Naim/Jihad]
+- Branch:
+- Base / frozen contract SHA:
+- Commit SHA(s):
+- Requirement IDs fulfilled:
+- Files changed (within ownership):
+- Commands run and actual outcomes (passed/failed/skipped + reason):
+- DB migration revision (Naim only):
+- Live API/fixture status (Jihad only):
+- Known limitations / deferred selected features:
+- Security/privacy/safety checks:
+- Changes needed from other developer:
+- Next permitted action / gate:

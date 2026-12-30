@@ -1,0 +1,70 @@
+{
+  "project": "Orpon",
+  "status": "PENDING",
+  "merge_owner": "Naim",
+  "phases": [
+    {
+      "phase": "P0",
+      "gate": "BOOTSTRAP_READY",
+      "prerequisites": "Naim bootstrap before Jihad starts",
+      "naim_prompt": "prompts/naim/01_P0_BOOTSTRAP.md",
+      "jihad_prompt": "prompts/jihad/01_P0_WAIT_AND_REVIEW.md",
+      "naim_branch": "main (one-time bootstrap)",
+      "jihad_branch": null
+    },
+    {
+      "phase": "P1",
+      "gate": "FOUNDATION_READY",
+      "prerequisites": "P0 ready + P1 contract",
+      "naim_prompt": "prompts/naim/02_P1_FOUNDATION.md",
+      "jihad_prompt": "prompts/jihad/02_P1_FOUNDATION.md",
+      "naim_branch": "naim/p1-foundation",
+      "jihad_branch": "jihad/p1-foundation"
+    },
+    {
+      "phase": "P2",
+      "gate": "RESCUE_READY",
+      "prerequisites": "P1 ready + P2 contract",
+      "naim_prompt": "prompts/naim/03_P2_RESCUE.md",
+      "jihad_prompt": "prompts/jihad/03_P2_RESCUE.md",
+      "naim_branch": "naim/p2-rescue",
+      "jihad_branch": "jihad/p2-rescue"
+    },
+    {
+      "phase": "P3",
+      "gate": "PARTNERSHIP_READY",
+      "prerequisites": "P2 ready + P3 contract",
+      "naim_prompt": "prompts/naim/04_P3_PARTNERSHIPS.md",
+      "jihad_prompt": "prompts/jihad/04_P3_PARTNERSHIPS.md",
+      "naim_branch": "naim/p3-partnerships",
+      "jihad_branch": "jihad/p3-partnerships"
+    },
+    {
+      "phase": "P4",
+      "gate": "COORDINATION_READY",
+      "prerequisites": "P3 ready + P4 contract",
+      "naim_prompt": "prompts/naim/05_P4_COORDINATION.md",
+      "jihad_prompt": "prompts/jihad/05_P4_COORDINATION.md",
+      "naim_branch": "naim/p4-coordination",
+      "jihad_branch": "jihad/p4-coordination"
+    },
+    {
+      "phase": "P5",
+      "gate": "ENHANCEMENTS_READY",
+      "prerequisites": "P4 ready + P5 contract",
+      "naim_prompt": "prompts/naim/06_P5_ENHANCEMENTS.md",
+      "jihad_prompt": "prompts/jihad/06_P5_ENHANCEMENTS.md",
+      "naim_branch": "naim/p5-enhancements",
+      "jihad_branch": "jihad/p5-enhancements"
+    },
+    {
+      "phase": "P6",
+      "gate": "RELEASE_READY",
+      "prerequisites": "Core gates ready + P5 reviewed; final contract freeze",
+      "naim_prompt": "prompts/naim/07_P6_RELEASE.md",
+      "jihad_prompt": "prompts/jihad/07_P6_RELEASE.md",
+      "naim_branch": "naim/p6-release",
+      "jihad_branch": "jihad/p6-release"
+    }
+  ]
+}
