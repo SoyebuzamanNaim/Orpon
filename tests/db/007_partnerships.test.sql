@@ -1,5 +1,5 @@
 begin;
-select plan(16);
+select plan(19);
 insert into auth.users(id,email,raw_user_meta_data)
 select ('80000000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid,'partner-'||n||'@demo.orpon.test','{}'::jsonb from generate_series(1,3) n;
 insert into public.organizations(id,created_by,name,type,description,area,verification_state) values
@@ -33,5 +33,10 @@ select is((public.orpon_partnerships('getCampaign',jsonb_build_object('id',curre
 select is((public.orpon_partnerships('impact')->>'confirmedEvents')::integer,0,'Pledge creates no impact event');
 select throws_ok($$select public.orpon_partnerships('myImpact','{"organizationId":"81000000-0000-4000-8000-000000000002"}')$$,'P0001','NOT_FOUND','Private organization impact access denied');
 select throws_ok($$select * from public.contributions$$,'42501',null,'Direct contribution writes/reads unavailable');
+select lives_ok($$select public.orpon_partnerships('listPartnerships')$$,'Partnership list has unambiguous aliases');
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"80000000-0000-4000-8000-000000000003"}',true);
+select throws_ok($$select public.orpon_partnerships('listContributions',jsonb_build_object('id',current_setting('orpon_test.campaign')))$$,'P0001','NOT_FOUND','Unrelated contribution list denied with domain error');
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"80000000-0000-4000-8000-000000000002"}',true);
+select is(public.orpon_partnerships('campaignAction',jsonb_build_object('id',current_setting('orpon_test.campaign'),'action','CLOSE','reason','Close incomplete synthetic campaign'))->>'status','CLOSED','Closing a pledge-only campaign does not fabricate completion');
 select * from finish();
 rollback;
