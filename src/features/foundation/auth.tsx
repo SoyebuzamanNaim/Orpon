@@ -1,0 +1,138 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { api, ApiRequestError, describeError } from "@/lib/client/api";
+import { useSession } from "@/lib/client/session";
+import { Button, Field, Notice } from "@/components/ui";
+
+export function AuthForm({ register = false }: { register?: boolean }) {
+  const router = useRouter();
+  const { refresh } = useSession();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [fields, setFields] = useState<Record<string, string[]>>({});
+  const [verificationRequired, setVerificationRequired] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const form = new FormData(event.currentTarget);
+    setBusy(true);
+    setError("");
+    setFields({});
+    try {
+      const credentials = {
+        email: String(form.get("email")),
+        password: String(form.get("password")),
+      };
+      if (register) {
+        const { data } = await api.register({
+          ...credentials,
+          displayName: String(form.get("displayName")),
+        });
+        if (data.state === "VERIFICATION_REQUIRED") {
+          setVerificationRequired(true);
+          return;
+        }
+      } else {
+        await api.login(credentials);
+      }
+      await refresh();
+      router.replace("/portal");
+    } catch (failure) {
+      setError(describeError(failure));
+      if (failure instanceof ApiRequestError) setFields(failure.fieldErrors);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (verificationRequired)
+    return (
+      <section className="panel stack">
+        <h1>Check your email</h1>
+        <Notice tone="success">
+          Your account request was received. Use the verification link sent to
+          your email before signing in.
+        </Notice>
+        <Link href="/login">Go to sign in</Link>
+      </section>
+    );
+  return (
+    <div className="auth-layout split">
+      <section className="stack auth-intro">
+        <p className="section-label">A place to work together</p>
+        <h1>
+          {register
+            ? "Join your community’s next chapter."
+            : "Good to have you here."}
+        </h1>
+        <p>
+          Build connections with the people and organizations sharing resources
+          in your community.
+        </p>
+        <p className="muted">
+          Synthetic demonstration only. Use fictional details and an isolated
+          demo account.
+        </p>
+        <Link href="/docs">Read the demo guide</Link>
+      </section>
+      <section className="panel stack" aria-labelledby="auth-title">
+        <h2 id="auth-title">
+          {register ? "Create your account" : "Sign in to Orpon"}
+        </h2>
+        <form onSubmit={submit} className="stack" aria-busy={busy}>
+          {error && <Notice tone="error">{error}</Notice>}
+          {register && (
+            <Field label="Display name" error={fields.displayName?.[0]}>
+              <input
+                name="displayName"
+                autoComplete="nickname"
+                required
+                maxLength={100}
+              />
+            </Field>
+          )}
+          <Field label="Email" error={fields.email?.[0]}>
+            <input
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              maxLength={254}
+            />
+          </Field>
+          <Field
+            label="Password"
+            error={fields.password?.[0]}
+            hint={
+              register
+                ? "Use 12–128 characters for this demo account."
+                : undefined
+            }
+          >
+            <input
+              name="password"
+              type="password"
+              autoComplete={register ? "new-password" : "current-password"}
+              required
+              minLength={register ? 12 : 1}
+              maxLength={128}
+            />
+          </Field>
+          <Button type="submit" disabled={busy}>
+            {busy ? "Please wait…" : register ? "Create account" : "Sign in"}
+          </Button>
+        </form>
+        <p>
+          {register ? "Already have an account? " : "New to Orpon? "}
+          <Link href={register ? "/login" : "/register"}>
+            {register ? "Sign in" : "Create an account"}
+          </Link>
+        </p>
+      </section>
+    </div>
+  );
+}

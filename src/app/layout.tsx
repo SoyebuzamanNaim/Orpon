@@ -1,15 +1,63 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { SessionProvider } from "@/lib/client/session";
+import { AccountNavigation } from "@/features/foundation/workspace";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Orpon",
-  description: "Cross-sector partnerships for safe food rescue and resource redistribution. Synthetic demo only.",
+  title: {
+    default: "Orpon | Share resources. Build partnerships.",
+    template: "%s | Orpon",
+  },
+  description:
+    "A community platform for cross-sector partnerships, safe food rescue and resource sharing. Synthetic demonstration only.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <SessionProvider>
+          <a href="#main-content" className="skip-link">
+            Skip to content
+          </a>
+          <div className="demo-banner">
+            Synthetic demonstration · No real food distribution
+          </div>
+          <header className="site-header">
+            <Link href="/" className="wordmark" aria-label="Orpon home">
+              orpon<span aria-hidden="true">✳</span>
+            </Link>
+            <nav aria-label="Main navigation" className="site-nav">
+              <Link href="/partners">Partners</Link>
+              <Link href="/docs">Docs</Link>
+              <AccountNavigation />
+            </nav>
+          </header>
+          <main id="main-content" className="site-main" tabIndex={-1}>
+            {children}
+          </main>
+          <footer className="site-footer">
+            <div>
+              <Link href="/" className="wordmark">
+                orpon<span aria-hidden="true">✳</span>
+              </Link>
+              <p>Resources shared. Communities connected.</p>
+            </div>
+            <nav aria-label="Footer navigation">
+              <Link href="/safety">Safety & privacy</Link>
+              <Link href="/docs">Project docs</Link>
+            </nav>
+            <p className="footer-note">
+              Built around SDG 17, target 17.17. Synthetic demonstration only.
+            </p>
+          </footer>
+        </SessionProvider>
+      </body>
     </html>
   );
 }

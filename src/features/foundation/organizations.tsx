@@ -1,0 +1,517 @@
+"use client";
+
+import Link from "next/link";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
+import { useRouter } from "next/navigation";
+import {
+  CreateOrganizationInputSchema,
+  OrganizationTypeSchema,
+  type CreateOrganizationInput,
+  type PublicOrganizationDTO,
+} from "@/contracts";
+import { api, ApiRequestError, describeError } from "@/lib/client/api";
+import { useSession } from "@/lib/client/session";
+import {
+  Button,
+  EmptyState,
+  Field,
+  LoadingState,
+  Notice,
+  Status,
+} from "@/components/ui";
+
+export function OrganizationDirectory() {
+  const [organizations, setOrganizations] = useState<PublicOrganizationDTO[]>(
+    [],
+  );
+  const [search, setSearch] = useState("");
+  const [query, setQuery] = useState("");
+  const [type, setType] = useState("");
+  const [cursor, setCursor] = useState<string | undefined>();
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [retry, setRetry] = useState(0);
+
+  useEffect(() => {
+    let current = true;
+    api
+      .listOrganizations({
+        limit: 20,
+        search: query || undefined,
+        type: OrganizationTypeSchema.safeParse(type).data,
+        cursor,
+      })
+      .then((result) => {
+        if (!current) return;
+        setOrganizations(result.data);
+        setNextCursor(result.meta.nextCursor);
+      })
+      .catch((cause: unknown) => {
+        if (current) setError(describeError(cause));
+      })
+      .finally(() => {
+        if (current) setLoading(false);
+      });
+    return () => {
+      current = false;
+    };
+  }, [query, type, cursor, retry]);
+
+  function filter(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoading(true);
+    setError("");
+    setCursor(undefined);
+    setQuery(search.trim());
+    setRetry((value) => value + 1);
+  }
+
+  return (
+    <div className="stack">
+      <header className="page-heading">
+        <h1>Find your next partner</h1>
+        <p>Explore approved organizations and the resources they can share.</p>
+      </header>
+      <form onSubmit={filter} className="inline-form" role="search">
+        <Field label="Search organizations">
+          <input
+            value={search}
+            maxLength={120}
+            onChange={(event) => setSearch(event.target.value)}
+            type="search"
+            placeholder="Name or community"
+          />
+        </Field>
+        <Field label="Organization type">
+          <select
+            value={type}
+            onChange={(event) => {
+              setType(event.target.value);
+              setCursor(undefined);
+              setLoading(true);
+              setError("");
+            }}
+          >
+            <option value="">All types</option>
+            {OrganizationTypeSchema.options.map((value) => (
+              <option key={value} value={value}>
+                {organizationTypeLabel(value)}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Button type="submit" disabled={loading}>
+          Search
+        </Button>
+      </form>
+      {loading ? (
+        <LoadingState />
+      ) : error ? (
+        <Notice tone="error">
+          {error}{" "}
+          <Button
+            type="button"
+            onClick={() => {
+              setError("");
+              setLoading(true);
+              setRetry((value) => value + 1);
+            }}
+          >
+            Try again
+          </Button>
+        </Notice>
+      ) : (
+        <>
+          {organizations.length === 0 ? (
+            <EmptyState title="No organizations found">
+              Try a different name or organization type.
+            </EmptyState>
+          ) : (
+            <div className="card-grid">
+              {organizations.map((organization) => (
+                <article className="panel" key={organization.id}>
+                  <Status>{organizationTypeLabel(organization.type)}</Status>
+                  <h2>
+                    <Link href={`/partners/${organization.id}`}>
+                      {organization.name}
+                    </Link>
+                  </h2>
+                  <p>
+                    {organization.description ||
+                      "This organization has not added an introduction yet."}
+                  </p>
+                  <p className="muted">{organization.area}</p>
+                  <p>{organization.capabilities.join(", ")}</p>
+                </article>
+              ))}
+            </div>
+          )}
+          <div className="actions">
+            {cursor && (
+              <Button
+                type="button"
+                onClick={() => {
+                  setCursor(undefined);
+                  setLoading(true);
+                }}
+              >
+                Back to first page
+              </Button>
+            )}
+            {nextCursor && (
+              <Button
+                type="button"
+                onClick={() => {
+                  setCursor(nextCursor);
+                  setLoading(true);
+                }}
+              >
+                Next page
+              </Button>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+export function organizationTypeLabel(value: string) {
+  const labels: Record<string, string> = {
+    BUSINESS: "Business",
+    NGO: "NGO",
+    COMMUNITY: "Community group",
+    SPONSOR: "Sponsor",
+  };
+  return labels[value] ?? value;
+}
+
+export function OrganizationDetail({ id }: { id: string }) {
+  const [organization, setOrganization] =
+    useState<PublicOrganizationDTO | null>(null);
+  const [error, setError] = useState("");
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    let current = true;
+    api
+      .getOrganization(id)
+      .then(({ data }) => {
+        if (current) setOrganization(data);
+      })
+      .catch((cause: unknown) => {
+        if (current) setError(describeError(cause));
+      });
+    return () => {
+      current = false;
+    };
+  }, [id, retry]);
+  if (error)
+    return (
+      <Notice tone="error">
+        {error}{" "}
+        <Button
+          type="button"
+          onClick={() => {
+            setError("");
+            setRetry((value) => value + 1);
+          }}
+        >
+          Try again
+        </Button>
+      </Notice>
+    );
+  if (!organization) return <LoadingState />;
+  return (
+    <article className="stack">
+      <Link href="/partners">Back to partners</Link>
+      <header className="page-heading">
+        <Status>{organizationTypeLabel(organization.type)}</Status>
+        <h1>{organization.name}</h1>
+        <p>{organization.area}</p>
+      </header>
+      <div className="panel">
+        <h2>About this organization</h2>
+        <p>
+          {organization.description ||
+            "An introduction will appear here when the organization adds one."}
+        </p>
+        <h3>What they can contribute</h3>
+        <p>
+          {organization.capabilities.length
+            ? organization.capabilities.join(", ")
+            : "No capabilities listed yet."}
+        </p>
+        <Status>{organization.verificationState.toLowerCase()}</Status>
+      </div>
+    </article>
+  );
+}
+
+export function MyOrganizations() {
+  const { session } = useSession();
+  return (
+    <div className="stack">
+      <header className="page-heading">
+        <h1>Your organizations</h1>
+        <p>Manage the organizations you belong to.</p>
+      </header>
+      {session?.capabilities.includes("ORGANIZATION_CREATE") && (
+        <Link className="button" href="/portal/organizations/new">
+          Create organization
+        </Link>
+      )}
+      {!session?.memberships.length ? (
+        <EmptyState title="Start a shared effort">
+          Create an organization to represent your business or community.
+        </EmptyState>
+      ) : (
+        <ul className="record-list">
+          {session.memberships.map((membership) => (
+            <li className="panel" key={membership.organizationId}>
+              <h2>
+                <Link
+                  href={`/portal/organizations/${membership.organizationId}`}
+                >
+                  Organization {membership.organizationId.slice(0, 8)}
+                </Link>
+              </h2>
+              <p>{membership.role.toLowerCase()} membership</p>
+              <Status>{membership.state.toLowerCase()}</Status>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export function OrganizationEditor({ id }: { id?: string }) {
+  const { session, refresh } = useSession();
+  const router = useRouter();
+  const [organization, setOrganization] =
+    useState<PublicOrganizationDTO | null>(null);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const [busy, setBusy] = useState(false);
+  const submitting = useRef(false);
+  const [loading, setLoading] = useState(Boolean(id));
+  const [revision, setRevision] = useState(0);
+  const allowed = id
+    ? Boolean(
+        session?.capabilities.includes("ORGANIZATION_UPDATE") &&
+        session.memberships.some(
+          (membership) =>
+            membership.organizationId === id &&
+            membership.state === "ACTIVE" &&
+            membership.role === "OWNER",
+        ),
+      )
+    : Boolean(session?.capabilities.includes("ORGANIZATION_CREATE"));
+
+  const requestVersion = useRef({ value: 0 });
+  const load = useCallback(() => {
+    if (!id || !allowed) return Promise.resolve();
+    const version = ++requestVersion.current.value;
+    return api
+      .getOrganization(id)
+      .then(({ data }) => {
+        if (version === requestVersion.current.value) setOrganization(data);
+      })
+      .catch((cause: unknown) => {
+        if (version === requestVersion.current.value)
+          setError(describeError(cause));
+      })
+      .finally(() => {
+        if (version === requestVersion.current.value) setLoading(false);
+      });
+  }, [id, allowed]);
+  useEffect(() => {
+    const requestState = requestVersion.current;
+    void load();
+    return () => {
+      requestState.value++;
+    };
+  }, [load]);
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting.current) return;
+    setError("");
+    setSuccess("");
+    setFieldErrors({});
+    const values = new FormData(event.currentTarget);
+    const parsed = CreateOrganizationInputSchema.safeParse({
+      name: values.get("name"),
+      type: organization?.type ?? values.get("type"),
+      description: values.get("description"),
+      area: values.get("area"),
+      capabilities: String(values.get("capabilities") ?? "")
+        .split(",")
+        .map((value) => value.trim())
+        .filter(Boolean),
+    });
+    if (!parsed.success) {
+      setError("Check the highlighted fields and try again.");
+      setFieldErrors(
+        Object.fromEntries(
+          parsed.error.issues.map((issue) => [
+            String(issue.path[0]),
+            [issue.message],
+          ]),
+        ),
+      );
+      return;
+    }
+    submitting.current = true;
+    setBusy(true);
+    try {
+      let createdId: string | undefined;
+      if (id) {
+        const { name, description, area, capabilities } = parsed.data;
+        const { data } = await api.updateOrganization(id, {
+          name,
+          description,
+          area,
+          capabilities,
+        });
+        setOrganization(data);
+        setSuccess("Organization updated.");
+      } else {
+        const { data } = await api.createOrganization(parsed.data);
+        createdId = data.id;
+      }
+      await refresh();
+      if (createdId) router.push(`/portal/organizations/${createdId}`);
+    } catch (cause) {
+      setError(describeError(cause));
+      if (cause instanceof ApiRequestError) setFieldErrors(cause.fieldErrors);
+      if (
+        cause instanceof ApiRequestError &&
+        (cause.code === "CONFLICT" || cause.code === "EXPIRED")
+      ) {
+        await load();
+        setRevision((value) => value + 1);
+        setError(
+          `${describeError(cause)} The latest organization profile has been loaded. Review it before saving again.`,
+        );
+      }
+    } finally {
+      submitting.current = false;
+      setBusy(false);
+    }
+  }
+  if (!allowed)
+    return (
+      <Notice>
+        Your account needs an active owner membership to edit this organization,
+        or permission to create a new organization.
+      </Notice>
+    );
+  if (loading) return <LoadingState />;
+  if (id && !organization)
+    return (
+      <Notice tone="error">
+        {error}{" "}
+        <Button
+          type="button"
+          onClick={() => {
+            setError("");
+            setLoading(true);
+            void load();
+          }}
+        >
+          Try again
+        </Button>
+      </Notice>
+    );
+  const defaults: Partial<CreateOrganizationInput> = organization ?? {};
+  return (
+    <div className="stack">
+      <header className="page-heading">
+        <h1>{id ? "Organization profile" : "Create an organization"}</h1>
+        <p>
+          Use a community area and synthetic demo details. Creating or editing
+          an organization requires a fresh verification review.
+        </p>
+      </header>
+      {error && <Notice tone="error">{error}</Notice>}
+      {success && <Notice tone="success">{success}</Notice>}
+      <form
+        className="panel stack"
+        onSubmit={save}
+        key={`${id ?? "new"}-${revision}`}
+      >
+        <Field label="Organization name" error={fieldErrors.name?.join(". ")}>
+          <input
+            name="name"
+            required
+            minLength={2}
+            maxLength={160}
+            defaultValue={defaults.name}
+          />
+        </Field>
+        <Field label="Organization type" error={fieldErrors.type?.join(". ")}>
+          <select
+            name="type"
+            defaultValue={defaults.type ?? "COMMUNITY"}
+            disabled={Boolean(id)}
+          >
+            {OrganizationTypeSchema.options.map((type) => (
+              <option key={type} value={type}>
+                {organizationTypeLabel(type)}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field
+          label="Community area"
+          error={fieldErrors.area?.join(". ")}
+          hint="Use a general neighborhood, without a private street address."
+        >
+          <input
+            name="area"
+            required
+            minLength={2}
+            maxLength={120}
+            defaultValue={defaults.area}
+          />
+        </Field>
+        <Field label="Introduction" error={fieldErrors.description?.join(". ")}>
+          <textarea
+            name="description"
+            maxLength={2000}
+            rows={4}
+            defaultValue={defaults.description}
+          />
+        </Field>
+        <Field
+          label="Capabilities"
+          error={fieldErrors.capabilities?.join(". ")}
+          hint="Separate contributions with commas, for example transport, storage."
+        >
+          <input
+            name="capabilities"
+            defaultValue={defaults.capabilities?.join(", ")}
+            maxLength={1600}
+          />
+        </Field>
+        <Button type="submit" disabled={busy}>
+          {busy ? "Saving…" : id ? "Save organization" : "Create organization"}
+        </Button>
+      </form>
+      {id && (
+        <Link href="/portal/verification">
+          Request organization verification
+        </Link>
+      )}
+    </div>
+  );
+}
