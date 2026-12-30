@@ -34,8 +34,9 @@ export function createDomainHandlers<const E extends Record<string, Endpoint>>(r
         if (input.cursor) parse(IdSchema, input.cursor);
       }
       if (endpoint.path.includes("{id}")) {
-        const match = request.nextUrl.pathname.match(new RegExp(`^${endpoint.path.replace("{id}", "([^/]+)")}$`));
+        const match = request.nextUrl.pathname.match(new RegExp(`^${endpoint.path.replace("{id}", "([^/]+)").replace("{memberId}", "([^/]+)")}$`));
         input.id = parse(IdSchema, match?.[1]);
+        if (endpoint.path.includes("{memberId}")) input.memberId = parse(IdSchema, match?.[2]);
       }
       const key = request.headers.get("idempotency-key");
       if (key && !/^[A-Za-z0-9_-]{8,128}$/.test(key)) throw new ApiFailure("VALIDATION_ERROR", "Use a valid Idempotency-Key.");
