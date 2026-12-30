@@ -1,0 +1,138 @@
+.rescue-discovery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.85fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.rescue-listing {
+  transition: border-color 0.15s;
+}
+.rescue-listing h2 {
+  font-size: 1.4rem;
+}
+.rescue-listing h2 a {
+  text-decoration: none;
+}
+.rescue-selected {
+  border-color: var(--forest);
+  box-shadow: 0 0 0 2px var(--forest);
+}
+.rescue-quantity {
+  font-size: 1.8rem;
+  font-weight: 650;
+  color: var(--forest);
+}
+.rescue-quantity span {
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+.rescue-map-panel {
+  position: sticky;
+  top: 1rem;
+  min-width: 0;
+}
+.rescue-map {
+  height: 420px;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  isolation: isolate;
+}
+.rescue-map .leaflet-control a {
+  color: var(--ink);
+}
+.rescue-filter {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  gap: 1rem;
+  align-items: end;
+}
+.rescue-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.rescue-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+.rescue-facts dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.rescue-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.rescue-form-section {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 0.65rem;
+  padding: 1.5rem;
+  margin: 0;
+  min-width: 0;
+}
+.rescue-form-section legend {
+  font-size: 1.2rem;
+  font-weight: 650;
+  padding: 0 0.4rem;
+}
+.rescue-check {
+  display: flex;
+  gap: 0.7rem;
+  align-items: start;
+  line-height: 1.5;
+}
+.rescue-check input {
+  flex: 0 0 auto;
+  margin-top: 0.2rem;
+}
+.rescue-review {
+  border: 2px solid var(--forest);
+}
+.rescue-report {
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.rescue-tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.rescue-tabs [aria-pressed="true"] {
+  background: var(--forest);
+  color: white;
+}
+.rescue-muted-list {
+  padding-left: 1.2rem;
+  color: var(--muted);
+}
+@media (max-width: 1050px) {
+  .rescue-filter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .rescue-discovery,
+  .rescue-details {
+    grid-template-columns: 1fr;
+  }
+  .rescue-map-panel {
+    position: static;
+  }
+  .rescue-map {
+    height: 320px;
+  }
+}
+@media (max-width: 480px) {
+  .rescue-filter,
+  .rescue-facts {
+    grid-template-columns: 1fr;
+  }
+  .rescue-form-section {
+    padding: 1rem;
+  }
+}

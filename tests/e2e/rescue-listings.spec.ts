@@ -1,0 +1,443 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { DonationDTO } from "../../src/contracts";
+import {
+  failure,
+  individualSession,
+  isolateApi,
+  success,
+} from "./support/isolated-api";
+
+const listingId = "50000000-0000-4000-8000-000000000001";
+const pointId = "60000000-0000-4000-8000-000000000001";
+const claimId = "70000000-0000-4000-8000-000000000001";
+const future = (hours: number) =>
+  new Date(Date.now() + hours * 3_600_000).toISOString();
+const local = (hours: number) => {
+  const date = new Date(Date.now() + hours * 3_600_000);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
+    .toISOString()
+    .slice(0, 16);
+};
+function donation(overrides: Partial<DonationDTO> = {}): DonationDTO {
+  return {
+    id: listingId,
+    kind: "ITEM",
+    title: "Synthetic school books",
+    description: "Usable fictional books for the isolated browser journey.",
+    category: "BOOKS",
+    unit: "UNIT",
+    offeredQuantity: 10,
+    availableQuantity: 10,
+    reservedQuantity: 0,
+    inCustodyQuantity: 0,
+    deliveredQuantity: 0,
+    quarantinedQuantity: 0,
+    withdrawnQuantity: 0,
+    status: "PUBLISHED",
+    area: "Demo North",
+    publicPin: { latitude: 23.81, longitude: 90.41 },
+    pickupWindow: { start: future(1), end: future(4) },
+    cutoff: future(4),
+    batchId: null,
+    food: null,
+    condition: "GOOD",
+    synthetic: true,
+    eligibleActions: ["CLAIM"],
+    reasons: [],
+    ...overrides,
+  };
+}
+async function fillBase(page: Page) {
+  await page
+    .getByLabel("Title", { exact: true })
+    .fill("Synthetic reusable books");
+  await page
+    .getByLabel("Description", { exact: true })
+    .fill("Fictional usable books, complete and dry.");
+  await page
+    .getByLabel("Category", { exact: true })
+    .filter({ visible: true })
+    .selectOption("BOOKS");
+  await page.getByLabel("Quantity", { exact: true }).fill("4");
+  await page
+    .getByLabel("Neighborhood or town", { exact: true })
+    .fill("Demo North");
+  await page.getByLabel("Approximate latitude", { exact: true }).fill("23.81");
+  await page.getByLabel("Approximate longitude", { exact: true }).fill("90.41");
+  await page.getByLabel("Pickup opens", { exact: true }).fill(local(1));
+  await page.getByLabel("Pickup closes", { exact: true }).fill(local(4));
+  await page
+    .getByLabel("Approved pickup point reference", { exact: true })
+    .fill(pointId);
+}
+
+test.describe("P2 listing UI with explicit isolated response overrides", () => {
+  test("discovery filters, paginates and keeps list usable when map tiles fail", async ({
+    page,
+  }) => {
+    let sawFilters = false;
+    await page.route("https://tile.openstreetmap.org/**", (route) =>
+      route.abort(),
+    );
+    await isolateApi(page, {
+      handle: async (route, url) => {
+        if (url.pathname !== "/api/v1/donations") return false;
+        if (url.searchParams.get("search") === "books") {
+          expect(url.searchParams.get("category")).toBe("BOOKS");
+          expect(url.searchParams.get("area")).toBe("Demo North");
+          sawFilters = true;
+        }
+        await success(
+          route,
+          [
+            donation({
+              title: url.searchParams.get("cursor")
+                ? "Synthetic second-page books"
+                : "Synthetic school books",
+            }),
+          ],
+          url.searchParams.get("cursor") ? null : "page-2",
+        );
+        return true;
+      },
+    });
+    await page.goto("/explore");
+    await expect(
+      page.getByRole("heading", { name: "Synthetic school books" }),
+    ).toBeVisible();
+    await page.getByLabel("Search", { exact: true }).fill("books");
+    await page
+      .getByLabel("Category", { exact: true })
+      .filter({ visible: true })
+      .selectOption("BOOKS");
+    await page.getByLabel("Area", { exact: true }).fill("Demo North");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await expect.poll(() => sawFilters).toBe(true);
+    await page.getByRole("button", { name: "Next page" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Synthetic second-page books" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Show map" }).click();
+    await expect(
+      page.getByText("Map tiles are unavailable.", { exact: false }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "View details", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "OpenStreetMap" }),
+    ).toBeVisible();
+  });
+
+  test("claim conflict refreshes stock and a later request is not shown as a reservation", async ({
+    page,
+  }) => {
+    let reads = 0,
+      requests = 0;
+    await isolateApi(page, {
+      session: individualSession,
+      handle: async (route, url) => {
+        if (url.pathname === `/api/v1/donations/${listingId}`) {
+          reads++;
+          await success(
+            route,
+            donation({ availableQuantity: reads > 1 ? 6 : 10 }),
+          );
+          return true;
+        }
+        if (url.pathname === "/api/v1/me/needs") {
+          await success(route, [], null);
+          return true;
+        }
+        if (url.pathname === "/api/v1/claims") {
+          requests++;
+          expect(route.request().postDataJSON()).toEqual({
+            listingId,
+            quantity: 2,
+            method: "SELF_PICKUP",
+          });
+          if (requests === 1)
+            await failure(
+              route,
+              409,
+              "CONFLICT",
+              "Stock changed. Review availability.",
+            );
+          else
+            await success(route, {
+              id: claimId,
+              listingId,
+              requesterUserId: individualSession.userId,
+              organizationId: null,
+              needId: null,
+              requestedQuantity: 2,
+              allocatedQuantity: 0,
+              state: "REQUESTED",
+              reservationExpiry: null,
+              taskId: null,
+            });
+          return true;
+        }
+        return false;
+      },
+    });
+    await page.goto(`/donations/${listingId}`);
+    await page.getByLabel("Quantity (Unit)", { exact: true }).fill("2");
+    await page
+      .getByRole("button", { name: "Request quantity", exact: true })
+      .click();
+    await expect(
+      page.getByRole("alert").filter({ hasText: "Stock changed" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("6 Unit currently available.", { exact: false }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Request quantity", exact: true })
+      .click();
+    await expect(
+      page.getByText("A request is not a confirmed reservation.", {
+        exact: false,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Follow your request" }),
+    ).toHaveAttribute("href", `/portal/claims?claimId=${claimId}`);
+    expect(reads).toBeGreaterThan(1);
+    expect(requests).toBe(2);
+  });
+
+  for (const status of ["EXPIRED", "RECALLED", "QUARANTINED"] as const) {
+    test(`${status.toLowerCase()} listings never expose the claim mutation`, async ({
+      page,
+    }) => {
+      let mutations = 0;
+      await isolateApi(page, {
+        session: individualSession,
+        handle: async (route, url) => {
+          if (url.pathname === `/api/v1/donations/${listingId}`) {
+            await success(route, donation({ status }));
+            return true;
+          }
+          if (url.pathname === "/api/v1/claims") {
+            mutations++;
+            return false;
+          }
+          if (url.pathname === "/api/v1/me/needs") {
+            await success(route, [], null);
+            return true;
+          }
+          return false;
+        },
+      });
+      await page.goto(`/donations/${listingId}`);
+      await expect(
+        page.getByText("Requests are closed.", { exact: false }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Request quantity", exact: true }),
+      ).toHaveCount(0);
+      expect(mutations).toBe(0);
+    });
+  }
+
+  test("item draft is reviewed before save and sends only item fields", async ({
+    page,
+  }) => {
+    let saves = 0;
+    await isolateApi(page, {
+      session: individualSession,
+      handle: async (route, url) => {
+        if (
+          url.pathname !== "/api/v1/donations" ||
+          route.request().method() !== "POST"
+        )
+          return false;
+        const body = route.request().postDataJSON();
+        saves++;
+        expect(body.kind).toBe("ITEM");
+        expect(body.quantity).toBe(4);
+        expect(body.condition).toBe("GOOD");
+        expect(body.food).toBeUndefined();
+        expect(body.publicPin).toEqual({ latitude: 23.81, longitude: 90.41 });
+        expect(body.pickupPointId).toBe(pointId);
+        expect(route.request().headers()["idempotency-key"]).toBeTruthy();
+        await success(
+          route,
+          donation({ status: "DRAFT", eligibleActions: ["PUBLISH"] }),
+        );
+        return true;
+      },
+    });
+    await page.goto("/portal/donations/new");
+    await fillBase(page);
+    await page.getByRole("button", { name: "Review donation" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Review before saving" }),
+    ).toBeVisible();
+    expect(saves).toBe(0);
+    await page
+      .getByRole("button", { name: "Save donation", exact: true })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Donation saved", exact: true }),
+    ).toBeVisible();
+    expect(saves).toBe(1);
+  });
+
+  test("food requires explicit declarations and retains factual safety fields", async ({
+    page,
+  }) => {
+    let saves = 0;
+    await isolateApi(page, {
+      session: individualSession,
+      handle: async (route, url) => {
+        if (
+          url.pathname !== "/api/v1/donations" ||
+          route.request().method() !== "POST"
+        )
+          return false;
+        const body = route.request().postDataJSON();
+        saves++;
+        expect(body.kind).toBe("FOOD");
+        expect(body.condition).toBeUndefined();
+        expect(body.food).toMatchObject({
+          source: "HOUSEHOLD_PACKAGED",
+          ingredients: "Rice",
+          allergens: "Declared no known allergens",
+          storage: "AMBIENT",
+          historyKnown: true,
+          sealed: true,
+          contaminationFree: true,
+          temperatureCelsius: 22,
+        });
+        expect(Date.parse(body.food.preparedAt)).toBeLessThan(Date.now());
+        await success(
+          route,
+          donation({
+            kind: "FOOD",
+            category: "PACKAGED_FOOD",
+            status: "DRAFT",
+          }),
+        );
+        return true;
+      },
+    });
+    await page.goto("/portal/donations/new");
+    await fillBase(page);
+    await page
+      .getByLabel("Resource type", { exact: true })
+      .selectOption("FOOD");
+    await page.getByLabel("Ingredients", { exact: true }).fill("Rice");
+    await page
+      .getByLabel("Allergens", { exact: true })
+      .fill("Declared no known allergens");
+    await page
+      .getByLabel("Prepared or packaged at", { exact: true })
+      .fill(local(-1));
+    await page
+      .getByLabel("Declared best before", { exact: true })
+      .fill(local(8));
+    await page
+      .getByLabel("Declared temperature (°C)", { exact: true })
+      .fill("22");
+    await page
+      .getByLabel("Storage and handling history", { exact: true })
+      .fill("Synthetic sealed packaging stored continuously in a dry room.");
+    await page.getByRole("button", { name: "Review donation" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Review before saving" }),
+    ).toHaveCount(0);
+    await page
+      .getByLabel("I know and have described", { exact: false })
+      .check();
+    await page.getByLabel("The food has intact", { exact: false }).check();
+    await page.getByLabel("I am not offering", { exact: false }).check();
+    await page.getByRole("button", { name: "Review donation" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Review before saving" }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Save donation", exact: true })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Donation saved", exact: true }),
+    ).toBeVisible();
+    expect(saves).toBe(1);
+  });
+
+  test("owned draft exposes edit while forbidden replacement never claims success", async ({
+    page,
+  }) => {
+    let patches = 0;
+    await isolateApi(page, {
+      session: individualSession,
+      handle: async (route, url) => {
+        if (url.pathname === "/api/v1/me/donations") {
+          await success(
+            route,
+            [
+              donation({
+                status: "DRAFT",
+                eligibleActions: ["EDIT", "SUBMIT", "PUBLISH", "CANCEL"],
+              }),
+            ],
+            null,
+          );
+          return true;
+        }
+        if (url.pathname === `/api/v1/donations/${listingId}`) {
+          if (route.request().method() === "PATCH") {
+            patches++;
+            await failure(
+              route,
+              403,
+              "FORBIDDEN",
+              "Only the donor may replace this draft.",
+            );
+          } else
+            await success(
+              route,
+              donation({
+                status: "DRAFT",
+                eligibleActions: ["EDIT", "SUBMIT", "PUBLISH", "CANCEL"],
+              }),
+            );
+          return true;
+        }
+        return false;
+      },
+    });
+    await page.goto("/portal/donations");
+    await page.getByRole("link", { name: "Edit draft" }).click();
+    await fillBase(page);
+    await page.getByRole("button", { name: "Review donation" }).click();
+    await page.getByRole("button", { name: "Save replacement draft" }).click();
+    await expect(
+      page.getByRole("alert").filter({ hasText: "Only the donor" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Donation saved", exact: true }),
+    ).toHaveCount(0);
+    expect(patches).toBe(1);
+  });
+
+  test("unavailable rescue service has no fake listings and mobile keeps readable width", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await isolateApi(page);
+    await page.goto("/explore");
+    await expect(
+      page.getByRole("alert").filter({ hasText: "not available yet" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Synthetic school books" }),
+    ).toHaveCount(0);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  });
+});

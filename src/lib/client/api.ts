@@ -1,6 +1,8 @@
 import { z } from "zod";
 import {
   ErrorEnvelopeSchema,
+  IdSchema,
+  TimestampSchema,
   foundationEndpoints as endpoints,
 } from "@/contracts";
 
@@ -38,12 +40,32 @@ async function request<T extends z.ZodType>(
   endpoint: Endpoint<T>,
   options: { body?: unknown; query?: unknown; id?: string } = {},
 ): Promise<z.output<T>> {
+  if (
+    endpoint.method !== "GET" &&
+    typeof navigator !== "undefined" &&
+    navigator.onLine === false
+  ) {
+    throw new ApiRequestError(
+      "You are offline. Reconnect and refresh the current status before making changes.",
+      "OFFLINE",
+    );
+  }
   const path = endpoint.path.replace(
     "{id}",
     encodeURIComponent(options.id ?? ""),
   );
-  const query = endpoint.query?.parse(options.query ?? {}) as
-    Record<string, unknown> | undefined;
+  const parsedQuery = endpoint.query?.safeParse(options.query ?? {});
+  if (parsedQuery && !parsedQuery.success) {
+    throw new ApiRequestError(
+      "Check the search filters and try again.",
+      "VALIDATION_ERROR",
+      z.flattenError(parsedQuery.error).fieldErrors as Record<string, string[]>,
+      400,
+    );
+  }
+  const query = parsedQuery?.success
+    ? (parsedQuery.data as Record<string, unknown>)
+    : undefined;
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== undefined) params.set(key, String(value));
@@ -85,6 +107,7 @@ async function request<T extends z.ZodType>(
       method: endpoint.method,
       credentials: "same-origin",
       cache: "no-store",
+      redirect: "error",
       headers,
       body: serializedBody,
       signal: AbortSignal.timeout(20000),
@@ -140,6 +163,98 @@ async function request<T extends z.ZodType>(
   if (mutation) pendingMutations.delete(mutation);
   if (path.includes("/auth/")) pendingMutations.clear();
   return parsed.data;
+}
+
+export { request as requestEndpoint };
+
+// CSV is a separate representation: validate the response before creating any
+// download so a permission error cannot masquerade as a successfully exported file.
+export async function fetchImpactCsv(
+  query: { organizationId?: string; from?: string; to?: string } = {},
+): Promise<Blob> {
+  const filters = z
+    .strictObject({
+      organizationId: IdSchema.optional(),
+      from: TimestampSchema.optional(),
+      to: TimestampSchema.optional(),
+    })
+    .safeParse(query);
+  if (!filters.success)
+    throw new ApiRequestError(
+      "Check the report scope and dates.",
+      "VALIDATION_ERROR",
+      {},
+      400,
+    );
+  if (
+    filters.data.from &&
+    filters.data.to &&
+    Date.parse(filters.data.from) > Date.parse(filters.data.to)
+  )
+    throw new ApiRequestError(
+      "The report end must follow its start.",
+      "VALIDATION_ERROR",
+      {},
+      400,
+    );
+  if (typeof navigator !== "undefined" && navigator.onLine === false)
+    throw new ApiRequestError(
+      "Reconnect before requesting the current report.",
+      "OFFLINE",
+    );
+  const params = new URLSearchParams({ format: "CSV" });
+  for (const [key, value] of Object.entries(filters.data))
+    if (value) params.set(key, value);
+  let response: Response;
+  try {
+    response = await fetch(`/api/v1/reports/impact-export?${params}`, {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+      redirect: "error",
+      headers: { Accept: "text/csv" },
+      signal: AbortSignal.timeout(20000),
+    });
+  } catch {
+    throw new ApiRequestError(
+      "The report could not be reached. Check your connection and try again.",
+      "NETWORK_ERROR",
+    );
+  }
+  if (!response.ok) {
+    if (response.status === 401) {
+      pendingMutations.clear();
+      if (typeof window !== "undefined")
+        window.dispatchEvent(new Event("orpon:unauthenticated"));
+    }
+    const error = ErrorEnvelopeSchema.safeParse(
+      await response.json().catch(() => null),
+    );
+    if (error.success)
+      throw new ApiRequestError(
+        error.data.error.message,
+        error.data.error.code,
+        error.data.error.fieldErrors,
+        response.status,
+      );
+    throw new ApiRequestError(
+      "The report is unavailable. No file was downloaded.",
+      "BACKEND_UNAVAILABLE",
+      {},
+      response.status,
+    );
+  }
+  if (
+    response.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
+    "text/csv"
+  )
+    throw new ApiRequestError(
+      "The report service did not return a CSV file. No file was downloaded.",
+      "INVALID_RESPONSE",
+      {},
+      response.status,
+    );
+  return response.blob();
 }
 
 export const api = {
