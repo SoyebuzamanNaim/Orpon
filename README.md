@@ -19,10 +19,21 @@ The scaffold opens at http://localhost:3000. The API requires a migrated Supabas
 
 If you already have Supabase credentials in the ignored root `.env`, Next.js
 loads them directly; preserve that file and avoid conflicting values in
-`.env.local`. Naim's existing hosted credentials passed read-only Auth and SDK
-connection checks on 31 December 2026. That verifies reachability only, not the
-hosted schema, RLS policies, or a complete authenticated workflow. No hosted
-migration was applied.
+`.env.local`. On 31 December 2026, Naim's authorized synthetic backend was set
+up in **Singapore (`ap-southeast-1`)**, project `dqddfvyrbsffylwwqboh`. All six
+committed migrations were applied, all nine foundation tables have RLS enabled,
+and 15 hosted API scenarios passed through the local production server. These
+include seven independent role logins, registration, authorization, organization
+verification, suspension and logout. This is hosted-backend evidence; no public
+website deployment or browser acceptance is claimed.
+
+The CLI is linked to the Singapore project. Publishable, server-only maintenance
+and database connection credentials are in the ignored, restricted `.env`.
+`DATABASE_URL` uses the provider's Singapore session pooler because this
+workstation cannot reach the IPv6-only direct database endpoint. The previous
+Tokyo project `yaudgcugsvfkiuvkwajm` is paused to remain within the Free plan's
+two-active-project limit. Its data was retained; the seven synthetic personas
+and three fictional organizations were recreated in Singapore from the seed.
 
 Naim also requested Cloudinary. The optional server-only `CLOUDINARY_URL` entry
 is included in `.env.example`; copy the API environment variable from your
@@ -52,7 +63,7 @@ Startup output is stored in ignored `supabase/.temp/orpon-start.log`, with restr
 
 The P0 migrations establish private default permissions. P1 adds profiles, approved role grants, qualified reviewer permissions, organizations, memberships, verification, synthetic food-donor reviews, append-only audit records and private retry records. RLS is enabled, and anonymous/authenticated clients have no direct table grants. `orpon_foundation` is the explicit, user-scoped RPC boundary; it validates the actor, active state, membership and approval permission before accessing private rows. Public directory results include only approved, public-safe fields. Do not rewrite applied migrations; add forward migrations.
 
-Local email confirmation is disabled for disposable synthetic development only. Hosted provider configuration and any hosted DDL require separate authorization. No seed or remote reset runs automatically.
+Email confirmation is disabled for disposable local development and the explicitly authorized isolated Singapore demo, whose API accepts synthetic `.test` registrations. The demo requires passwords of at least 12 characters, rotates refresh tokens and disables anonymous sign-in. Restore email confirmation and configure real email delivery before any real-user environment. Hosted configuration/DDL outside this authorized demo requires approval. No seed or remote reset runs automatically.
 
 ## Checks
 
@@ -92,7 +103,7 @@ For an authorized isolated demo database, apply the ordered migrations, configur
 ORPON_ALLOW_DEMO_SEED=true npm run seed:demo
 ```
 
-This creates business A/B, NGO, individual donor/receiver, volunteer and admin personas. The admin's food-review permission is explicitly synthetic. Random throwaway passwords are stored with restricted permissions in `supabase/.temp/demo-accounts-<project>.json`; the script prints only the file path. Re-running uses that project-specific manifest and does not overwrite an existing password or reset a database. Never publish provider keys alongside demo passwords. Working hosted personas are not claimed until their actual logins have been checked.
+This creates business A/B, NGO, individual donor/receiver, volunteer and admin personas. The admin's food-review permission is explicitly synthetic. Random throwaway passwords are stored with restricted permissions in `supabase/.temp/demo-accounts-<project>.json`; the script prints only the file path. Re-running uses that project-specific manifest and does not overwrite an existing password or reset a database. Never publish provider keys alongside demo passwords. All seven Singapore personas passed real hosted login/session/logout checks. Their private manifest is `supabase/.temp/demo-accounts-964b485aa6cd.json`; passwords have not been published. Hosted smoke checks also left one synthetic individual signup and one rejected synthetic organization, with no suspended account remaining.
 
 ## Contracts and ownership
 
@@ -105,7 +116,7 @@ Start with [AGENTS.md](AGENTS.md) and the authoritative [kit instructions](promp
 
 The frozen P1 contract exports Zod inputs, DTOs, error envelopes, pagination, endpoint descriptors, and TypeScript types from `src/contracts/index.ts`, revision `1.0.0-p1`. It covers all 15 foundation operations in [API specification](prompt/specs/03_API_CONTRACT.md). Privileged roles cannot be requested in registration or granted by a role application. Administrative/reviewer permissions come from approved server-side grants.
 
-`src/content/public-docs.ts` is the validated public `/docs` content adapter. Jihad builds the page. Its demo-account list remains empty until hosted synthetic accounts are seeded and verified. Local test accounts alone do not establish publicly working demo logins.
+`src/content/public-docs.ts` is the validated public `/docs` content adapter. Jihad builds the page. Its demo-account list remains empty pending an authorized public demo release; verified hosted credentials remain in the private manifest. No real account or provider key belongs in that adapter.
 
 P0 is merged, and the P1 contract was frozen on main before `naim/p1-foundation` was created. Naim authorized merging the completed, reviewed backend into main; frontend ownership remains with Jihad. Only Naim updates the gate ledger, with exact evidence. A backend merge is distinct from a passed full P1 integration gate. No public deployment is authorized by a feature-branch push.
 

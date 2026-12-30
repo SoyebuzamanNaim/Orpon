@@ -24,7 +24,7 @@ export const publicDocs = PublicDocsSchema.parse({
   demoAccounts: [],
   limitations: [
     "P1 implements the foundation backend. Listings, rescue, partnerships and campaign APIs are not implemented.",
-    "The seed script creates isolated synthetic personas; hosted demo logins are not claimed until verified there.",
+    "Seven synthetic role accounts passed hosted Singapore login/session/logout checks; credentials remain private pending an authorized public demo release.",
     "The /docs page and browser tests await Jihad's implementation.",
     "Real prepared-food operations are disabled pending validated local policy and authorization.",
     "No public deployment or completed partnership, allocation, delivery, or impact workflow is claimed.",
