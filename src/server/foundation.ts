@@ -8,6 +8,7 @@ import { ApiFailure, checkOrigin, errorEnvelope, parse, providerFailure, readJso
 
 type Operation = keyof typeof foundationEndpoints;
 const listOperations = new Set<Operation>(["listOrganizations", "listVerifications", "reviewQueue", "listUsers"]);
+const idempotentOperations = new Set<string>(["updateProfile", "createOrganization", "updateOrganization", "createVerification", "decideVerification", "actOnUser"]);
 
 export function createFoundationHandler(operation: Operation) {
   return async function handle(request: NextRequest): Promise<NextResponse> {
@@ -36,8 +37,8 @@ export function createFoundationHandler(operation: Operation) {
         input.id = parse(IdSchema, match?.[1]);
       }
       const key = request.headers.get("idempotency-key");
-      if (key && (!/^[A-Za-z0-9_-]{8,128}$/.test(key) || !["decideVerification", "actOnUser"].includes(operation))) {
-        throw new ApiFailure("VALIDATION_ERROR", "Use a valid Idempotency-Key only for administrative decisions.");
+      if (key && !/^[A-Za-z0-9_-]{8,128}$/.test(key)) {
+        throw new ApiFailure("VALIDATION_ERROR", "Use an Idempotency-Key of 8–128 letters, numbers, underscores or hyphens.");
       }
       if (operation === "login" || operation === "register") {
         // Only the hosting provider's overwritten forwarding header is trusted in production.
@@ -47,7 +48,7 @@ export function createFoundationHandler(operation: Operation) {
       context = createRequestClient(request);
       const { client } = context;
       const rpc = async (command: string, payload: Record<string, unknown> = input) => {
-        const { data, error } = await client.rpc("orpon_foundation", { p_command: command, p_payload: payload, p_idempotency_key: key });
+        const { data, error } = await client.rpc("orpon_foundation", { p_command: command, p_payload: payload, p_idempotency_key: idempotentOperations.has(command) ? key : null });
         if (error) throw providerFailure(error);
         return data;
       };
@@ -82,11 +83,16 @@ export function createFoundationHandler(operation: Operation) {
           const { data, error } = await client.auth.getUser();
           if (error || !data.user) {
             if (error?.status && error.status >= 500) throw providerFailure(error);
+            clearCookies = true;
             throw new ApiFailure("UNAUTHENTICATED", "Sign in to continue.");
           }
         } else if (request.cookies.getAll().some(({ name }) => name.startsWith("orpon-auth"))) {
           const { error } = await client.auth.getUser();
           if (error?.status && error.status >= 500) throw providerFailure(error);
+          if (error) {
+            clearCookies = true;
+            throw new ApiFailure("UNAUTHENTICATED", "Your session expired. Sign in again.");
+          }
         }
         result = operation === "me" ? await session() : await rpc(operation);
       }
