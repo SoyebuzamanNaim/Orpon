@@ -31,6 +31,9 @@ jobs:
       - run: npm install --global npm@12.2.2
       - run: npm ci
       - run: npm run db:start
+      - run: npx supabase db reset --version 20261231000000
+      - run: npx supabase migration up
+      - run: npm run test:db
       - run: npm run db:reset:local
       - run: npm run test:db
       - run: npm run build
