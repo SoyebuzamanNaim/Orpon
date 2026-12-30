@@ -11,6 +11,10 @@ import {
 import { Button, Field, Notice, Status, LoadingState } from "@/components/ui";
 import { api, ApiRequestError, describeError } from "@/lib/client/api";
 import { useSession } from "@/lib/client/session";
+import { completionEndpoints } from "@/contracts/completion";
+import { ProfileSchema } from "@/contracts/foundation";
+import type { z } from "zod";
+import { useResource, ResourceState } from "@/features/community/shared";
 import { WorkspaceActivity } from "@/features/workspace/activity";
 
 function subscribeWideLayout(notify: () => void) {
@@ -265,9 +269,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
                 <Link href="/portal/sponsor">In-kind support</Link>
               )}
               <Link href="/portal/templates">Listing templates</Link>
-              {activeOrganizationId && (
-                <Link href="/portal/team">Team members</Link>
-              )}
+              <Link href="/portal/team">Team members & invitations</Link>
             </details>
           </nav>
           {logoutError && <Notice tone="error">{logoutError}</Notice>}
@@ -412,6 +414,11 @@ export function WorkspaceOverview() {
 }
 
 export function ProfileForm() {
+  const resource = useResource("/me/profile", completionEndpoints.getProfile.output);
+  if (!resource.data) return <ResourceState {...resource} retry={resource.reload} />;
+  return <ProfileEditor initial={resource.data.data} />;
+}
+function ProfileEditor({ initial }: { initial: z.output<typeof ProfileSchema> }) {
   const { session, refresh } = useSession();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -456,7 +463,7 @@ export function ProfileForm() {
         <Field label="Display name" error={fields.displayName?.[0]}>
           <input
             name="displayName"
-            defaultValue={session.displayName}
+            defaultValue={initial.displayName}
             maxLength={100}
             required
             autoComplete="nickname"
@@ -471,6 +478,7 @@ export function ProfileForm() {
             name="area"
             minLength={2}
             maxLength={120}
+            defaultValue={initial.area ?? ""}
             placeholder="Enter an area to update it"
           />
         </Field>

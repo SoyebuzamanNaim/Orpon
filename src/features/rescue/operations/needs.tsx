@@ -358,8 +358,8 @@ function NeedEditorForm({
   const { session, activeOrganizationId } = useSession();
   const router = useRouter();
   const [kind, setKind] = useState<"FOOD" | "ITEM">(need?.kind ?? "ITEM");
-  const [assisted, setAssisted] = useState(false);
-  const [organization, setOrganization] = useState("");
+  const [assisted, setAssisted] = useState(need?.editDetails?.assisted ?? false);
+  const [organization, setOrganization] = useState(need?.editDetails?.organizationId ?? "");
   const operation = useOperation();
   const canAssist =
     session?.roles.some((role) => ["NGO", "COMMUNITY"].includes(role)) &&
@@ -428,9 +428,7 @@ function NeedEditorForm({
       <OperationFeedback {...operation} />
       {need && (
         <Notice>
-          The saved need does not include organization or assisted-request
-          settings. Select the correct representation and reconfirm consent
-          before saving a replacement.
+          Review the saved organization and assisted-request settings. Reconfirm authority before saving an assisted request.
         </Notice>
       )}
       {(!need || need.status === "OPEN") && (

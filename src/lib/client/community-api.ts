@@ -3,6 +3,7 @@ import {
   pageSchema,
   successSchema,
 } from "@/contracts";
+import { completionEndpoints } from "@/contracts/completion";
 import { requestEndpoint } from "./api";
 import {
   CampaignTargetSchema as targetSchema,
@@ -86,6 +87,7 @@ function frozenEndpoint(path: string, method: string) {
     ...Object.values(partnershipEndpoints),
     ...Object.values(coordinationEndpoints),
     ...Object.values(enhancementEndpoints),
+    ...Object.values(completionEndpoints),
   ].find(
     (endpoint) =>
       endpoint.method === method &&

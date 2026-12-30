@@ -349,7 +349,7 @@ function DonationForm({ initial, template }: { initial: DonationDTO | null; temp
             <Field label="Offer for">
               <select
                 name="organizationId"
-                defaultValue={initial ? "" : template ? template.organizationId ?? "" : activeOrganizationId}
+                defaultValue={initial ? initial.editDetails?.organizationId ?? "" : template ? template.organizationId ?? "" : activeOrganizationId}
               >
                 <option value="">Myself</option>
                 {session?.memberships
@@ -661,6 +661,7 @@ function DonationForm({ initial, template }: { initial: DonationDTO | null; temp
           >
             <input
               name="pickupPointId"
+              defaultValue={initial?.editDetails?.pickupPointId}
               required
               pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
               placeholder="Approved point reference"

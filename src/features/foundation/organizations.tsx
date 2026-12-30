@@ -1,5 +1,7 @@
 "use client";
 
+import { Reliability } from "@/features/community/completion";
+
 import Link from "next/link";
 import {
   useCallback,
@@ -268,6 +270,7 @@ export function OrganizationDetail({ id }: { id: string }) {
           </p>
         )}
       </div>
+      {organization.verificationState === "APPROVED" && <Reliability organizationId={id} />}
     </article>
   );
 }

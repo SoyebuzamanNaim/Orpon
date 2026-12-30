@@ -19,6 +19,7 @@ import {
   contributionSchema,
   type Campaign,
 } from "@/lib/client/community-api";
+import { CampaignRoster } from "./completion";
 import { useSession } from "@/lib/client/session";
 import {
   EntityForm,
@@ -53,7 +54,7 @@ export function CampaignList({ workspace = false }: { workspace?: boolean }) {
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [cursor, setCursor] = useState<string>();
-  const resource = useResource("/campaigns", communityPages.campaigns, {
+  const resource = useResource(workspace ? "/me/campaigns" : "/campaigns", communityPages.campaigns, {
     cursor,
   });
   const visible =
@@ -84,8 +85,7 @@ export function CampaignList({ workspace = false }: { workspace?: boolean }) {
       {workspace && (
         <div className="panel stack">
           <p>
-            Drafts are private and are not included in the public campaign list.
-            Bookmark your draft after creating it, or open it by its ID.
+            Your organization’s drafts and invited campaigns appear here. You can also open a campaign by its reference.
           </p>
           <form
             className="inline-form"
@@ -468,6 +468,7 @@ export function CampaignDetail({ id }: { id: string }) {
               {value.synthetic && <Status>Synthetic demo</Status>}
             </div>
             <p>{value.participantCount} organizations participating</p>
+            <CampaignRoster campaignId={value.id} />
             <Link href={`/partners/${encoded(value.organizerOrgId)}`}>
               View organizing partner
             </Link>

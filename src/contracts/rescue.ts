@@ -37,6 +37,7 @@ export const DonationSchema = z.strictObject({
   inCustodyQuantity: z.number(), deliveredQuantity: z.number(), quarantinedQuantity: z.number(), withdrawnQuantity: z.number(),
   status: z.enum(["DRAFT", "PENDING_REVIEW", "PUBLISHED", "CANCELLED", "REJECTED", "EXPIRED", "QUARANTINED", "RECALLED"]),
   area: AreaSchema, publicPin: PinSchema, pickupWindow: Window, cutoff: TimestampSchema, batchId: IdSchema.nullable(),
+  editDetails: z.strictObject({ organizationId: IdSchema.nullable(), pickupPointId: IdSchema }).optional(),
   food: Food.nullable(), condition: z.string().nullable(), synthetic: z.literal(true), eligibleActions: z.array(z.string()), reasons: z.array(z.string()),
 });
 export const ResourceQuerySchema = PaginationQuerySchema.extend({
@@ -56,6 +57,7 @@ export const CreateNeedInputSchema = z.strictObject({
 });
 export const NeedSchema = z.strictObject({ id: IdSchema, kind: z.enum(["FOOD", "ITEM"]), category: CategorySchema, unit: UnitSchema,
   targetQuantity: z.number(), fulfilledQuantity: z.number(), committedQuantity: z.number(), urgency: z.enum(["NORMAL", "URGENT"]),
+  editDetails: z.strictObject({ organizationId: IdSchema.nullable(), assisted: z.boolean(), authorityConfirmed: z.boolean() }).optional(),
   deadline: TimestampSchema, area: AreaSchema, publicPin: PinSchema, status: z.enum(["OPEN", "CLOSED", "CANCELLED", "FULFILLED", "EXPIRED"]), synthetic: z.literal(true) });
 export const NeedActionInputSchema = z.strictObject({ action: z.enum(["CLOSE", "CANCEL"]), reason: Reason });
 export const CapacityInputSchema = z.strictObject({ category: CategorySchema, unit: UnitSchema, quantity: QuantitySchema, window: Window });

@@ -34,3 +34,28 @@ test("P5 private analytics and safe AI fallback", async () => {
   assert.equal((await business("/ai/listing-draft", "POST", { kind: "ITEM", category: "BOOKS", unit: "UNIT", condition: "GOOD" })).status, 503);
   assert.equal((await business("/ai/listing-draft", "POST", { kind: "ITEM", category: "BOOKS", unit: "UNIT", condition: "GOOD", email: "private@example.test" })).status, 400);
 });
+test("completion profile, draft discovery, qualified queues and public reliability stay scoped", async () => {
+  const business = await actor("businessA"), outsider = await actor("receiver"), reviewer = await actor("admin");
+  const profile = await outsider("/me/profile");
+  assert.equal(profile.status, 200);
+  assert.match(profile.headers.get("cache-control"), /no-store/);
+  assert.equal(JSON.parse(profile.body).data.userId, manifest.accounts.find(a => a.key === "receiver").userId);
+  assert.equal((await outsider("/admin/food-reviews")).status, 403);
+  assert.equal((await reviewer("/admin/food-reviews")).status, 200);
+  assert.equal((await outsider("/admin/conversation-reports")).status, 403);
+  assert.equal((await reviewer("/admin/conversation-reports")).status, 200);
+  const me = JSON.parse((await business("/me")).body).data;
+  const org = me.memberships.find(m => m.state === "ACTIVE").organizationId;
+  const created = await business("/campaigns", "POST", { organizerOrgId: org, title: "Synthetic discovery draft", objective: "Disposable private draft discovery", deadline: new Date(Date.now()+86400000).toISOString(), targets: [{ category: "BOOKS", unit: "UNIT", quantity: 2 }] });
+  assert.equal(created.status, 201);
+  const campaign = JSON.parse(created.body).data;
+  const mine = await business("/me/campaigns?limit=100");
+  assert.equal(mine.status, 200);
+  assert.ok(JSON.parse(mine.body).data.some(row => row.id === campaign.id && row.status === "DRAFT"));
+  assert.ok(!JSON.parse((await outsider("/me/campaigns?limit=100")).body).data.some(row => row.id === campaign.id));
+  assert.equal((await outsider(`/campaigns/${campaign.id}/participants`)).status, 404);
+  assert.equal((await business(`/campaigns/${campaign.id}/participants`)).status, 200);
+  const reliability = await outsider(`/organizations/${org}/reliability`);
+  assert.equal(reliability.status, 200);
+  assert.equal(JSON.parse(reliability.body).data.synthetic, true);
+});
