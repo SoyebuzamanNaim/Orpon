@@ -1,0 +1,43 @@
+begin;
+select plan(20);
+insert into auth.users(id,email,raw_user_meta_data)
+select ('90000000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid,'coordination-'||n||'@demo.orpon.test','{}'::jsonb from generate_series(1,5) n;
+insert into public.role_grants(user_id,role,state) values('90000000-0000-4000-8000-000000000004','VOLUNTEER','APPROVED'),('90000000-0000-4000-8000-000000000005','ADMIN','APPROVED');
+insert into public.listings(id,donor_user_id,kind,title,description,category,unit,quantity,status,area,latitude,longitude,pickup_point_id,pickup_start,pickup_end,cutoff,condition)
+ values('91000000-0000-4000-8000-000000000001','90000000-0000-4000-8000-000000000001','ITEM','Synthetic books','Demo only books','BOOKS','UNIT',2,'PUBLISHED','Demo North',23.81,90.41,'60000000-0000-4000-8000-000000000001',now()-interval '1 minute',now()+interval '2 hours',now()+interval '2 hours','GOOD');
+insert into public.claims(id,listing_id,requester_user_id,requested_quantity,quantity,state,method,reserved_until)
+ values('92000000-0000-4000-8000-000000000001','91000000-0000-4000-8000-000000000001','90000000-0000-4000-8000-000000000002',1,1,'RESERVED','SELF_PICKUP',now()+interval '30 minutes');
+insert into public.delivery_tasks(claim_id,assignee) values('92000000-0000-4000-8000-000000000001','90000000-0000-4000-8000-000000000002');
+insert into public.notifications(id,recipient_id,event_key,event_type,entity_id,critical) values('93000000-0000-4000-8000-000000000001','90000000-0000-4000-8000-000000000002','test-recall','FOOD_RECALLED','91000000-0000-4000-8000-000000000001',true);
+select set_config('orpon_test.slot',jsonb_build_object('start',to_char((now()+interval '1 minute') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),'end',to_char((now()+interval '1 hour') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),'area','Demo North','category','BOOKS','unit','UNIT','quantity',2)::text,true);
+set local role authenticated;
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"90000000-0000-4000-8000-000000000001"}',true);
+select set_config('orpon_test.conversation',public.orpon_coordination('createConversation','{"contextType":"CLAIM","contextId":"92000000-0000-4000-8000-000000000001"}')->>'id',true);
+select lives_ok($$select public.orpon_coordination('createMessage',jsonb_build_object('id',current_setting('orpon_test.conversation'),'body','Synthetic message'),'message-retry-1')$$,'Donor sends context-bound message');
+select lives_ok($$select public.orpon_coordination('createMessage',jsonb_build_object('id',current_setting('orpon_test.conversation'),'body','Synthetic message'),'message-retry-1')$$,'Message retry is idempotent');
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"90000000-0000-4000-8000-000000000003"}',true);
+select throws_ok($$select public.orpon_coordination('listMessages',jsonb_build_object('id',current_setting('orpon_test.conversation')))$$,'P0001','NOT_FOUND','Non-participant cannot read');
+select throws_ok($$select public.orpon_coordination('createMessage',jsonb_build_object('id',current_setting('orpon_test.conversation'),'body','Unrelated message'))$$,'P0001','NOT_FOUND','Non-participant cannot send');
+select throws_ok($$select public.orpon_coordination('readNotification','{"id":"93000000-0000-4000-8000-000000000001"}')$$,'P0001','NOT_FOUND','Notification IDOR denied');
+select throws_ok($$select public.orpon_coordination('createAvailability',current_setting('orpon_test.slot')::jsonb)$$,'P0001','FORBIDDEN','Only approved volunteer creates availability');
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"90000000-0000-4000-8000-000000000002"}',true);
+select is((public.orpon_coordination('listConversations')->'data'->0->>'unreadCount')::integer,1,'One persisted unread message');
+select is(jsonb_array_length(public.orpon_coordination('listMessages',jsonb_build_object('id',current_setting('orpon_test.conversation')))->'data'),1,'Retry did not duplicate message');
+select is((public.orpon_coordination('listConversations')->'data'->0->>'unreadCount')::integer,0,'Reading advances own cursor');
+select ok(public.orpon_coordination('readNotification','{"id":"93000000-0000-4000-8000-000000000001"}')->>'resolvedAt' is null,'Reading recall does not resolve it');
+select lives_ok($$select public.orpon_coordination('conversationAction',jsonb_build_object('id',current_setting('orpon_test.conversation'),'action','BLOCK'))$$,'Participant can block context');
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"90000000-0000-4000-8000-000000000001"}',true);
+select throws_ok($$select public.orpon_coordination('createMessage',jsonb_build_object('id',current_setting('orpon_test.conversation'),'body','Blocked message'))$$,'P0001','FORBIDDEN','Block enforced server-side');
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"90000000-0000-4000-8000-000000000004"}',true);
+select lives_ok($$select public.orpon_coordination('createAvailability',current_setting('orpon_test.slot')::jsonb,'slot-retry-1')$$,'Volunteer creates slot');
+select lives_ok($$select public.orpon_coordination('createAvailability',current_setting('orpon_test.slot')::jsonb,'slot-retry-1')$$,'Slot retry does not conflict with itself');
+select throws_ok($$select public.orpon_coordination('createAvailability',current_setting('orpon_test.slot')::jsonb)$$,'P0001','CONFLICT','Overlapping slot rejected');
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"90000000-0000-4000-8000-000000000001"}',true);
+select throws_ok($$select public.orpon_coordination('reassignClaim','{"id":"92000000-0000-4000-8000-000000000001","action":"DISPOSITION","disposition":"DISPOSE","reason":"Unqualified attempt"}')$$,'P0001','FORBIDDEN','Custody disposition requires admin');
+select is(jsonb_array_length(public.orpon_coordination('listPickupPoints')->'data'),1,'Only approved public pickup point visible');
+select throws_ok($$select public.orpon_coordination('createPickupPoint','{"name":"Private residence","area":"Demo North","latitude":23.8,"longitude":90.4,"foodAllowed":false,"publicManaged":false}')$$,'P0001','VALIDATION_ERROR','Private residence cannot be proposed');
+select throws_ok($$select * from public.messages$$,'42501',null,'No direct private message access');
+reset role;
+select is((select count(*)::integer from public.messages),1,'Only authorized message persisted');
+select * from finish();
+rollback;
