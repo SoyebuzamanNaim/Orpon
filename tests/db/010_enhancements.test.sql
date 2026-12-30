@@ -1,5 +1,5 @@
 begin;
-select plan(9);
+select plan(14);
 insert into auth.users(id,email,raw_user_meta_data) select ('a0000000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid,'p5-'||n||'@demo.orpon.test','{}'::jsonb from generate_series(1,3) n;
 insert into public.organizations(id,created_by,name,type,description,area,verification_state) values
  ('a1000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000001','Synthetic business','BUSINESS','Demo','Demo North','APPROVED'),
@@ -18,6 +18,16 @@ select set_config('request.jwt.claims','{"role":"authenticated","sub":"a0000000-
 select throws_ok($$select public.orpon_enhancements('wasteAnalytics','{"id":"a1000000-0000-4000-8000-000000000001","from":"2026-01-01","to":"2026-01-31"}')$$,'P0001','NOT_FOUND','Pending staff cannot read private records');
 select is(public.orpon_enhancements('memberAction','{"id":"a1000000-0000-4000-8000-000000000001","memberId":"a0000000-0000-4000-8000-000000000003","action":"ACCEPT","reason":"Accept synthetic invitation"}')->>'state','ACTIVE','Invitee explicitly accepts');
 select throws_ok($$select * from public.waste_records$$,'42501',null,'Private records deny direct reads');
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"a0000000-0000-4000-8000-000000000002"}',true);
+select set_config('orpon_test.offer',public.orpon_enhancements('createSponsorOffer',jsonb_build_object('organizationId','a1000000-0000-4000-8000-000000000002','targetOrganizationId','a1000000-0000-4000-8000-000000000001','category','TRANSPORT','unit','TRIP','quantity',1,'availableFrom',to_char((now()-interval '1 minute') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),'availableUntil',to_char((now()+interval '1 hour') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"')))->>'id',true);
+select throws_ok($$select public.orpon_enhancements('sponsorOfferAction',jsonb_build_object('id',current_setting('orpon_test.offer'),'action','ACCEPT','reason','Own acceptance'))$$,'P0001','FORBIDDEN','Sponsor cannot accept its own offer');
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"a0000000-0000-4000-8000-000000000001"}',true);
+select is(public.orpon_enhancements('sponsorOfferAction',jsonb_build_object('id',current_setting('orpon_test.offer'),'action','ACCEPT','reason','Recipient accepts'))->>'state','ACCEPTED','Recipient accepts in-kind offer');
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"a0000000-0000-4000-8000-000000000002"}',true);
+select is(public.orpon_enhancements('sponsorOfferAction',jsonb_build_object('id',current_setting('orpon_test.offer'),'action','REPORT_FULFILMENT','reason','Synthetic delivery reported'))->>'state','FULFILMENT_REPORTED','Sponsor reports fulfilment');
+select throws_ok($$select public.orpon_enhancements('sponsorOfferAction',jsonb_build_object('id',current_setting('orpon_test.offer'),'action','CONFIRM_FULFILMENT','reason','Own confirmation'))$$,'P0001','FORBIDDEN','Sponsor cannot confirm own fulfilment');
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"a0000000-0000-4000-8000-000000000001"}',true);
+select is(public.orpon_enhancements('sponsorOfferAction',jsonb_build_object('id',current_setting('orpon_test.offer'),'action','CONFIRM_FULFILMENT','reason','Independent confirmation'))->>'state','FULFILLED','Recipient independently confirms fulfilment');
 reset role;
 select * from finish();
 rollback;
