@@ -53,6 +53,13 @@ try {
   });
   const [code] = await once(tests, "exit");
   if (code !== 0) process.exitCode = 1;
+  if (code === 0 && process.env.ORPON_RUN_BROWSER_TESTS === "true") {
+    const browser = spawn(process.execPath, ["node_modules/@playwright/test/cli.js", "test", "--workers=2"], {
+      env: { ...env, PLAYWRIGHT_BASE_URL: appUrl, ORPON_TEST_ACCOUNT_FILE: manifestFile }, stdio: "inherit",
+    });
+    const [browserCode] = await once(browser, "exit");
+    if (browserCode !== 0) process.exitCode = 1;
+  }
 } finally {
   if (!exited) { server.kill("SIGTERM"); await once(server,"exit"); }
   await log.close();

@@ -2,7 +2,7 @@
 
 Orpon connects individuals, food businesses, NGOs, volunteers, and in-kind sponsors for safe food rescue and non-food redistribution. The project aligns with Domain C, SDG 17, target 17.17: effective cross-sector partnerships.
 
-**Current scope: P1 backend.** P0 is integrated into main. The backend implements the frozen foundation API for cookie authentication, profiles, organizations, verification, approved roles and account moderation. Jihad retains presentation and browser-test ownership; the home page remains the bare P0 scaffold. Listings, rescue, partnerships, campaigns and public deployment are not implemented. This is a synthetic demonstration project; no real personal data or real food distribution is permitted. The full P1 gate still needs Jihad's connected frontend evidence.
+**Current scope: P1 foundation.** P0 is integrated into main. The backend implements the frozen foundation API for cookie authentication, profiles, organizations, verification, approved roles and account moderation. Jihad's foundation UI, /docs and browser suites are integrated on the review branch. Listings, rescue, partnerships, campaigns and public deployment are not implemented. This is a synthetic demonstration project; no real personal data or real food distribution is permitted. The full P1 gate awaits the combined integration checks.
 
 ## Local setup
 
@@ -81,7 +81,7 @@ npm run test:e2e
 
 `test:api` requires a production build and this project's running disposable local Supabase stack. It obtains local test credentials privately from the CLI, creates seven fictional accounts, starts an isolated production server and tests the real HTTP API across separate cookie sessions. It refuses hosted databases. Test server logs and account passwords stay under ignored `supabase/.temp/`; neither is uploaded by CI. Hosted testing is a separate check and is never inferred from local CI success.
 
-`test:e2e` is wired to Playwright and `tests/e2e/`. It intentionally fails when no browser tests exist. Jihad owns those tests and must add real API browser journeys; no fixture-only pass or `passWithNoTests` is configured. Set `PLAYWRIGHT_BASE_URL` to the isolated running application. Browser binaries can be installed with `npx playwright install chromium` when those tests are ready.
+`test:e2e` runs Jihad's 17 isolated UI tests and three real API journeys in `tests/e2e/`. The real journeys require the private local seed manifest. CI runs all 20 through `ORPON_RUN_BROWSER_TESTS=true npm run test:api`; a skipped real suite is not integration evidence. Set `PLAYWRIGHT_BASE_URL` to the isolated running application. Browser binaries can be installed with `npx playwright install chromium` when those tests are ready.
 
 CI runs clean install, lint, type checking, unit tests, build, and a separate disposable database/API integration job. It uses no hosted credentials. Record actual outcomes in the [gate ledger](prompt/coordination/GATES.md) and [Naim's handoffs](prompt/coordination/naim/); a configured check is not a verified pass.
 
@@ -132,7 +132,7 @@ P0 is merged, and the P1 contract was frozen on main before `naim/p1-foundation`
 
 ## AI and third-party disclosure
 
-Naim directed OpenAI Codex to generate the fresh framework scaffold, contracts, configuration, tests, and documentation. Ponytail and Caveman are development-assistance skills, not app dependencies. Naim and Jihad remain responsible for review, testing, authorship, and competition compliance. No source from another project was copied. The original user-supplied prompt kit is preserved.
+Naim directed OpenAI Codex to generate the fresh framework scaffold, contracts, configuration, tests, and documentation. Ponytail and Caveman are development-assistance skills, not app dependencies. Jihad directed specialist agents with the local frontend-design skill and cached Prettier for original UI and browser tests. Naim and Jihad remain responsible for review, testing, authorship, and competition compliance. No source from another project was copied. The original user-supplied prompt kit is preserved.
 
 P1 backend implementation, review fixes and tests were assisted by Codex using
 Ponytail, Ponytail Review and the user-installed Vercel React Best Practices
@@ -151,7 +151,7 @@ hosted/UI limitations.
 | TypeScript / ESLint / Next ESLint config | Exact pins | Types and static analysis | Apache-2.0 / MIT |
 | Supabase SDK / SSR / CLI | Exact pins | Local database/auth tooling; app auth arrives in P1 | MIT |
 | Zod / Vitest / server-only / Next env | Exact pins | Validation, tests, server boundary, env loading | MIT |
-| Playwright | Exact pin | Browser runner; tests await Jihad | Apache-2.0 |
+| Playwright | Exact pin | Foundation UI and real API browser tests | Apache-2.0 |
 | Leaflet and type definitions | Exact pins | P2 map dependency; unused in P0 | BSD-2-Clause / MIT |
 | PostgreSQL / pgTAP | Pinned Supabase CLI local stack | Disposable database and SQL tests | PostgreSQL License / PostgreSQL License |
 | GitHub / GitHub Actions | Hosted service; workflow action refs | Source hosting and CI | Service terms / action licenses |
