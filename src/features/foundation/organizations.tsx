@@ -194,6 +194,7 @@ export function organizationTypeLabel(value: string) {
 }
 
 export function OrganizationDetail({ id }: { id: string }) {
+  const { session, activeOrganizationId } = useSession();
   const [organization, setOrganization] =
     useState<PublicOrganizationDTO | null>(null);
   const [error, setError] = useState("");
@@ -249,6 +250,23 @@ export function OrganizationDetail({ id }: { id: string }) {
             : "No capabilities listed yet."}
         </p>
         <Status>{organization.verificationState.toLowerCase()}</Status>
+        {organization.verificationState === "APPROVED" &&
+          activeOrganizationId &&
+          activeOrganizationId !== organization.id && (
+            <p>
+              <Link
+                className="button secondary"
+                href={`/portal/partnerships?partner=${encodeURIComponent(organization.id)}`}
+              >
+                Request a partnership
+              </Link>
+            </p>
+          )}
+        {!session && (
+          <p>
+            <Link href="/login">Sign in to coordinate a partnership</Link>
+          </p>
+        )}
       </div>
     </article>
   );
