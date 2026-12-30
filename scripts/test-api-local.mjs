@@ -48,10 +48,14 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
   if (!ready) throw new Error("API server or its database RPC did not become ready; inspect the ignored server log.");
-  const tests = spawn(process.execPath, ["--test", "--test-concurrency=1", "tests/backend/foundation-api.integration.mjs", "tests/backend/rescue-api.integration.mjs", "tests/backend/partnership-api.integration.mjs", "tests/backend/coordination-api.integration.mjs"], {
-    env: { ...env, ORPON_LOCAL_API_TESTS: "true", ORPON_TEST_BASE_URL: appUrl, ORPON_TEST_ACCOUNT_FILE: manifestFile }, stdio: "inherit",
-  });
-  const [code] = await once(tests, "exit");
+  let code = 0;
+  for (const file of ["foundation", "rescue", "partnership", "coordination"]) {
+    const tests = spawn(process.execPath, ["--test", `tests/backend/${file}-api.integration.mjs`], {
+      env: { ...env, ORPON_LOCAL_API_TESTS: "true", ORPON_TEST_BASE_URL: appUrl, ORPON_TEST_ACCOUNT_FILE: manifestFile }, stdio: "inherit",
+    });
+    const [testCode] = await once(tests, "exit");
+    if (testCode !== 0) { code = testCode ?? 1; break; }
+  }
   if (code !== 0) process.exitCode = 1;
   if (code === 0 && process.env.ORPON_RUN_BROWSER_TESTS === "true") {
     const browser = spawn(process.execPath, ["node_modules/@playwright/test/cli.js", "test", "--workers=2"], {
