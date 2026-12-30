@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|---|---|
 | P0 BOOTSTRAP_READY | N/A | READY | — | 890c8ae29dd2c02520988287482d1818cf1acbed | N/A | 969ff73a47808385d5d1196dea9c464443a134ea | Clean install/lint/types/38 tests/build and CI 11 SQL tests passed. Integrated with Naim approval. Local Docker unavailable; hosted Supabase read-only connection verified. |
 | P1 FOUNDATION_READY | READY | READY | a0ec5384282f09f5b22dbfe47d345a7ede385eab | 2ebdb3a6512e1763ff9964a7350d65d7a67190f8 | e257913f5499a8d3a2a827df553e6e65b6bd054f | 1399d0a9800ed17f8424fbcfb6ee9472e3568b1e | [CI 52844864834](https://github.com/SoyebuzamanNaim/Orpon/actions/runs/52844864834) passed clean install/lint/types/46 unit/build, 80 SQL assertions, 14 HTTP tests and all 20 browser tests including three real API journeys. Seed namespaces isolated by forward migration. Hosted/public deployment separate. |
-| P2 RESCUE_READY | PENDING | PENDING | — | — | — | — | — |
+| P2 RESCUE_READY | READY | IN_PROGRESS | 5d98828c724e419f0ef4935d11087fd76a49f0a4 | — | — | — | Contract revision 1.0.0-p2; 31 operations and 50 local unit tests passed. Backend in progress; no rescue readiness claim. |
 | P3 PARTNERSHIP_READY | PENDING | PENDING | — | — | — | — | — |
 | P4 COORDINATION_READY | PENDING | PENDING | — | — | — | — | — |
 | P5 ENHANCEMENTS_READY | PENDING | PENDING | — | — | — | — | — |
