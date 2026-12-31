@@ -316,15 +316,17 @@ function TaskRecord({
           <dd>{dateLabel(task.schedule?.end ?? null)}</dd>
         </div>
       </dl>
-      <Notice>
-        Pickup details are available to authorized task participants. Never copy
-        private participant or handover information to public listings.
-      </Notice>
-      <ol className="panel operation-steps">
-        <li>Reserve and schedule the resources.</li>
-        <li>The eligible collector checks the batch and confirms pickup.</li>
-        <li>Record delivery; the receiver independently confirms receipt.</li>
-      </ol>
+      <p className="field-hint">
+        Pickup details are visible only to authorized task participants.
+      </p>
+      <details className="panel">
+        <summary>How handover works</summary>
+        <ol className="operation-steps">
+          <li>Reserve and schedule the resources.</li>
+          <li>The eligible collector checks the batch and confirms pickup.</li>
+          <li>Record delivery; the receiver independently confirms receipt.</li>
+        </ol>
+      </details>
       {!terminal && (
         <div className="stack">
           {tokenActions.length > 0 && (
