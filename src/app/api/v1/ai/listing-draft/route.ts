@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
     const { error } = await context.client.rpc("orpon_enhancements", { p_command: "authorizeAi", p_payload: {} });
     if (error) throw providerFailure(error);
     const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${process.env.GROQ_API_KEY}` }, signal: AbortSignal.timeout(8000), cache: "no-store",
+      method: "POST", redirect: "error", headers: { "content-type": "application/json", authorization: `Bearer ${process.env.GROQ_API_KEY}` }, signal: AbortSignal.timeout(8000), cache: "no-store",
       body: JSON.stringify({ model: process.env.GROQ_MODEL, temperature: 0, max_tokens: 5, messages: [{ role: "system", content: "Choose a listing description style. Reply with exactly one digit: 1 or 2. No other text." }, { role: "user", content: JSON.stringify(facts) }] }),
     });
     if (!response.ok) throw new ApiFailure("BACKEND_UNAVAILABLE", "AI assistance is unavailable. Enter the description manually.");

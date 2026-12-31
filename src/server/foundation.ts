@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { foundationEndpoints, IdSchema, type LoginInput, type RegisterInput } from "@/contracts";
 import { createRequestClient } from "@/server/auth/client";
@@ -44,6 +45,11 @@ export function createFoundationHandler(operation: Operation) {
         // Only the hosting provider's overwritten forwarding header is trusted in production.
         const address = process.env.VERCEL ? request.headers.get("x-vercel-forwarded-for") ?? "unknown" : "local";
         checkAuthRate(`${operation}:${address}`);
+        const email = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
+        if (email) {
+          const emailKey = createHash("sha256").update(email).digest("hex").slice(0, 24);
+          checkAuthRate(`account:${operation}:${emailKey}`);
+        }
       }
       context = createRequestClient(request);
       let { client } = context;
