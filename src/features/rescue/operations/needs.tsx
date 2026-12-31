@@ -193,14 +193,19 @@ export function NeedBoard({ own = false }: { own?: boolean }) {
 }
 
 export function NeedDetail({ id }: { id: string }) {
+  const { session } = useSession();
   const loader = useCallback(() => rescueApi.getNeed(id), [id]);
   const resource = useResource(loader);
+  const need = resource.data?.data;
+  const canViewMatches = Boolean(session && need?.editDetails);
   const matchLoader = useCallback(
-    () => rescueApi.matches({ needId: id, limit: 20 }),
-    [id],
+    () =>
+      canViewMatches
+        ? rescueApi.matches({ needId: id, limit: 20 })
+        : Promise.resolve(null),
+    [id, canViewMatches],
   );
   const matches = useResource(matchLoader);
-  const need = resource.data?.data;
   return (
     <section className="stack">
       <Link href="/needs">Back to the Need Board</Link>
@@ -251,58 +256,68 @@ export function NeedDetail({ id }: { id: string }) {
             {need.status === "OPEN" ? (
               <section className="stack">
                 <h2>Recommended resources</h2>
-                <p className="muted">
-                  Recommendations explain eligibility and use straight-line
-                  distance estimates. Availability and receiving capacity are
-                  checked again when a claim is requested.
-                </p>
-                <FetchState {...matches} retry={matches.reload}>
-                  {matches.data?.data.length ? (
-                    matches.data.data.map((match) => (
-                      <article
-                        className="panel stack operation-match"
-                        key={`${match.listing.id}-${match.need.id}`}
-                      >
-                        <h3>
-                          <Link
-                            href={`/donations/${match.listing.id}?needId=${encodeURIComponent(id)}`}
+                {canViewMatches ? (
+                  <>
+                    <p className="muted">
+                      Recommendations explain eligibility and use straight-line
+                      distance estimates. Availability and receiving capacity are
+                      checked again when a claim is requested.
+                    </p>
+                    <FetchState {...matches} retry={matches.reload}>
+                      {matches.data?.data.length ? (
+                        matches.data.data.map((match) => (
+                          <article
+                            className="panel stack operation-match"
+                            key={`${match.listing.id}-${match.need.id}`}
                           >
-                            {match.listing.title}
-                          </Link>
-                        </h3>
-                        <p>
-                          {match.listing.availableQuantity} {match.listing.unit}{" "}
-                          available in {match.listing.area}
-                        </p>
-                        <p>
-                          {match.distanceKm.toLocaleString(undefined, {
-                            maximumFractionDigits: 1,
-                          })}{" "}
-                          km straight-line estimate
-                        </p>
-                        <ul className="readable-list">
-                          {match.reasons.map((reason) => (
-                            <li key={reason}>{reason}</li>
-                          ))}
-                        </ul>
-                        <p className="muted">{match.timingAssumption}</p>
-                        <Link
-                          className="button secondary"
-                          href={`/donations/${match.listing.id}?needId=${encodeURIComponent(id)}`}
-                        >
-                          Review resource
-                        </Link>
-                      </article>
-                    ))
-                  ) : (
-                    <EmptyState title="No eligible matches yet">
-                      <p>
-                        Check again later. Matching never overrides safety,
-                        capacity or availability rules.
-                      </p>
-                    </EmptyState>
-                  )}
-                </FetchState>
+                            <h3>
+                              <Link
+                                href={`/donations/${match.listing.id}?needId=${encodeURIComponent(id)}`}
+                              >
+                                {match.listing.title}
+                              </Link>
+                            </h3>
+                            <p>
+                              {match.listing.availableQuantity}{" "}
+                              {match.listing.unit} available in{" "}
+                              {match.listing.area}
+                            </p>
+                            <p>
+                              {match.distanceKm.toLocaleString(undefined, {
+                                maximumFractionDigits: 1,
+                              })}{" "}
+                              km straight-line estimate
+                            </p>
+                            <ul className="readable-list">
+                              {match.reasons.map((reason) => (
+                                <li key={reason}>{reason}</li>
+                              ))}
+                            </ul>
+                            <p className="muted">{match.timingAssumption}</p>
+                            <Link
+                              className="button secondary"
+                              href={`/donations/${match.listing.id}?needId=${encodeURIComponent(id)}`}
+                            >
+                              Review resource
+                            </Link>
+                          </article>
+                        ))
+                      ) : (
+                        <EmptyState title="No eligible matches yet">
+                          <p>
+                            Check again later. Matching never overrides safety,
+                            capacity or availability rules.
+                          </p>
+                        </EmptyState>
+                      )}
+                    </FetchState>
+                  </>
+                ) : (
+                  <Notice>
+                    Personalized resource recommendations are visible to the
+                    need owner or authorized organization members.
+                  </Notice>
+                )}
               </section>
             ) : (
               <Notice>

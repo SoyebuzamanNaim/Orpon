@@ -503,14 +503,14 @@ export function CampaignDetail({ id }: { id: string }) {
           </article>
           {value.status === "DRAFT" && organizer && (
             <CampaignEditor
-              key={`${value.id}:${activeOrganizationId}`}
+              key={`edit:${value.id}:${value.status}:${activeOrganizationId}`}
               campaign={value}
               onSaved={campaign.reload}
             />
           )}
           {session && actions.length > 0 && (
             <EntityForm
-              key={`${value.id}:${activeOrganizationId}`}
+              key={`action:${value.id}:${value.status}:${activeOrganizationId}`}
               title="Request campaign participation change"
               path={`/campaigns/${encoded(id)}/actions`}
               input={CampaignActionSchema}
