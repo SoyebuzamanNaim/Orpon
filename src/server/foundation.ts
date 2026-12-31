@@ -83,14 +83,12 @@ export function createFoundationHandler(operation: Operation) {
           const { data, error } = await client.auth.getUser();
           if (error || !data.user) {
             if (error?.status && error.status >= 500) throw providerFailure(error);
-            clearCookies = true;
             throw new ApiFailure("UNAUTHENTICATED", "Sign in to continue.");
           }
         } else if (request.cookies.getAll().some(({ name }) => name.startsWith("orpon-auth"))) {
           const { error } = await client.auth.getUser();
           if (error?.status && error.status >= 500) throw providerFailure(error);
           if (error) {
-            clearCookies = true;
             throw new ApiFailure("UNAUTHENTICATED", "Your session expired. Sign in again.");
           }
         }

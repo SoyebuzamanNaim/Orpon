@@ -24,7 +24,10 @@ export function createRequestClient(request: NextRequest) {
     client,
     finish(response: NextResponse, clear = false) {
       for (const [name, value] of headers) response.headers.set(name, value);
-      for (const [name, { value, options }] of pending) response.cookies.set(name, value, options);
+      // A delayed expired request must not delete cookies from a newer login.
+      // Only an explicit sign-out/failed-login cleanup clears browser cookies.
+      if (clear || response.status !== 401)
+        for (const [name, { value, options }] of pending) response.cookies.set(name, value, options);
       if (clear) {
         const names = new Set([...request.cookies.getAll().map(({ name }) => name), ...pending.keys()]);
         for (const name of names) {

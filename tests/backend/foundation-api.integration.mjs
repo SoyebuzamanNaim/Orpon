@@ -54,6 +54,11 @@ test("P1 uses persisted auth, authorization and verification across independent 
     assert.equal((await guest.request("/auth/login","POST",{ email:personas.donor.email,password:"wrong" },{ origin:"https://unrelated.example" })).status,403);
     assert.equal((await guest.request("/auth/register","POST",{ displayName:"Synthetic",email:"synthetic@example.test",password:"Synthetic-password-123",roles:["ADMIN"] })).status,400);
   });
+  await t.test("expired reads cannot clear cookies belonging to a newer login",async()=>{
+    const response=await guest.request("/me","GET",undefined,{cookie:"orpon-auth=synthetic-stale-session"});
+    assert.equal(response.status,401);
+    assert.deepEqual(response.headers.getSetCookie(),[],"Automatic authentication failures must not overwrite browser cookies");
+  });
   await t.test("every seeded role logs in using real Auth sessions",async()=>{
     donor=await login("donor"); other=await login("receiver"); admin=await login("admin");
     for(const key of ["businessA","businessB","ngo","volunteer","sponsor","community","handler"]) await login(key);
