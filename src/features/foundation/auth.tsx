@@ -108,7 +108,13 @@ export function AuthForm({
         <h2 id="auth-title">
           {register ? "Create your account" : "Sign in to Orpon"}
         </h2>
-        <form onSubmit={submit} className="stack" aria-busy={busy}>
+        <form
+          method="post"
+          action={register ? "/register" : "/login"}
+          onSubmit={submit}
+          className="stack"
+          aria-busy={busy}
+        >
           {error && <Notice tone="error">{error}</Notice>}
           {register && (
             <Field label="Display name" error={fields.displayName?.[0]}>
