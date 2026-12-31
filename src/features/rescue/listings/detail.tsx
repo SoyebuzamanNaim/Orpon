@@ -324,9 +324,9 @@ function ScopedDonationDetail({ id }: { id: string }) {
           {claim ? (
             <>
               <Notice tone="success">
-                Request received. Current state: {label(claim.state)}. A request
-                is not a confirmed reservation. Collection is permitted only
-                after approval and the required safety checks.
+                Request received with status {label(claim.state)}. Follow your
+                request for its current status. A request is not a confirmed
+                reservation; collection requires approval and safety checks.
               </Notice>
               <Link
                 className="button"
