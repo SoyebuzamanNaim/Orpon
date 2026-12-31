@@ -1,8 +1,10 @@
 "use client";
 
 import {
+  Fragment,
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   type FormEvent,
@@ -157,6 +159,7 @@ export type InputDefinition = {
     | "select";
   required?: boolean;
   options?: readonly string[] | readonly { value: string; label: string }[];
+  suggestions?: readonly { value: string; label: string }[];
   hint?: string;
   min?: number;
   max?: number;
@@ -174,11 +177,12 @@ export function Inputs({
   change: (name: string, value: string) => void;
   errors?: Record<string, string[]>;
 }) {
+  const suggestionsId = useId();
   return (
     <div className="form-grid">
       {fields.map((field) => (
+        <Fragment key={field.name}>
         <Field
-          key={field.name}
           label={field.label}
           hint={field.hint}
           error={errors[field.name]?.join(" ")}
@@ -223,6 +227,7 @@ export function Inputs({
             <input
               name={field.name}
               type={field.type ?? "text"}
+              list={field.suggestions ? `${suggestionsId}-${field.name}` : undefined}
               required={field.required}
               min={field.min}
               max={field.max}
@@ -233,6 +238,10 @@ export function Inputs({
             />
           )}
         </Field>
+        {field.suggestions && <datalist id={`${suggestionsId}-${field.name}`}>
+          {field.suggestions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </datalist>}
+        </Fragment>
       ))}
     </div>
   );

@@ -24,24 +24,28 @@ test("configured synthetic accounts independently sign in and sign out", async (
   expect(new URL(manifest.projectUrl).origin).toBe(new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).origin);
   for (const account of manifest.accounts) {
     const context = await browser.newContext({ baseURL });
+    let phase = "open sign-in page";
     try {
       const page = await context.newPage();
       await page.goto("/login");
       await page.getByLabel("Email", { exact: true }).fill(account.email);
       await page.getByLabel("Password", { exact: true }).fill(account.password);
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      phase = "wait for workspace";
       await expect(page, `Synthetic ${account.key} sign-in`).toHaveURL(/\/portal$/);
       const session = await page.request.get("/api/v1/me");
       expect(session.status(), account.key).toBe(200);
       const current = (await session.json()).data;
+      phase = "check identity and roles";
       expect(current.userId, account.key).toBe(account.userId);
       expect(current.roles, account.key).toContain(account.role);
       if (account.key === "handler") expect(current.capabilities).toContain("FOOD_REVIEW");
+      phase = "sign out";
       await page.getByRole("button", { name: "Sign out", exact: true }).click();
       await expect(page).toHaveURL(/\/login$/);
       expect((await page.request.get("/api/v1/me")).status()).toBe(401);
     } catch {
-      throw new Error(`Synthetic ${account.key} login/logout verification failed. Credentials are omitted.`);
+      throw new Error(`Synthetic ${account.key} verification failed at ${phase}. Credentials are omitted.`);
     } finally { await context.close(); }
   }
 });

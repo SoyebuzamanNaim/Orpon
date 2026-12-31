@@ -413,7 +413,7 @@ export function Sponsor() {
     value: org.id,
     label: `${org.name} — ${org.area}`,
   }));
-  const campaignOptions = (campaigns.data?.data ?? []).map((campaign) => ({
+  const campaignOptions = (campaigns.data?.data ?? []).filter(campaign => campaign.status === "ACTIVE").map((campaign) => ({
     value: campaign.id,
     label: campaign.title,
   }));
@@ -514,8 +514,8 @@ export function Sponsor() {
           {
             name: "targetOrganizationId",
             label: "Recipient organization",
-            type: orgOptions.length ? "select" : "text",
-            options: orgOptions.length ? orgOptions : undefined,
+            suggestions: orgOptions,
+            hint: "Choose a suggested organization, or enter an approved organization reference from the partner directory. Suggestions show up to 50 organizations.",
             required: true,
           },
           {
@@ -536,9 +536,8 @@ export function Sponsor() {
           {
             name: "campaignId",
             label: "Campaign (optional)",
-            type: campaignOptions.length ? "select" : "text",
-            options: campaignOptions.length ? campaignOptions : undefined,
-            hint: "The recipient must participate in this active campaign.",
+            suggestions: campaignOptions,
+            hint: "Choose a suggested campaign or enter another active campaign reference. The recipient must participate; the server checks eligibility.",
           },
           {
             name: "availableFrom",

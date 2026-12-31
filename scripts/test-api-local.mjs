@@ -79,12 +79,19 @@ try {
   }
   if (code !== 0) process.exitCode = 1;
   if (code === 0 && process.env.ORPON_RUN_BROWSER_TESTS === "true") {
-    await restartServer();
-    const browser = spawn(process.execPath, ["node_modules/@playwright/test/cli.js", "test", "--workers=2"], {
-      env: { ...env, PLAYWRIGHT_BASE_URL: appUrl, ORPON_TEST_ACCOUNT_FILE: manifestFile, ORPON_LOCAL_API_TESTS: "true", ORPON_PWA_TEST: "true" }, stdio: "inherit",
-    });
-    const [browserCode] = await once(browser, "exit");
-    if (browserCode !== 0) process.exitCode = 1;
+    // The extra all-persona check gets its own auth window, like HTTP suites.
+    // The normal production limiter stays enabled for every request.
+    for (const selection of [
+      ["--grep-invert", "configured synthetic accounts independently sign in and sign out", "--workers=2"],
+      ["tests/e2e/configured-personas.spec.ts", "--workers=1"],
+    ]) {
+      await restartServer();
+      const browser = spawn(process.execPath, ["node_modules/@playwright/test/cli.js", "test", ...selection], {
+        env: { ...env, PLAYWRIGHT_BASE_URL: appUrl, ORPON_TEST_ACCOUNT_FILE: manifestFile, ORPON_LOCAL_API_TESTS: "true", ORPON_PWA_TEST: "true" }, stdio: "inherit",
+      });
+      const [browserCode] = await once(browser, "exit");
+      if (browserCode !== 0) { process.exitCode = 1; break; }
+    }
   }
 } finally {
   if (!exited) { server.kill("SIGTERM"); await once(server,"exit"); }

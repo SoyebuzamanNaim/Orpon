@@ -344,6 +344,27 @@ test("a receiver confirms receipt through the PIN endpoint rather than a direct 
   });
 });
 
+test("a PIN expiry explanation survives task revalidation", async ({ page }) => {
+  let reads = 0;
+  await isolateApi(page, { session: individualSession, handle: async (route, url) => {
+    if (url.pathname === `/api/v1/tasks/${taskId}`) {
+      reads++;
+      await success(route, { ...task, eligibleActions: ["ISSUE_RECEIPT_TOKEN"] });
+      return true;
+    }
+    if (url.pathname === `/api/v1/tasks/${taskId}/handover-token`) {
+      await failure(route, 410, "EXPIRED", "Collection window unavailable.");
+      return true;
+    }
+    return false;
+  } });
+  await page.goto(`/portal/handover/${taskId}`);
+  await page.getByRole("button", { name: "Request handover PIN", exact: true }).click();
+  await expect.poll(() => reads).toBeGreaterThanOrEqual(2);
+  await expect(page.getByRole("alert").filter({ hasText: "Handover PIN cannot be issued" })).toContainText("scheduled collection window");
+  await expect(page.getByRole("button", { name: "Request handover PIN", exact: true })).toBeEnabled();
+});
+
 test("handover PIN can be hidden and is never written to browser storage", async ({
   page,
 }) => {

@@ -198,7 +198,7 @@ test.describe("P2 real disposable synthetic rescue browser journey", () => {
         .getByLabel("Pickup closes", { exact: true })
         .fill(localTime(120));
       await donor.page
-        .getByLabel("Approved pickup point reference", { exact: true })
+        .getByLabel("Approved pickup point", { exact: true })
         .fill(pickupPointId);
       await donor.page
         .getByRole("button", { name: "Review donation", exact: true })

@@ -16,7 +16,7 @@ test.describe("real disposable enhancement workflows",()=>{
     try{
       await sponsor.page.goto("/portal/sponsor");
       await sponsor.page.getByLabel("Support type",{exact:true}).selectOption("PACKAGING");
-      await sponsor.page.getByLabel("Recipient organization reference",{exact:true}).fill(business.organizationId!);
+      await sponsor.page.getByLabel("Recipient organization",{exact:true}).fill(business.organizationId!);
       await sponsor.page.getByLabel("Available quantity or capacity",{exact:true}).fill("3");
       await sponsor.page.getByLabel("Unit",{exact:true}).selectOption("BOX");
       await sponsor.page.getByLabel("Available from",{exact:true}).fill(localDateTime(-5));
@@ -74,7 +74,7 @@ test.describe("real disposable enhancement workflows",()=>{
       await business.page.getByLabel("Approximate longitude",{exact:true}).fill("90.41");
       await business.page.getByLabel("Pickup opens",{exact:true}).fill(localDateTime(-5));
       await business.page.getByLabel("Pickup closes",{exact:true}).fill(localDateTime(60));
-      await business.page.getByLabel("Approved pickup point reference",{exact:true}).fill("60000000-0000-4000-8000-000000000001");
+      await business.page.getByLabel("Approved pickup point",{exact:true}).fill("60000000-0000-4000-8000-000000000001");
       await business.page.getByRole("button",{name:"Review donation",exact:true}).click();
       const created=mutation(business.page,`/listing-templates/${template.id}/create-draft`);
       await business.page.getByRole("button",{name:"Save donation",exact:true}).click();

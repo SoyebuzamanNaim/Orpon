@@ -4,7 +4,7 @@ import { PageHeading } from "@/components/page-heading";
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import {
   CreateDonationInputSchema,
@@ -16,7 +16,7 @@ import {
   enhancementEndpoints,
   ListingTemplateSchema,
 } from "@/contracts/enhancements";
-import { coordinationEndpoints } from "@/contracts/coordination";
+import { coordinationEndpoints, PickupPointSchema } from "@/contracts/coordination";
 import { Button, Field, LoadingState, Notice, Status } from "@/components/ui";
 import { ApiRequestError, requestEndpoint } from "@/lib/client/api";
 import { rescueApi } from "@/lib/client/rescue-api";
@@ -192,10 +192,10 @@ function DonationForm({
   const [error, setError] = useState("");
   const [fields, setFields] = useState<Record<string, string[]>>({});
   const [saved, setSaved] = useState<DonationDTO | null>(null);
-  const [pickupPoints, setPickupPoints] = useState<
-    Array<{ id: string; name: string; area: string; foodAllowed: boolean; approved: boolean }>
-  >([]);
+  const [pickupPoints, setPickupPoints] = useState<z.output<typeof PickupPointSchema>[]>([]);
   const [pointsLoaded, setPointsLoaded] = useState(false);
+  const [pointsError, setPointsError] = useState("");
+  const pointsId = useId();
   const formElement = useRef<HTMLFormElement>(null);
   const [assistantNotice, setAssistantNotice] = useState("");
   useEffect(() => {
@@ -205,12 +205,14 @@ function DonationForm({
     })
       .then((result) => {
         if (!alive) return;
-        const rows = (result as { data?: Array<{ id: string; name: string; area: string; foodAllowed: boolean; approved: boolean }> }).data ?? [];
-        setPickupPoints(rows);
+        setPickupPoints(result.data);
         setPointsLoaded(true);
       })
       .catch(() => {
-        if (alive) setPointsLoaded(true);
+        if (alive) {
+          setPointsLoaded(true);
+          setPointsError("Pickup point suggestions could not be loaded. Browse approved points or enter a known approved reference.");
+        }
       });
     return () => {
       alive = false;
@@ -821,41 +823,25 @@ function DonationForm({
             label="Approved pickup point"
             error={fieldError("pickupPointId")}
             hint={
-              eligiblePickupPoints.length > 0
-                ? "Select an approved community pickup point. Private home pickup is not offered."
+              pointsError || (eligiblePickupPoints.length > 0
+                ? "Choose a suggested public pickup point or enter another approved reference. Suggestions show up to 100 points; private home pickup is not offered."
                 : pointsLoaded
-                  ? "No approved pickup points match this resource type yet. Manage points in Pickup points."
-                  : "Loading approved pickup points…"
+                  ? "No matching suggestions on this page. Browse approved points or enter an approved reference for this resource type."
+                  : "Loading approved pickup point suggestions…")
             }
           >
-            {eligiblePickupPoints.length > 0 ? (
-              <select
-                name="pickupPointId"
-                defaultValue={
-                  initial?.editDetails?.pickupPointId ??
-                  eligiblePickupPoints[0]?.id ??
-                  ""
-                }
-                required
-              >
-                <option value="">Choose an approved pickup point…</option>
-                {eligiblePickupPoints.map((point) => (
-                  <option key={point.id} value={point.id}>
-                    {point.name} — {point.area}
-                    {point.foodAllowed ? " (food & items)" : " (items only)"}
-                  </option>
-                ))}
-              </select>
-            ) : (
               <input
                 name="pickupPointId"
+                list={pointsId}
                 defaultValue={initial?.editDetails?.pickupPointId}
                 required
                 pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
                 placeholder="Approved point reference"
               />
-            )}
           </Field>
+          <datalist id={pointsId}>
+            {eligiblePickupPoints.map(point => <option key={point.id} value={point.id}>{point.name} — {point.area}{point.foodAllowed ? " (food & items)" : " (items only)"}</option>)}
+          </datalist>
           <Link href="/portal/pickup-points" target="_blank" rel="noreferrer">
             Browse approved pickup points in a new tab
           </Link>

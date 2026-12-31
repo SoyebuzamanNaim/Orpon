@@ -68,7 +68,7 @@ async function fillBase(page: Page) {
   await page.getByLabel("Pickup opens", { exact: true }).fill(local(1));
   await page.getByLabel("Pickup closes", { exact: true }).fill(local(4));
   await page
-    .getByLabel("Approved pickup point reference", { exact: true })
+    .getByLabel("Approved pickup point", { exact: true })
     .fill(pointId);
 }
 
@@ -415,7 +415,7 @@ test.describe("P2 listing UI with explicit isolated response overrides", () => {
     await page.getByRole("button", { name: "Review donation" }).click();
     await page.getByRole("button", { name: "Save replacement draft" }).click();
     await expect(
-      page.getByRole("alert").filter({ hasText: "Only the donor" }),
+      page.getByRole("alert").filter({ hasText: "do not have permission" }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Donation saved", exact: true }),
