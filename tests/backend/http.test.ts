@@ -33,6 +33,14 @@ describe("HTTP trust boundaries", () => {
     expect(() => checkAuthRate("register:unit-test", 1001)).toThrow("Too many");
     expect(() => checkAuthRate("register:unit-test", 61000)).not.toThrow();
   });
+  it("enforces the stricter account budget independently of the address budget", () => {
+    for (let n=0;n<10;n++) checkAuthRate("account:login:deployment-unit-account", 1000);
+    expect(() => checkAuthRate("account:login:deployment-unit-account", 1001)).toThrow("Too many");
+    expect(() => checkAuthRate("account:login:deployment-other-account", 1001)).not.toThrow();
+    for (let n=0;n<30;n++) checkAuthRate("login:deployment-unit-address", 1000);
+    expect(() => checkAuthRate("login:deployment-unit-address", 1001)).toThrow("Too many");
+    expect(() => checkAuthRate("account:login:deployment-unit-account", 61000)).not.toThrow();
+  });
   it("rejects privilege injection before any provider request", async () => {
     const request = new NextRequest("http://localhost:3000/api/v1/auth/register", {
       method: "POST", headers: { origin: "http://localhost:3000", "content-type": "application/json" },
