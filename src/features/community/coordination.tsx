@@ -112,9 +112,11 @@ export function Notifications() {
                 </p>
               )}
               <p className="muted">{dateText(item.createdAt)}</p>
-              <div className="actions">
-                {href && <Link href={href}>View related activity</Link>}
-              </div>
+              {href && (
+                <div className="actions">
+                  <Link href={href}>View related activity</Link>
+                </div>
+              )}
               <details className="field-hint">
                 <summary>Reference ID</summary>
                 <code>{item.entityId}</code>
