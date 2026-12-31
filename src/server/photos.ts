@@ -100,8 +100,10 @@ function photoHandler(operation: "UPLOAD" | "READ" | "DELETE") {
         const body = await readJson(request);
         if (typeof body !== "object" || body === null || Array.isArray(body) || Object.keys(body).length !== 0) throw new ApiFailure("VALIDATION_ERROR", "Use an empty delete request.");
         const photo = await rpc("removePhoto", ids);
-        const { error } = await context.client.storage.from(BUCKET).remove([photo.path]);
-        if (error) throw providerFailure(error);
+        if (!photo.deliveryUrl) {
+          const { error } = await context.client.storage.from(BUCKET).remove([photo.path]);
+          if (error) throw providerFailure(error);
+        }
         await rpc("discardPhoto", ids);
         return context.finish(NextResponse.json({ data: { deleted: true }, meta: { requestId } }));
       }

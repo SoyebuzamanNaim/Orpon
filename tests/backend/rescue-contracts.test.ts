@@ -17,7 +17,7 @@ describe("P2 trust boundaries", () => {
     expect(CreateNeedInputSchema.safeParse({ kind: "ITEM", category: "BOOKS", unit: "UNIT", quantity: 1, urgency: "NORMAL", deadline: item.pickupWindow.end, area: "Demo North", publicPin: item.publicPin, assisted: true }).success).toBe(false);
   });
   it("defines all rescue wire operations without duplicate routes", () => {
-    expect(Object.keys(rescueEndpoints)).toHaveLength(31);
-    expect(new Set(Object.values(rescueEndpoints).map(v => `${v.method}:${v.path}`)).size).toBe(31);
+    expect(Object.keys(rescueEndpoints)).toHaveLength(32);
+    expect(new Set(Object.values(rescueEndpoints).map(v => `${v.method}:${v.path}`)).size).toBe(32);
   });
 });

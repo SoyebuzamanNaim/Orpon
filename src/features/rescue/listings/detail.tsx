@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { PageHeading } from "@/components/page-heading";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   CreateClaimInputSchema,
@@ -43,6 +43,7 @@ export function DonationDetail({ id }: { id: string }) {
 
 function ScopedDonationDetail({ id }: { id: string }) {
   const { session, activeOrganizationId } = useSession();
+  const router = useRouter();
   const params = useSearchParams();
   const [item, setItem] = useState<DonationDTO | null>(null);
   const [error, setError] = useState("");
@@ -347,7 +348,15 @@ function ScopedDonationDetail({ id }: { id: string }) {
             </article>
           )}
           <ReportListing id={id} />
-          {session && <DonationLifecycle item={item} onChange={setItem} />}
+          {session && (
+            <DonationLifecycle
+              item={item}
+              onChange={setItem}
+              onDeleted={() =>
+                router.push(item.editDetails ? "/portal/donations" : "/explore")
+              }
+            />
+          )}
         </div>
         <aside className="panel stack">
           <h2>Request a quantity</h2>

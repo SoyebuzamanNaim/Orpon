@@ -523,6 +523,85 @@ test.describe("P2 listing UI with explicit isolated response overrides", () => {
     expect(patches).toBe(1);
   });
 
+  test("creation form accepts photos before saving and exposes delete for eligible listings", async ({
+    page,
+  }) => {
+    let uploaded = false;
+    let deleted = false;
+    await isolateApi(page, {
+      session: individualSession,
+      handle: async (route, url) => {
+        if (url.pathname === "/api/v1/pickup-points") {
+          await success(route, [], null);
+          return true;
+        }
+        if (url.pathname === "/api/v1/donations" && route.request().method() === "POST") {
+          await success(
+            route,
+            donation({
+              status: "DRAFT",
+              eligibleActions: ["EDIT", "SUBMIT", "PUBLISH", "CANCEL", "UPLOAD_PHOTO", "DELETE"],
+            }),
+          );
+          return true;
+        }
+        if (url.pathname === `/api/v1/donations/${listingId}/photos` && route.request().method() === "POST") {
+          uploaded = true;
+          await success(route, {
+            id: "d4000000-0000-4000-8000-000000000001",
+            width: 1,
+            height: 1,
+            byteLength: 68,
+            contentType: "image/webp",
+            state: "READY",
+            canDelete: true,
+          });
+          return true;
+        }
+        if (url.pathname === `/api/v1/donations/${listingId}`) {
+          if (route.request().method() === "DELETE") {
+            deleted = true;
+            await success(route, { deleted: true, id: listingId });
+            return true;
+          }
+          await success(
+            route,
+            donation({
+              status: "DRAFT",
+              eligibleActions: ["EDIT", "SUBMIT", "PUBLISH", "CANCEL", "UPLOAD_PHOTO", "DELETE"],
+              photos: uploaded
+                ? [{ id: "d4000000-0000-4000-8000-000000000001", width: 1, height: 1, byteLength: 68, contentType: "image/webp", state: "READY", canDelete: true }]
+                : [],
+            }),
+          );
+          return true;
+        }
+        return false;
+      },
+    });
+    await page.goto("/portal/donations/new");
+    await fillBase(page);
+    const png = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+      "base64",
+    );
+    await page.getByLabel("Select photos").setInputFiles({
+      name: "book.png",
+      mimeType: "image/png",
+      buffer: png,
+    });
+    await expect(page.getByText("book.png")).toBeVisible();
+    await page.getByRole("button", { name: "Review donation" }).click();
+    await expect(page.getByText("1 photo queued for upload")).toBeVisible();
+    await page.getByRole("button", { name: "Save donation" }).click();
+    await expect(page.getByRole("heading", { name: "Donation saved", exact: true })).toBeVisible();
+    await expect(page.getByText("1 photo uploaded and attached to this draft.")).toBeVisible();
+    expect(uploaded).toBe(true);
+    await page.getByLabel("Deletion reason").fill("Cleanup synthetic test listing");
+    await page.getByRole("button", { name: "Delete listing" }).click();
+    await expect.poll(() => deleted).toBe(true);
+  });
+
   test("unavailable rescue service has no fake listings and mobile keeps readable width", async ({
     page,
   }) => {

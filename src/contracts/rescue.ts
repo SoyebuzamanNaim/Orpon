@@ -30,6 +30,8 @@ export const CreateDonationInputSchema = z.strictObject({
 // Edits replace the complete draft, so stale review/safety fields cannot survive.
 export const UpdateDonationInputSchema = CreateDonationInputSchema;
 export const DonationActionInputSchema = z.strictObject({ action: z.enum(["SUBMIT", "PUBLISH", "CANCEL", "REJECT"]), reason: Reason });
+export const DeleteDonationInputSchema = z.strictObject({ reason: Reason });
+export const DeleteDonationSchema = z.strictObject({ deleted: z.literal(true), id: IdSchema });
 export const FoodReviewInputSchema = z.strictObject({ decision: z.enum(["APPROVE", "REJECT"]), reason: Reason });
 export const DonationPhotoSchema = z.strictObject({ id: IdSchema, width: z.number().int().min(1).max(1200), height: z.number().int().min(1).max(1200), byteLength: z.number().int().positive().max(800_000), contentType: z.literal("image/webp"), state: z.enum(["PENDING", "READY", "DELETING"]).default("READY"), canDelete: z.boolean().default(false) });
 export const DonationSchema = z.strictObject({
@@ -91,6 +93,7 @@ export const rescueEndpoints = {
   createDonation: { method: "POST", path: `${API_BASE}/donations`, input: CreateDonationInputSchema, output: successSchema(DonationSchema) },
   getDonation: { method: "GET", path: `${API_BASE}/donations/{id}`, output: successSchema(DonationSchema) },
   updateDonation: { method: "PATCH", path: `${API_BASE}/donations/{id}`, input: UpdateDonationInputSchema, output: successSchema(DonationSchema) },
+  deleteDonation: { method: "DELETE", path: `${API_BASE}/donations/{id}`, input: DeleteDonationInputSchema, output: successSchema(DeleteDonationSchema) },
   donationAction: { method: "POST", path: `${API_BASE}/donations/{id}/actions`, input: DonationActionInputSchema, output: successSchema(DonationSchema) },
   myDonations: { method: "GET", path: `${API_BASE}/me/donations`, query: ResourceQuerySchema, output: pageSchema(DonationSchema) },
   reviewFood: { method: "POST", path: `${API_BASE}/donations/{id}/food-review`, input: FoodReviewInputSchema, output: successSchema(DonationSchema) },

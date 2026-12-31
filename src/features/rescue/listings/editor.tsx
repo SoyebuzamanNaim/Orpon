@@ -12,6 +12,7 @@ import {
   IdSchema,
   type DonationDTO,
 } from "@/contracts";
+import { donationPhotoUploadEndpoint } from "@/contracts/rescue";
 import {
   enhancementEndpoints,
   ListingTemplateSchema,
@@ -19,8 +20,10 @@ import {
 import { coordinationEndpoints, PickupPointSchema } from "@/contracts/coordination";
 import { Button, Field, LoadingState, Notice, Status } from "@/components/ui";
 import { ApiRequestError, requestEndpoint } from "@/lib/client/api";
+import { uploadPhoto } from "@/lib/client/photos";
 import { rescueApi } from "@/lib/client/rescue-api";
 import { useSession } from "@/lib/client/session";
+import { DonationPhotos } from "./photos";
 import {
   dateLabel,
   foodCategories,
@@ -198,6 +201,77 @@ function DonationForm({
   const [error, setError] = useState("");
   const [fields, setFields] = useState<Record<string, string[]>>({});
   const [saved, setSaved] = useState<DonationDTO | null>(null);
+  const [draftPhotosState, setDraftPhotosState] = useState<DonationDTO | null>(initial);
+  const [queuedPhotos, setQueuedPhotos] = useState<
+    Array<{ key: string; file: File; preview: string }>
+  >([]);
+  const [photoError, setPhotoError] = useState("");
+  const [photoNotice, setPhotoNotice] = useState("");
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const previewUrlsRef = useRef<string[]>([]);
+  useEffect(() => {
+    const urls = previewUrlsRef.current;
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, []);
+  const existingPhotoCount = (draftPhotosState ?? initial)?.photos.length ?? 0;
+  const maxSelectablePhotos = Math.max(0, 3 - existingPhotoCount);
+  function addQueuedPhotos(fileList: FileList | null) {
+    if (!fileList?.length) return;
+    setPhotoError("");
+    const next: Array<{ key: string; file: File; preview: string }> = [];
+    const remaining = maxSelectablePhotos - queuedPhotos.length;
+    if (remaining <= 0) {
+      setPhotoError("You can attach up to three photos per listing.");
+      return;
+    }
+    for (const file of Array.from(fileList)) {
+      if (next.length >= remaining) {
+        setPhotoError("Only up to three photos can be attached per listing.");
+        break;
+      }
+      if (
+        file.size > donationPhotoUploadEndpoint.maxBytes ||
+        !["image/jpeg", "image/png", "image/webp"].includes(file.type)
+      ) {
+        setPhotoError("Choose JPEG, PNG or WebP images up to 4 MiB each.");
+        continue;
+      }
+      const preview = URL.createObjectURL(file);
+      previewUrlsRef.current.push(preview);
+      next.push({ key: crypto.randomUUID(), file, preview });
+    }
+    if (next.length) setQueuedPhotos((current) => [...current, ...next]);
+  }
+  function removeQueuedPhoto(key: string) {
+    setQueuedPhotos((current) => {
+      const target = current.find((entry) => entry.key === key);
+      if (target) {
+        URL.revokeObjectURL(target.preview);
+        previewUrlsRef.current = previewUrlsRef.current.filter(
+          (url) => url !== target.preview,
+        );
+      }
+      return current.filter((entry) => entry.key !== key);
+    });
+  }
+  async function reloadSaved(id: string) {
+    try {
+      const refreshed = await rescueApi.getDonation(id);
+      setSaved(refreshed.data);
+    } catch {
+      /* Existing saved state stays visible. */
+    }
+  }
+  async function reloadDraft(id: string) {
+    try {
+      const refreshed = await rescueApi.getDonation(id);
+      setDraftPhotosState(refreshed.data);
+    } catch {
+      /* Existing draft state stays visible. */
+    }
+  }
   const [pickupPoints, setPickupPoints] = useState<z.output<typeof PickupPointSchema>[]>([]);
   const [pickupPointId, setPickupPointId] = useState(initial?.editDetails?.pickupPointId ?? "");
   const [pointsLoaded, setPointsLoaded] = useState(false);
@@ -352,6 +426,44 @@ function DonationForm({
     setFields({});
     setReview(parsed.data);
   }
+  async function finishSave(savedListing: DonationDTO) {
+    if (!queuedPhotos.length) {
+      setSaved(savedListing);
+      return;
+    }
+    setPhotoUploading(true);
+    setPhotoError("");
+    setPhotoNotice("");
+    const failures: string[] = [];
+    let uploaded = 0;
+    for (const item of queuedPhotos) {
+      try {
+        await uploadPhoto(savedListing.id, item.file, item.key);
+        uploaded += 1;
+        URL.revokeObjectURL(item.preview);
+      } catch (cause) {
+        failures.push(`${item.file.name}: ${serviceError(cause)}`);
+      }
+    }
+    setQueuedPhotos([]);
+    setPhotoUploading(false);
+    if (uploaded) {
+      setPhotoNotice(
+        `${uploaded} photo${uploaded === 1 ? "" : "s"} uploaded and attached to this draft.`,
+      );
+    }
+    if (failures.length) {
+      setPhotoError(
+        `Some photos could not be uploaded. You can add them below before publishing. ${failures.join(" · ")}`,
+      );
+    }
+    try {
+      const refreshed = await rescueApi.getDonation(savedListing.id);
+      setSaved(refreshed.data);
+    } catch {
+      setSaved(savedListing);
+    }
+  }
   async function save() {
     if (!review || busy) return;
     setBusy(true);
@@ -362,7 +474,7 @@ function DonationForm({
           enhancementEndpoints.createTemplateDraft,
           { id: template.id, body: review },
         );
-        setSaved(result.data);
+        await finishSave(result.data);
       } else if (!initial && recurrenceReference) {
         const recurrenceId = IdSchema.safeParse(recurrenceReference);
         if (!recurrenceId.success)
@@ -386,12 +498,12 @@ function DonationForm({
             "The schedule did not return a new donation. Refresh its current status before retrying.",
             "INVALID_RESPONSE",
           );
-        setSaved(result.data.donation);
+        await finishSave(result.data.donation);
       } else {
         const result = initial
           ? await rescueApi.updateDonation(initial.id, review)
           : await rescueApi.createDonation(review);
-        setSaved(result.data);
+        await finishSave(result.data);
       }
     } catch (error) {
       if (error instanceof ApiRequestError) {
@@ -426,13 +538,23 @@ function DonationForm({
           The service saved your donation. Current status: {label(saved.status)}
           . Saving does not publish a listing or certify food safety.
         </Notice>
+        {photoNotice && <Notice tone="success">{photoNotice}</Notice>}
+        {photoError && <Notice tone="error">{photoError}</Notice>}
         <div className="actions">
           <Link className="button" href={`/donations/${saved.id}`}>
             View saved donation
           </Link>
           <Link href="/portal/donations">Your donations</Link>
         </div>
-        <DonationLifecycle item={saved} onChange={setSaved} />
+        <DonationPhotos
+          listing={saved}
+          reload={() => void reloadSaved(saved.id)}
+        />
+        <DonationLifecycle
+          item={saved}
+          onChange={setSaved}
+          onDeleted={() => router.push("/portal/donations")}
+        />
       </section>
     );
   return (
@@ -452,10 +574,16 @@ function DonationForm({
         eligibility are checked by the service.
       </Notice>
       {initial && (
-        <Notice>
-          Editing replaces the complete draft and may require a fresh review.
-          Reconfirm the acting organization and approved pickup point.
-        </Notice>
+        <>
+          <Notice>
+            Editing replaces the complete draft and may require a fresh review.
+            Reconfirm the acting organization and approved pickup point.
+          </Notice>
+          <DonationPhotos
+            listing={draftPhotosState ?? initial}
+            reload={() => void reloadDraft(initial.id)}
+          />
+        </>
       )}
       {!initial && recurrenceReference && (
         <Notice>
@@ -861,6 +989,62 @@ function DonationForm({
             Browse approved pickup points in a new tab
           </Link>
         </fieldset>
+        <fieldset
+          className="rescue-form-section stack"
+          disabled={busy || Boolean(review)}
+        >
+          <legend>Resource photos (optional)</legend>
+          <p className="muted">
+            Add up to three still JPEG, PNG or WebP photos (up to 4 MiB each).
+            Photos are uploaded automatically when you save this donation.
+            Location metadata is removed.
+          </p>
+          {maxSelectablePhotos > 0 ? (
+            <Field label="Select photos">
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                disabled={busy || queuedPhotos.length >= maxSelectablePhotos}
+                onChange={(event) => {
+                  addQueuedPhotos(event.target.files);
+                  event.currentTarget.value = "";
+                }}
+              />
+            </Field>
+          ) : (
+            <p className="muted">
+              This draft already has the maximum of three photos.
+            </p>
+          )}
+          {photoError && <Notice tone="error">{photoError}</Notice>}
+          {queuedPhotos.length > 0 && (
+            <div className="card-grid">
+              {queuedPhotos.map((entry) => (
+                <figure className="stack" key={entry.key}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={entry.preview}
+                    alt={`Selected photo preview: ${entry.file.name}`}
+                    style={{
+                      maxWidth: "100%",
+                      height: "auto",
+                      borderRadius: "0.5rem",
+                    }}
+                  />
+                  <figcaption className="muted">{entry.file.name}</figcaption>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => removeQueuedPhoto(entry.key)}
+                  >
+                    Remove selected photo
+                  </Button>
+                </figure>
+              ))}
+            </div>
+          )}
+        </fieldset>
         {!review && (
           <Button type="submit" disabled={busy}>
             Review donation
@@ -905,6 +1089,16 @@ function DonationForm({
                   </div>
                 </>
               )}
+              <div>
+                <dt>Selected photos</dt>
+                <dd>
+                  {queuedPhotos.length
+                    ? `${queuedPhotos.length} photo${queuedPhotos.length === 1 ? "" : "s"} queued for upload`
+                    : existingPhotoCount
+                      ? `${existingPhotoCount} already attached`
+                      : "None selected (you can add photos after saving)"}
+                </dd>
+              </div>
             </dl>
             <p>
               Saving sends these details to the service. Publication and food
@@ -913,7 +1107,9 @@ function DonationForm({
             <div className="actions">
               <Button disabled={busy} onClick={() => void save()}>
                 {busy
-                  ? "Saving…"
+                  ? photoUploading
+                    ? "Uploading photos…"
+                    : "Saving…"
                   : initial
                     ? "Save replacement draft"
                     : "Save donation"}
@@ -963,9 +1159,11 @@ function DonationForm({
 export function DonationLifecycle({
   item,
   onChange,
+  onDeleted,
 }: {
   item: DonationDTO;
   onChange?: (item: DonationDTO) => void;
+  onDeleted?: () => void;
 }) {
   const { session } = useSession();
   const [busy, setBusy] = useState(false);
@@ -974,8 +1172,9 @@ export function DonationLifecycle({
   const allowed = ["SUBMIT", "PUBLISH", "CANCEL", "REJECT"].filter((action) =>
     item.eligibleActions.includes(action),
   );
+  const canDelete = item.eligibleActions.includes("DELETE");
   const owner = item.eligibleActions.some((action) =>
-    ["EDIT", "SUBMIT", "PUBLISH", "CANCEL"].includes(action),
+    ["EDIT", "SUBMIT", "PUBLISH", "CANCEL", "DELETE"].includes(action),
   );
   const canReview =
     session?.capabilities.includes("FOOD_REVIEW") &&
@@ -1020,7 +1219,29 @@ export function DonationLifecycle({
       setBusy(false);
     }
   }
-  if (!allowed.length && !canReview) return null;
+  async function removeListing(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const form = new FormData(event.currentTarget);
+    const reason = String(form.get("reason") ?? "").trim();
+    if (reason.length < 3) {
+      setError("Enter a short reason before deleting this listing.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await rescueApi.deleteDonation(item.id, { reason });
+      setNotice("Listing deleted.");
+      onDeleted?.();
+    } catch (cause) {
+      setError(serviceError(cause));
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (!allowed.length && !canReview && !canDelete) return null;
   return (
     <section className="panel stack">
       <h2>Manage donation</h2>
@@ -1037,7 +1258,7 @@ export function DonationLifecycle({
             <select name="action">
               {allowed.map((action) => (
                 <option key={action} value={action}>
-                  {label(action)}
+                  {action === "CANCEL" ? "Cancel / hide listing" : label(action)}
                 </option>
               ))}
               {canReview && (
@@ -1057,6 +1278,21 @@ export function DonationLifecycle({
           </Notice>
           <Button type="submit" disabled={busy}>
             {busy ? "Updating…" : "Apply action"}
+          </Button>
+        </form>
+      )}
+      {canDelete && (
+        <form className="stack" onSubmit={removeListing}>
+          <h3>Delete listing</h3>
+          <p className="muted">
+            Permanently deletes this listing and its attached photos because it
+            has no claims, contributions or safety incidents.
+          </p>
+          <Field label="Deletion reason">
+            <textarea name="reason" required minLength={3} maxLength={1000} />
+          </Field>
+          <Button type="submit" variant="danger" disabled={busy}>
+            {busy ? "Deleting…" : "Delete listing"}
           </Button>
         </form>
       )}

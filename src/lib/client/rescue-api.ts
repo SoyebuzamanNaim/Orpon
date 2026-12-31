@@ -13,6 +13,10 @@ export const rescueApi = {
     id: string,
     body: z.input<typeof endpoints.updateDonation.input>,
   ) => request(endpoints.updateDonation, { id, body }),
+  deleteDonation: (
+    id: string,
+    body: z.input<typeof endpoints.deleteDonation.input>,
+  ) => request(endpoints.deleteDonation, { id, body }),
   donationAction: (
     id: string,
     body: z.input<typeof endpoints.donationAction.input>,

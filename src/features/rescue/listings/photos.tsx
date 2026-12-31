@@ -22,7 +22,9 @@ export function DonationPhotos({ listing, reload }: { listing: DonationDTO; relo
   const form = useRef<HTMLFormElement>(null);
   const retrying = listing.photos.some((photo) => photo.id === uploadKey && photo.state !== "DELETING");
   const full = listing.photos.length >= 3;
-  const editable = listing.status === "DRAFT" && listing.eligibleActions.includes("EDIT");
+  const editable =
+    listing.eligibleActions.includes("UPLOAD_PHOTO") ||
+    (listing.status === "DRAFT" && listing.eligibleActions.includes("EDIT"));
   async function upload(event: FormEvent) {
     event.preventDefault();
     if (!file || lock.current) return;
@@ -62,7 +64,11 @@ export function DonationPhotos({ listing, reload }: { listing: DonationDTO; relo
         }} />
       </Field>
       <Button type="submit" disabled={busy || !file || (full && !retrying)}>{busy ? "Saving photo…" : "Upload resource photo"}</Button>
-      <p className="muted">Photos can be managed while the listing is a draft. Images do not establish condition or food safety.</p>
+      <p className="muted">
+        {listing.kind === "FOOD"
+          ? "Food photos can be changed while the listing is a draft. Images do not establish condition or food safety."
+          : "Add or remove photos while the listing is a draft or published. Images do not establish condition or safety."}
+      </p>
     </form>}
   </section>;
 }
