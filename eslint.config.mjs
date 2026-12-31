@@ -14,6 +14,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "supabase/.temp/**",
     ".vercel/**",
+    ".agents/**",
+    "audit/**",
+    "coverage/**",
   ]),
 ]);
 

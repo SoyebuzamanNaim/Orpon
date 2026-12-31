@@ -102,7 +102,15 @@ export function AuthForm({ register = false }: { register?: boolean }) {
         <h2 id="auth-title">
           {register ? "Create your account" : "Sign in to Orpon"}
         </h2>
-        <form onSubmit={submit} className="stack" aria-busy={busy}>
+        <form
+          onSubmit={submit}
+          onInvalid={() => {
+            if (error) setError("");
+            if (Object.keys(fields).length) setFields({});
+          }}
+          className="stack"
+          aria-busy={busy}
+        >
           {error && <Notice tone="error">{error}</Notice>}
           {register && (
             <Field label="Display name" error={fields.displayName?.[0]}>
