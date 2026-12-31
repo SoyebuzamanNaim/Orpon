@@ -136,6 +136,13 @@ function ScopedDonationDetail({ id }: { id: string }) {
     } catch (error) {
       if (
         error instanceof ApiRequestError &&
+        error.code === "EXPIRED"
+      ) {
+        setError(
+          "This listing is no longer available. It may have expired, been recalled or quarantined, or have no remaining quantity.",
+        );
+      } else if (
+        error instanceof ApiRequestError &&
         error.code === "INELIGIBLE" &&
         effectiveScope
       ) {

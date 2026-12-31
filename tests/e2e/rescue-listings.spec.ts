@@ -241,6 +241,39 @@ test.describe("P2 listing UI with explicit isolated response overrides", () => {
     expect(requests).toBe(2);
   });
 
+  test("claim rejected after a listing becomes unavailable explains the possible causes", async ({ page }) => {
+    let unavailableReads = 0;
+    let claimRejected = false;
+    await isolateApi(page, {
+      session: individualSession,
+      handle: async (route, url) => {
+        if (url.pathname === `/api/v1/donations/${listingId}`) {
+          if (!claimRejected) await success(route, donation());
+          else {
+            unavailableReads++;
+            await failure(route, 404, "NOT_FOUND", "Listing unavailable.");
+          }
+          return true;
+        }
+        if (url.pathname === "/api/v1/me/needs") {
+          await success(route, [], null);
+          return true;
+        }
+        if (url.pathname === "/api/v1/claims") {
+          claimRejected = true;
+          await failure(route, 410, "EXPIRED", "Collection window unavailable.");
+          return true;
+        }
+        return false;
+      },
+    });
+    await page.goto(`/donations/${listingId}`);
+    await page.getByLabel("Quantity (Unit)", { exact: true }).fill("2");
+    await page.getByRole("button", { name: "Request quantity", exact: true }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "This listing is no longer available" })).toContainText("may have expired, been recalled or quarantined");
+    await expect.poll(() => unavailableReads).toBeGreaterThan(0);
+  });
+
   for (const status of ["EXPIRED", "RECALLED", "QUARANTINED"] as const) {
     test(`${status.toLowerCase()} listings never expose the claim mutation`, async ({
       page,
