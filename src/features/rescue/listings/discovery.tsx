@@ -10,7 +10,9 @@ import {
   useId,
   useState,
   useSyncExternalStore,
+  type Dispatch,
   type FormEvent,
+  type SetStateAction,
 } from "react";
 import type { z } from "zod";
 import { ResourceQuerySchema, type DonationDTO } from "@/contracts";
@@ -44,6 +46,7 @@ type Query = z.input<typeof ResourceQuerySchema>;
 
 export function ExploreDonations({ mine = false }: { mine?: boolean }) {
   const params = useSearchParams();
+  const [filtersExpanded, setFiltersExpanded] = useState(false);
   const parsed = ResourceQuerySchema.safeParse({
     limit: 20,
     kind: params.get("kind") || undefined,
@@ -56,6 +59,8 @@ export function ExploreDonations({ mine = false }: { mine?: boolean }) {
       key={`${mine}:${params.toString()}`}
       mine={mine}
       initialQuery={parsed.success ? parsed.data : { limit: 20 }}
+      filtersExpanded={filtersExpanded}
+      setFiltersExpanded={setFiltersExpanded}
     />
   );
 }
@@ -63,9 +68,13 @@ export function ExploreDonations({ mine = false }: { mine?: boolean }) {
 function DonationDiscovery({
   mine,
   initialQuery,
+  filtersExpanded,
+  setFiltersExpanded,
 }: {
   mine: boolean;
   initialQuery: Query;
+  filtersExpanded: boolean;
+  setFiltersExpanded: Dispatch<SetStateAction<boolean>>;
 }) {
   const router = useRouter();
   const [query, setQuery] = useState<Query>(initialQuery);
@@ -74,7 +83,6 @@ function DonationDiscovery({
     () => window.matchMedia("(min-width: 761px)").matches,
     () => true,
   );
-  const [filtersExpanded, setFiltersExpanded] = useState(false);
   const filtersId = useId();
   const [items, setItems] = useState<DonationDTO[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
