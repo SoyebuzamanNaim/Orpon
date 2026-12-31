@@ -15,6 +15,8 @@ Used Ponytail/Ponytail Audit guidance for concrete defects and minimal fixes, Ve
 3. **Late errors invalidated a newer browser login.** A request sent before a successful login could deliver a delayed 401 and clear the new UI session. A session revision now guards expiry across JSON, CSV and photo requests. Account changes also isolate pending mutation keys, so an old definitive failure cannot retire a new account's uncertain retry. The delayed JSON reproduction failed before the fix; all three transports and retry isolation have unit regressions. These are browser-state checks, not a claim that every possible server Set-Cookie race was tested.
 4. **SQL accepted unreadable reusable templates.** Required JSON keys can contain null. The direct authenticated RPC could save a template with null kind/category or unit and later break strict response parsing. Forward validation rejects these values in reusable and recurring templates. Seven SQL assertions cover valid input, rejection and the unchanged saved collection. Previously applied migrations are preserved.
 
+5. **Workspace sample was labeled as recent.** The shared collection endpoints paginate by stable UUID, so the first three records are not guaranteed to be the newest. The overview now accurately labels them as a sample and links to the full section; no misleading recency claim remains.
+
 ## Verification
 
 - Baseline reproductions: three browser tests and one delayed-session unit test failed on the integrated base for the expected reasons.

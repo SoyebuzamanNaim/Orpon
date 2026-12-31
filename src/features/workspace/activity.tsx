@@ -120,9 +120,9 @@ export function WorkspaceActivity() {
     };
   }, [revision]);
   return (
-    <section className="stack" aria-label="Recent workspace activity">
+    <section className="stack" aria-label="Workspace activity">
       <div className="actions">
-        <h2>Recent activity</h2>
+        <h2>Workspace activity</h2>
         <Button
           variant="secondary"
           onClick={() => {
@@ -155,11 +155,11 @@ export function WorkspaceActivity() {
                 ))}
               </ul>
             ) : (
-              <p className="muted">No recent records.</p>
+              <p className="muted">No records to show.</p>
             )}
             {!group.loading && !group.error && (
               <p className="field-hint">
-                Showing up to three recent records, not a lifetime total.
+                Showing up to three records. Open the section for the full list.
               </p>
             )}
           </article>
