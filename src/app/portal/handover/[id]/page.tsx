@@ -2,6 +2,9 @@ import { Suspense } from "react";
 import { LoadingState } from "@/components/ui";
 import { Handover } from "@/features/rescue/operations/handover";
 
+// PortalShell intentionally omits children while loading or unauthenticated.
+export const instant = false;
+
 type Props = { params: Promise<{ id: string }> };
 async function Details({ params }: Props) {
   const { id } = await params;
