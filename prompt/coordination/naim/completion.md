@@ -5,11 +5,11 @@ On 31 December 2026 the user explicitly retired the Naim/Jihad ownership split a
 Base: `e87254a`, clean `naim/p5-enhancements` worktree. Initial lint, typecheck and 59 backend unit tests passed. Local Docker socket denies access, so use the existing isolated CI database workflow for SQL/HTTP/real-browser checks.
 
 Completion checklist:
-- [ ] Align P5 screens and client adapters with executable shared contracts.
-- [ ] Fix real rescue availability fixture; run full UI and API/browser suites.
-- [ ] Complete template draft and consented team membership journeys.
-- [ ] Review specs and fill missing safety, discovery, coordination and reporting behavior.
-- [ ] Verify negative authorization, inventory/custody, privacy, expiry and concurrency cases.
+- [x] Align P5 screens and client adapters with executable shared contracts.
+- [x] Fix real rescue availability fixture; run full UI and API/browser suites.
+- [x] Complete template draft and consented team membership journeys.
+- [x] Review specs and fill missing safety, discovery, coordination and reporting behavior.
+- [x] Verify negative authorization, inventory/custody, privacy, expiry and concurrency cases.
 - [ ] Check blank and incremental migration paths, seed reruns and required tests.
 - [ ] Update docs, acceptance mapping and gate ledger with actual evidence and remaining external release actions.
 
@@ -23,3 +23,11 @@ Completion checklist:
 - Recurring drafts now load reusable fields through a participant-scoped read. Fresh operational fields stay empty; action eligibility and recent schedule history come from the server. Final combined validation is pending, not inferred from earlier green runs.
 
 No hosted DDL, reset, public deployment, credential publication, video upload, or competition submission has been performed by this completion session.
+
+## Final verification candidate
+
+`fcaeb93` passed CI 52870630544 with 86 unit, 252 SQL assertions on both blank/incremental paths, 36 HTTP and all 70 browser tests. No integration tests were skipped. The first full enhancement journey exposed an incorrect expected invitation HTTP status; the test now uses the executable API status and isolated retry fixtures. No application permission was relaxed.
+
+Final local documentation build and 64 browser/PWA checks passed; six database journeys were explicitly skipped locally and are covered by CI. Dependency audit: zero reported production advisories. Configured private credential comparison: no matches in changed tracked files.
+
+One final server-time regression additionally checks that an expired uncollected reservation cannot permanently prevent removal of an availability slot. Its forward migration and three assertions require the final combined CI result below.

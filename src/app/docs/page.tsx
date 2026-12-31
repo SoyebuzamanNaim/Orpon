@@ -15,6 +15,10 @@ export default function DocsPage() {
       </header>
       <Notice>{publicDocs.syntheticDataNotice}</Notice>
       <section className="panel stack">
+        <h2>Implemented workflows</h2>
+        <ul className="readable-list">{publicDocs.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
+      </section>
+      <section className="panel stack">
         <h2>Using the workspace</h2>
         <p>
           Browse <Link href="/explore">resources</Link>,{" "}
@@ -75,7 +79,7 @@ export default function DocsPage() {
         <h2>Demo accounts</h2>
         {publicDocs.demoAccounts.length === 0 ? (
           <p className="muted">
-            Verified hosted demo accounts will appear here when available.
+            The local seed creates private throwaway accounts. Hosted credentials are published after the exact public build is verified.
           </p>
         ) : (
           <ul className="readable-list">

@@ -48,6 +48,7 @@ export function DonationPhotos({ listing, reload }: { listing: DonationDTO; relo
         : <p>{photo.state === "READY" ? "Photo temporarily unavailable." : "Upload or removal is unfinished. Retry the upload or remove this entry."}</p>}
       {photo.canDelete && <Button disabled={busy} variant="secondary" onClick={() => void remove(photo.id)}>Remove photo</Button>}
     </figure>)}</div>
+    {failed.length > 0 && <Button variant="secondary" onClick={() => setFailed([])}>Retry photo loading</Button>}
     {error && <Notice tone="error">{error}</Notice>}{message && <Notice tone="success">{message}</Notice>}
     {editable && <form ref={form} className="stack" onSubmit={upload}>
       <Field label="Synthetic resource photo" hint="Up to three still JPEG, PNG or WebP photos, 5 MiB and 16 megapixels each. Do not include people, identity documents or private locations. Location metadata is removed.">

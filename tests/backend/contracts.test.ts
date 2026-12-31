@@ -93,7 +93,7 @@ describe("wire responses and public projections", () => {
     expect(foundationEndpoints.login.output.safeParse({ data: session }).success).toBe(true);
     expect(foundationEndpoints.logout.output.safeParse({ data: { sessionCleared: false } }).success).toBe(false);
   });
-  it("keeps docs honest about absent demo accounts and pending integration", () => {
+  it("keeps docs honest about unpublished credentials and pending hosted verification", () => {
     expect(PublicDocsSchema.safeParse(publicDocs).success).toBe(true);
     expect(publicDocs.demoAccounts).toEqual([]);
     expect(publicDocs.limitations.join(" ")).toContain("pending verification");

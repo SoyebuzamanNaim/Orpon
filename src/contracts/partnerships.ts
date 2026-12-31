@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { API_BASE, IdSchema, PaginationQuerySchema, TimestampSchema, pageSchema, successSchema } from "./common";
 import { CategorySchema, QuantitySchema, UnitSchema } from "./rescue";
-export const PARTNERSHIP_CONTRACT_REVISION = "1.0.0-p3" as const;
+export const PARTNERSHIP_CONTRACT_REVISION = "1.1.0-completion" as const;
 const Reason = z.string().trim().min(3).max(1000);
 export const CreatePartnershipSchema = z.strictObject({ requesterOrgId: IdSchema, recipientOrgId: IdSchema, purpose: Reason, responsibilities: Reason }).refine(v => v.requesterOrgId !== v.recipientOrgId, "Choose two different organizations.");
 export const PartnershipActionSchema = z.strictObject({ action: z.enum(["ACCEPT", "DECLINE", "WITHDRAW", "PAUSE", "RESUME", "END"]), reason: Reason });

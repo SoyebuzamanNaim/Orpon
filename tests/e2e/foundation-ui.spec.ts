@@ -50,7 +50,7 @@ test.describe("P1 isolated browser UI with explicit test response overrides", ()
     ).toBeVisible();
     await expect(
       page.getByText(
-        "Verified hosted demo accounts will appear here when available.",
+        /The local seed creates private throwaway accounts/,
       ),
     ).toBeVisible();
   });
