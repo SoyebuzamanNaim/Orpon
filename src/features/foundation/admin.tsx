@@ -88,7 +88,7 @@ function VerificationReview({
         <Status>{request.state.toLowerCase()}</Status>
         <h3>{verificationTargetLabel(request.target)}</h3>
         <p className="muted">Request {request.id.slice(0, 8)}</p>
-        <p className="muted">Applicant account: {request.requesterUserId}</p>
+        <p className="muted">Applicant account: <code>{request.requesterUserId}</code></p>
       </div>
       <p>{request.details}</p>
       {request.reason && <p>Previous review — {request.reason}</p>}
@@ -324,7 +324,7 @@ function UserModeration({
   return (
     <article className="panel stack">
       <h3>{user.displayName}</h3>
-      <p className="muted">Account: {user.userId}</p>
+      <p className="muted">Account: <code>{user.userId}</code></p>
       <Status>{user.state.toLowerCase()}</Status>
       <p>
         {user.roles
