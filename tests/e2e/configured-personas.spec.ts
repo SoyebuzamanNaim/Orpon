@@ -16,7 +16,7 @@ test("configured synthetic accounts independently sign in and sign out", async (
     synthetic: z.literal(true),
     projectUrl: z.url(),
     accounts: z.array(z.object({
-      key: z.string(), userId: z.uuid(),
+      key: z.string(), userId: z.uuid(), role: z.string(),
       email: z.email().refine(email => email.endsWith("@demo.orpon.test")),
       password: z.string().min(1),
     })).min(1),
@@ -33,7 +33,10 @@ test("configured synthetic accounts independently sign in and sign out", async (
       await expect(page, `Synthetic ${account.key} sign-in`).toHaveURL(/\/portal$/);
       const session = await page.request.get("/api/v1/me");
       expect(session.status(), account.key).toBe(200);
-      expect((await session.json()).data.userId, account.key).toBe(account.userId);
+      const current = (await session.json()).data;
+      expect(current.userId, account.key).toBe(account.userId);
+      expect(current.roles, account.key).toContain(account.role);
+      if (account.key === "handler") expect(current.capabilities).toContain("FOOD_REVIEW");
       await page.getByRole("button", { name: "Sign out", exact: true }).click();
       await expect(page).toHaveURL(/\/login$/);
       expect((await page.request.get("/api/v1/me")).status()).toBe(401);
