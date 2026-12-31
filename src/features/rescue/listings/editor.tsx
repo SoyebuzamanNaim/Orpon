@@ -187,6 +187,12 @@ function DonationForm({
   const [unit, setUnit] = useState(
     initial?.unit ?? template?.template.unit ?? "UNIT",
   );
+  const [category, setCategory] = useState(
+    initial?.category ?? template?.template.category ?? (kind === "FOOD" ? "PACKAGED_FOOD" : "HOUSEHOLD"),
+  );
+  const [condition, setCondition] = useState(
+    initial?.condition ?? template?.template.condition ?? "GOOD",
+  );
   const [review, setReview] = useState<DonationInput | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -485,9 +491,11 @@ function DonationForm({
               <select
                 value={kind}
                 disabled={Boolean(template)}
-                onChange={(event) =>
-                  setKind(event.target.value as "FOOD" | "ITEM")
-                }
+                onChange={(event) => {
+                  const nextKind = event.target.value as "FOOD" | "ITEM";
+                  setKind(nextKind);
+                  setCategory(initial?.kind === nextKind ? initial.category : nextKind === "FOOD" ? "PACKAGED_FOOD" : "HOUSEHOLD");
+                }}
               >
                 <option value="ITEM">Non-food item</option>
                 <option value="FOOD">Food</option>
@@ -554,15 +562,8 @@ function DonationForm({
                 name="category"
                 disabled={Boolean(template)}
                 key={kind}
-                defaultValue={
-                  initial?.kind === kind
-                    ? initial.category
-                    : template?.template.kind === kind
-                      ? template.template.category
-                      : kind === "FOOD"
-                        ? "PACKAGED_FOOD"
-                        : "HOUSEHOLD"
-                }
+                value={category}
+                onChange={(event) => setCategory(event.target.value as typeof category)}
               >
                 {(kind === "FOOD" ? foodCategories : itemCategories).map(
                   (value) => (
@@ -610,9 +611,8 @@ function DonationForm({
                 <select
                   name="condition"
                   disabled={Boolean(template)}
-                  defaultValue={
-                    initial?.condition ?? template?.template.condition ?? "GOOD"
-                  }
+                  value={condition}
+                  onChange={(event) => setCondition(event.target.value as typeof condition)}
                 >
                   <option value="NEW">New</option>
                   <option value="GOOD">Good</option>
@@ -919,10 +919,12 @@ function DonationForm({
           </section>
         )}
       </form>
-      {!review && !busy && (
+      {!review && !busy && !template && (
         <details className="panel stack">
           <summary>Optional help writing a description</summary>
           <AiListingAssistant
+            key={`${kind}:${category}:${unit}:${condition}`}
+            facts={{ category, unit, ...(kind === "ITEM" ? { condition } : {}) }}
             onSuggestion={({ description }) => {
               const input =
                 formElement.current?.elements.namedItem("description");

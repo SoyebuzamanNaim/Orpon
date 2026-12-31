@@ -27,6 +27,7 @@ const env = {
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publicKey, SUPABASE_SERVICE_ROLE_KEY: serviceKey,
   ORPON_DEMO_MODE: "true", ORPON_REAL_PREPARED_FOOD_ENABLED: "false", NEXT_PUBLIC_ORPON_FIXTURE_MODE: "false",
   ORPON_ALLOW_DEMO_SEED: "true", ORPON_DEMO_SEED_NAMESPACE: "p1",
+  GROQ_API_KEY: "", GROQ_MODEL: "",
 };
 const seed = spawnSync(process.execPath, ["scripts/seed-demo.mjs"], { env, stdio: "inherit" });
 if (seed.status !== 0) throw new Error("The disposable local synthetic seed failed.");

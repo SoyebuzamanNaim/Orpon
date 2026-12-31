@@ -685,15 +685,17 @@ export function Templates() {
 const aiInput = AiListingInputSchema;
 export function AiListingAssistant({
   onSuggestion,
+  facts,
 }: {
+  facts?: { category: string; unit: string; condition?: string };
   onSuggestion?: (suggestion: {
     description: string;
     category: string;
   }) => void;
 }) {
-  const [category, setCategory] = useState("");
-  const [unit, setUnit] = useState("UNIT");
-  const [condition, setCondition] = useState("GOOD");
+  const [category, setCategory] = useState(facts?.category ?? "");
+  const [unit, setUnit] = useState(facts?.unit ?? "UNIT");
+  const [condition, setCondition] = useState(facts?.condition ?? "GOOD");
   const [description, setDescription] = useState("");
   const [descriptionSource, setDescriptionSource] = useState<
     "manual" | "suggested"
@@ -759,6 +761,7 @@ export function AiListingAssistant({
         "AI-generated draft. Check every statement and edit it before using it.",
       );
     } catch (failure) {
+      if (requestGeneration !== generation.current) return;
       setError(
         `${serviceError(failure)} You can continue writing the description manually.`,
       );
@@ -777,52 +780,58 @@ export function AiListingAssistant({
         safety dates.
       </p>
       <form className="stack" onSubmit={suggest}>
-        <div className="form-grid">
-          <Field label="Draft category">
-            <select
-              value={category}
-              required
-              onChange={(event) => {
-                setCategory(event.target.value);
-                invalidateSuggestion();
-              }}
-            >
-              <option value="">Choose…</option>
-              {categories.map((value) => (
-                <option key={value} value={value}>
-                  {readable(value)}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-        <Field label="Draft unit">
-          <select
-            value={unit}
-            onChange={(event) => {
-              setUnit(event.target.value);
-              invalidateSuggestion();
-            }}
-          >
-            {units.map((value) => (
-              <option key={value}>{value}</option>
-            ))}
-          </select>
-        </Field>
-        {!["PACKAGED_FOOD", "PRODUCE", "PREPARED_FOOD"].includes(category) && (
-          <Field label="Draft item condition">
-            <select
-              value={condition}
-              onChange={(event) => {
-                setCondition(event.target.value);
-                invalidateSuggestion();
-              }}
-            >
-              {["NEW", "GOOD", "FAIR"].map((value) => (
-                <option key={value}>{value}</option>
-              ))}
-            </select>
-          </Field>
+        {facts ? (
+          <p>Using {readable(category)}, {readable(unit)}{facts.condition ? `, ${readable(condition)}` : ""} from your donation form. Change those fields in the form to update the draft.</p>
+        ) : (
+          <>
+            <div className="form-grid">
+              <Field label="Draft category">
+                <select
+                  value={category}
+                  required
+                  onChange={(event) => {
+                    setCategory(event.target.value);
+                    invalidateSuggestion();
+                  }}
+                >
+                  <option value="">Choose…</option>
+                  {categories.map((value) => (
+                    <option key={value} value={value}>
+                      {readable(value)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+            <Field label="Draft unit">
+              <select
+                value={unit}
+                onChange={(event) => {
+                  setUnit(event.target.value);
+                  invalidateSuggestion();
+                }}
+              >
+                {units.map((value) => (
+                  <option key={value}>{value}</option>
+                ))}
+              </select>
+            </Field>
+            {!["PACKAGED_FOOD", "PRODUCE", "PREPARED_FOOD"].includes(category) && (
+              <Field label="Draft item condition">
+                <select
+                  value={condition}
+                  onChange={(event) => {
+                    setCondition(event.target.value);
+                    invalidateSuggestion();
+                  }}
+                >
+                  {["NEW", "GOOD", "FAIR"].map((value) => (
+                    <option key={value}>{value}</option>
+                  ))}
+                </select>
+              </Field>
+            )}
+          </>
         )}
         <div>
           <Button type="submit" variant="secondary" disabled={busy}>

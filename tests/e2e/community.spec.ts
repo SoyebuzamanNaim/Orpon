@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import {
   individualSession,
+  failure,
   isolateApi,
   organizationId,
   publicOrganization,
@@ -210,6 +211,32 @@ test.describe("P3–P5 isolated community UI", () => {
     await expect(
       page.getByLabel("Editable description", { exact: true }),
     ).toHaveValue("Manually written synthetic books description.");
+  });
+
+  test("late AI failure is ignored after the source facts change", async ({ page }) => {
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    let requested = false;
+    await isolateApi(page, {
+      session: individualSession,
+      handle: async (route, url) => {
+        if (url.pathname !== "/api/v1/ai/listing-draft") return false;
+        requested = true;
+        await pending;
+        await failure(route, 503, "BACKEND_UNAVAILABLE", "AI assistance is unavailable.");
+        return true;
+      },
+    });
+    await page.goto("/portal/templates");
+    await page.getByLabel("Draft category", { exact: true }).selectOption("BOOKS");
+    await page.getByRole("button", { name: "Request AI writing suggestion", exact: true }).click();
+    await expect.poll(() => requested).toBe(true);
+    await page.getByLabel("Draft item condition", { exact: true }).selectOption("NEW");
+    await page.getByLabel("Editable description", { exact: true }).fill("Current manually reviewed description.");
+    release();
+    await expect(page.getByRole("button", { name: "Request AI writing suggestion", exact: true })).toBeEnabled();
+    await expect(page.getByRole("alert").filter({ hasText: "continue writing" })).toHaveCount(0);
+    await expect(page.getByLabel("Editable description", { exact: true })).toHaveValue("Current manually reviewed description.");
   });
 
   test("mobile community routes do not overflow and sponsor controls stay in-kind", async ({

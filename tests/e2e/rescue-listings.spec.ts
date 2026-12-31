@@ -72,6 +72,39 @@ async function fillBase(page: Page) {
     .fill(pointId);
 }
 
+test("listing assistant uses current form facts and applies only a reviewed description", async ({ page }) => {
+  let aiRequests = 0;
+  let donationWrites = 0;
+  await isolateApi(page, {
+    session: individualSession,
+    handle: async (route, url) => {
+      if (url.pathname === "/api/v1/donations" && route.request().method() === "POST") donationWrites += 1;
+      if (url.pathname !== "/api/v1/ai/listing-draft") return false;
+      aiRequests += 1;
+      expect(route.request().postDataJSON()).toEqual({ kind: "ITEM", category: "BOOKS", unit: "PACK", condition: "FAIR" });
+      await success(route, { category: "BOOKS", description: "Books available. Condition: fair. Unit: pack.", reviewRequired: true, provider: "GROQ" });
+      return true;
+    },
+  });
+  await page.goto("/portal/donations/new");
+  await page.getByLabel("Description", { exact: true }).fill("My manually entered synthetic description.");
+  await page.getByLabel("Category", { exact: true }).selectOption("BOOKS");
+  await page.getByLabel("Unit", { exact: true }).selectOption("PACK");
+  await page.getByLabel("Condition", { exact: true }).selectOption("FAIR");
+  await page.getByText("Optional help writing a description", { exact: true }).click();
+  await expect(page.getByLabel("Draft category", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Request AI writing suggestion", exact: true }).click();
+  await expect(page.getByLabel("Editable description", { exact: true })).toHaveValue("Books available. Condition: fair. Unit: pack.");
+  await expect(page.getByLabel("Description", { exact: true })).toHaveValue("My manually entered synthetic description.");
+  await page.getByRole("button", { name: "Use this reviewed description", exact: true }).click();
+  await expect(page.getByLabel("Description", { exact: true })).toHaveValue("Books available. Condition: fair. Unit: pack.");
+  await page.getByLabel("Category", { exact: true }).selectOption("CLOTHING");
+  await expect(page.getByLabel("Editable description", { exact: true })).toHaveValue("");
+  await expect(page.getByRole("button", { name: "Use this reviewed description", exact: true })).toBeDisabled();
+  expect(aiRequests).toBe(1);
+  expect(donationWrites).toBe(0);
+});
+
 test.describe("P2 listing UI with explicit isolated response overrides", () => {
   test("discovery filters, paginates and keeps list usable when map tiles fail", async ({
     page,
