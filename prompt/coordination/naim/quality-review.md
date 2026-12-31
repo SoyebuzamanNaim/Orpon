@@ -17,6 +17,8 @@ Used Ponytail/Ponytail Audit guidance for concrete defects and minimal fixes, Ve
 
 5. **Workspace sample was labeled as recent.** The shared collection endpoints paginate by stable UUID, so the first three records are not guaranteed to be the newest. The overview now accurately labels them as a sample and links to the full section; no misleading recency claim remains.
 
+6. **Reliability history missed elapsed reservations.** Listing/claim availability uses server time, but the public cancellation aggregate counted only stored EXPIRED rows. A reservation could therefore be expired in the UI yet absent from the aggregate until another operation cleaned it. The authorized projection now counts elapsed uncollected reservations directly; SQL regressions also verify that the read does not mutate custody state.
+
 ## Verification
 
 - Baseline reproductions: three browser tests and one delayed-session unit test failed on the integrated base for the expected reasons.
