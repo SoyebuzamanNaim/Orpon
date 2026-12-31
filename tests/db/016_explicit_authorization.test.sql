@@ -1,0 +1,31 @@
+begin;
+select plan(9);
+insert into auth.users(id,email,raw_user_meta_data) select ('d0000000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid,'authorization-'||n||'@demo.orpon.test','{}'::jsonb from generate_series(1,3) n;
+insert into public.role_grants(user_id,role,state) values ('d0000000-0000-4000-8000-000000000003','VOLUNTEER','APPROVED');
+insert into public.listings(id,donor_user_id,kind,title,description,category,unit,quantity,status,area,latitude,longitude,pickup_point_id,pickup_start,pickup_end,cutoff,condition)
+ values('d1000000-0000-4000-8000-000000000001','d0000000-0000-4000-8000-000000000001','ITEM','Unpublished synthetic draft','Private draft contents','BOOKS','UNIT',2,'DRAFT','Demo North',23.81,90.41,'60000000-0000-4000-8000-000000000001',now()-interval '1 minute',now()+interval '2 hours',now()+interval '2 hours','GOOD');
+insert into public.needs(id,creator_user_id,kind,category,unit,quantity,urgency,deadline,area,latitude,longitude,status)
+ values('d2000000-0000-4000-8000-000000000001','d0000000-0000-4000-8000-000000000002','ITEM','BOOKS','UNIT',2,'NORMAL',now()+interval '1 day','Demo North',23.81,90.41,'CLOSED');
+select is(orpon_private.listing_owner(null,l),false,'Absent actor never becomes a listing owner') from public.listings l where id='d1000000-0000-4000-8000-000000000001';
+select is(orpon_private.need_owner(null,n),false,'Absent actor never becomes a need owner') from public.needs n where id='d2000000-0000-4000-8000-000000000001';
+set local role anon;
+select set_config('request.jwt.claims','{"role":"anon"}',true);
+select throws_ok($$select public.orpon_rescue('getDonation','{"id":"d1000000-0000-4000-8000-000000000001"}')$$,'P0001','NOT_FOUND','Anonymous cannot read a personal draft by reference');
+select throws_ok($$select public.orpon_rescue('getNeed','{"id":"d2000000-0000-4000-8000-000000000001"}')$$,'P0001','NOT_FOUND','Anonymous cannot read a closed personal need');
+reset role;
+update public.listings set status='PUBLISHED' where id='d1000000-0000-4000-8000-000000000001';
+set local role authenticated;
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"d0000000-0000-4000-8000-000000000002"}',true);
+select set_config('orpon_test.claim',public.orpon_rescue('createClaim','{"listingId":"d1000000-0000-4000-8000-000000000001","quantity":1,"method":"VOLUNTEER"}')->>'id',true);
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"d0000000-0000-4000-8000-000000000001"}',true);
+select set_config('orpon_test.task',public.orpon_rescue('claimAction',jsonb_build_object('id',current_setting('orpon_test.claim'),'action','APPROVE','reason','Synthetic reservation'))->>'taskId',true);
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"d0000000-0000-4000-8000-000000000003"}',true);
+select lives_ok($$select public.orpon_rescue('getTask',jsonb_build_object('id',current_setting('orpon_test.task')))$$,'Volunteer can inspect an unassigned available task');
+select throws_ok($$select public.orpon_rescue('taskAction',jsonb_build_object('id',current_setting('orpon_test.task'),'action','FAIL','reason','Unrelated cancellation'))$$,'P0001','FORBIDDEN','Unassigned volunteer cannot cancel another allocation');
+select throws_ok($$select public.orpon_rescue('taskAction',jsonb_build_object('id',current_setting('orpon_test.task'),'action','REJECT','reason','Unrelated rejection'))$$,'P0001','FORBIDDEN','Unassigned volunteer cannot reject another allocation');
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"d0000000-0000-4000-8000-000000000001"}',true);
+select is(public.orpon_rescue('getClaim',jsonb_build_object('id',current_setting('orpon_test.claim')))->>'state','RESERVED','Denied action preserves inventory reservation');
+select lives_ok($$select public.orpon_rescue('taskAction',jsonb_build_object('id',current_setting('orpon_test.task'),'action','FAIL','reason','Authorized donor cancellation'))$$,'Actual donor can still cancel before pickup');
+reset role;
+select * from finish();
+rollback;
