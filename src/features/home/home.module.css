@@ -147,7 +147,7 @@
 }
 .roleActions :global(.text-link) {
   font-size: 0.72rem;
-  color: #71915b;
+  color: #536d44;
 }
 .roleSteps {
   list-style: none;
@@ -287,7 +287,7 @@
 }
 .partnershipRoles strong {
   font-weight: 600;
-  color: #657c50;
+  color: #526b44;
 }
 .heroActions {
   display: flex;
@@ -302,7 +302,7 @@
   gap: 0.8rem;
 }
 .heroActions :global(.text-link) {
-  color: #7b985f;
+  color: #536d44;
   font-size: 0.77rem;
 }
 .join {

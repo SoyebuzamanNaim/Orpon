@@ -28,7 +28,7 @@
 }
 .heading > p:not(.kicker) {
   margin-top: 1.3rem;
-  color: #6c7965;
+  color: #66755c;
   font-size: 0.95rem;
 }
 .heading > span {
@@ -73,7 +73,7 @@
   background: #fffef8;
   border: 1px solid #e7e8da;
   font-size: 0.71rem;
-  color: #687d58;
+  color: #526b44;
   z-index: 1;
 }
 .sceneIndicator {
@@ -229,7 +229,7 @@
 .chapter[data-active="true"] .chapterNumber > span {
   background: #e6ecd8;
   border-color: #aabc91;
-  color: #5f7949;
+  color: #4e693d;
 }
 .chapter h3 {
   font-family: var(--font-display), Georgia, serif;

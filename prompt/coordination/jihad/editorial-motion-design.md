@@ -2,6 +2,8 @@
 
 Base: `68cc239` on `codex/product-story-redesign`. The user supplied https://not-wasted-hacktn.netlify.app/ as a visual and motion reference and requested a more expressive, polished design built component by component.
 
+Full browser-validated functional revision: `52dba7676068b83f3a730a4767de204150f43d39`. The following refinement changes only small text/link colors and this handoff. Its checked foreground/background pairs have contrast ratios from 4.65:1 to 5.86:1; formatting, diff checks and the final production build passed. No behavior changed after the 79-test browser result.
+
 ## Observed reference principles
 
 Inspected the actual rendered site and scrolled its narrative. Useful principles: expressive serif display type with quiet sans-serif body; a restrained warm background with soft color depth; product concepts visualized through layered interface objects; a paced problem-to-resolution story whose illustration changes with scrolling; and a visual partnership metaphor. The reference's text, logo, claimed metrics, assets, app source and speculative AI safety behavior are not reused.
