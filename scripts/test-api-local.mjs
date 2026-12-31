@@ -52,10 +52,25 @@ async function awaitReady() {
   }
   if (!ready) throw new Error("API server or its database RPC did not become ready; inspect the ignored server log.");
 }
+async function restartServer() {
+  if (!exited) {
+    const stopped = once(server, "exit");
+    server.kill("SIGTERM");
+    await stopped;
+  }
+  exited = false;
+  server = launchServer();
+  server.once("exit", () => { exited = true; });
+  await awaitReady();
+}
+
 try {
   await awaitReady();
   let code = 0;
   for (const file of ["foundation", "rescue", "partnership", "coordination", "enhancement", "photos"]) {
+    // Isolate each suite's sign-in setup from unrelated suites' per-worker auth budget.
+    // Persistent database state and all production checks remain enabled.
+    if (file !== "foundation") await restartServer();
     const tests = spawn(process.execPath, ["--test", `tests/backend/${file}-api.integration.mjs`], {
       env: { ...env, ORPON_LOCAL_API_TESTS: "true", ORPON_TEST_BASE_URL: appUrl, ORPON_TEST_ACCOUNT_FILE: manifestFile }, stdio: "inherit",
     });
@@ -64,13 +79,7 @@ try {
   }
   if (code !== 0) process.exitCode = 1;
   if (code === 0 && process.env.ORPON_RUN_BROWSER_TESTS === "true") {
-    // API setup logins must not exhaust the per-worker auth budget of browser journeys.
-    server.kill("SIGTERM");
-    await once(server, "exit");
-    exited = false;
-    server = launchServer();
-    server.once("exit", () => { exited = true; });
-    await awaitReady();
+    await restartServer();
     const browser = spawn(process.execPath, ["node_modules/@playwright/test/cli.js", "test", "--workers=2"], {
       env: { ...env, PLAYWRIGHT_BASE_URL: appUrl, ORPON_TEST_ACCOUNT_FILE: manifestFile, ORPON_LOCAL_API_TESTS: "true", ORPON_PWA_TEST: "true" }, stdio: "inherit",
     });
