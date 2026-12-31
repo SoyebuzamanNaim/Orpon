@@ -11,6 +11,14 @@ import { ApiFailure, checkOrigin, errorEnvelope, parse, providerFailure, readJso
 export const MAX_PHOTO_BYTES = donationPhotoUploadEndpoint.maxBytes;
 const BUCKET = "orpon-resource-photos";
 
+export function cloudinarySamplePhotoUrl(value: unknown): string | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "string" || /\s/.test(value) || !/^https:\/\/res\.cloudinary\.com\/[a-z0-9_-]+\/image\/upload\/v[0-9]+\/orpon\/sample-content\/[a-z0-9_-]+\.webp$/.test(value)) {
+    throw new ApiFailure("BACKEND_UNAVAILABLE", "This image is temporarily unavailable.");
+  }
+  return value;
+}
+
 export async function normalizePhoto(bytes: Uint8Array, contentType: string) {
   if (!bytes.length || bytes.length > MAX_PHOTO_BYTES || !["image/jpeg", "image/png", "image/webp"].includes(contentType)) throw new ApiFailure("VALIDATION_ERROR", "Choose a JPEG, PNG or WebP image up to 4 MiB.");
   const signature = contentType === "image/png" ? Buffer.from(bytes.subarray(0, 8)).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
@@ -82,6 +90,8 @@ function photoHandler(operation: "UPLOAD" | "READ" | "DELETE") {
       };
       if (operation === "READ") {
         const photo = await rpc("getPhoto", ids);
+        const deliveryUrl = cloudinarySamplePhotoUrl(photo.deliveryUrl);
+        if (deliveryUrl) return context.finish(NextResponse.redirect(deliveryUrl, { status: 307, headers: { "cache-control": "private, no-store" } }));
         const { data, error } = await context.client.storage.from(BUCKET).download(photo.path);
         if (error || !data) throw new ApiFailure("BACKEND_UNAVAILABLE", "This image is temporarily unavailable.");
         return context.finish(new NextResponse(await data.arrayBuffer(), { headers: { "content-type": "image/webp", "content-disposition": 'inline; filename="donation.webp"', "content-security-policy": "default-src 'none'; sandbox" } }));

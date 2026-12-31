@@ -1,0 +1,31 @@
+begin;
+select plan(10);
+insert into auth.users(id,email,raw_user_meta_data) select ('c7000000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid,'delivery-'||n||'@demo.orpon.test','{}'::jsonb from generate_series(1,2) n;
+insert into public.listings(id,donor_user_id,kind,title,description,category,unit,quantity,status,area,latitude,longitude,pickup_point_id,pickup_start,pickup_end,cutoff,condition)
+ values('c8000000-0000-4000-8000-000000000001','c7000000-0000-4000-8000-000000000001','ITEM','Sample books','Fictional only','BOOKS','UNIT',1,'DRAFT','Demo North',23.81,90.41,'60000000-0000-4000-8000-000000000001',now()-interval '1 minute',now()+interval '2 hours',now()+interval '2 hours','GOOD');
+insert into public.listing_photos(id,listing_id,uploader_id,path,digest,byte_length,width,height,state,delivery_url) values
+ ('c9000000-0000-4000-8000-000000000001','c8000000-0000-4000-8000-000000000001','c7000000-0000-4000-8000-000000000001','sample/books.webp',repeat('a',64),1,1,1,'READY','https://res.cloudinary.com/example/image/upload/v123/orpon/sample-content/books.webp');
+set local role authenticated;
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"c7000000-0000-4000-8000-000000000001"}',true);
+select is(public.orpon_photos('getPhoto','{"listingId":"c8000000-0000-4000-8000-000000000001","photoId":"c9000000-0000-4000-8000-000000000001"}')->>'deliveryUrl','https://res.cloudinary.com/example/image/upload/v123/orpon/sample-content/books.webp','Owner can read the configured sample delivery URL');
+select throws_ok($$update public.listing_photos set delivery_url=null$$,'42501',null,'Clients cannot assign or alter delivery URLs');
+select ok(not has_function_privilege('authenticated','public.orpon_photos_before_delivery_url(text,jsonb)','execute'),'Old function is not separately exposed');
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"c7000000-0000-4000-8000-000000000002"}',true);
+select throws_ok($$select public.orpon_photos('getPhoto','{"listingId":"c8000000-0000-4000-8000-000000000001","photoId":"c9000000-0000-4000-8000-000000000001"}')$$,'P0001','NOT_FOUND','Unrelated user cannot discover a private delivery URL');
+set local role anon;
+select set_config('request.jwt.claims','{"role":"anon"}',true);
+select throws_ok($$select public.orpon_photos('getPhoto','{"listingId":"c8000000-0000-4000-8000-000000000001","photoId":"c9000000-0000-4000-8000-000000000001"}')$$,'P0001','NOT_FOUND','Anonymous visitor cannot discover a draft delivery URL');
+reset role;
+update public.listings set status='PUBLISHED' where id='c8000000-0000-4000-8000-000000000001';
+set local role anon;
+select is(public.orpon_photos('getPhoto','{"listingId":"c8000000-0000-4000-8000-000000000001","photoId":"c9000000-0000-4000-8000-000000000001"}')->>'deliveryUrl','https://res.cloudinary.com/example/image/upload/v123/orpon/sample-content/books.webp','Published sample delivery URL is available anonymously');
+reset role;
+select throws_ok($$update public.listing_photos set delivery_url='http://res.cloudinary.com/example/image/upload/v123/orpon/sample-content/books.webp'$$,'23514',null,'Delivery requires HTTPS');
+select throws_ok($$update public.listing_photos set delivery_url='https://res.cloudinary.com.evil/example/image/upload/v123/orpon/sample-content/books.webp'$$,'23514',null,'Lookalike hosts are rejected');
+select throws_ok($$update public.listing_photos set delivery_url='https://res.cloudinary.com/example/image/upload/v123/orpon/private/books.webp'$$,'23514',null,'External delivery is restricted to sample content');
+update public.listing_photos set delivery_url=null;
+set local role anon;
+select is(public.orpon_photos('getPhoto','{"listingId":"c8000000-0000-4000-8000-000000000001","photoId":"c9000000-0000-4000-8000-000000000001"}')->>'deliveryUrl',null,'Ordinary photos keep their existing Storage path');
+reset role;
+select * from finish();
+rollback;
