@@ -57,7 +57,7 @@ The seed creates ten personas: business A/B, NGO, community, individual donor/re
 
 Random throwaway passwords and account references are stored under ignored `supabase/.temp/demo-accounts-<project>.json`, with restrictive permissions. The script prints only its path. Reruns preserve existing passwords and namespace ownership. Normal requests use the publishable key and validated caller session; maintenance credentials are confined to authorized seeding.
 
-Public demo passwords remain unpublished until the exact hosted release is authorized and verified. `/docs` deliberately shows that status instead of invalid or unverified credentials.
+The owner requested private delivery of demo credentials. Passwords are excluded from Git, deployment uploads and public `/docs`, including after deployment.
 
 For hands-on QA, follow the [বাংলা manual testing guide](prompt/checklists/MANUAL_TESTING_BN.md). This workspace's private hosted guide is `supabase/.temp/hosted-demo-accounts.md`; it is ignored and must not be published. The user's separate seed approval added the three missing personas while preserving the existing seven accounts/passwords; all ten sign-ins and roles were checked.
 
@@ -78,6 +78,14 @@ Independent HTTP suites restart the application so unrelated setup logins do not
 
 CI runs clean installation, lint, types, unit tests, production build, blank and incremental migrations, SQL assertions, seed reruns, HTTP tests and browser acceptance. It uses disposable infrastructure without hosted credentials. Current counts, source revisions and failures/fixes belong in the [handoff](prompt/coordination/naim/completion.md). The subsequent [combined codebase quality review](prompt/coordination/naim/quality-review.md) records reproduced issues, fixes and the latest complete CI evidence.
 
+## Vercel deployment
+
+The `orpon` project uses Node 22.x and Singapore (`sin1`), pinned in `vercel.json` and the project's default Function region. The install command uses npm 12.2.2 with the committed lockfile. The production origin is `https://orpon-mocha.vercel.app`; `APP_URL` must match that exact origin for form submissions.
+
+Configure only these production variables: `APP_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `ORPON_DEMO_MODE=true`, `ORPON_REAL_PREPARED_FOOD_ENABLED=false`, `NEXT_PUBLIC_ORPON_FIXTURE_MODE=false` and `ORPON_ALLOW_DEMO_SEED=false`. Maintenance database/service keys and demo passwords are unnecessary for ordinary requests and must not be uploaded. Optional Groq assistance remains unavailable until separately configured; manual forms work without it.
+
+Pull `origin/main` before every push. Deploy a clean checkout of the reviewed, merged revision after full CI passes. `.vercelignore` excludes local environments, private seed files, maintenance scripts, tests and development material. Check public services and sign-in on the canonical origin after deployment. The [deployment handoff](prompt/coordination/naim/vercel-singapore.md) records actual release evidence and limitations.
+
 ## Operational limits and release
 
 - Real prepared-food operations are rejected in every environment until an approved local operational policy exists. Synthetic temperature/handling declarations are not regulatory approval.
@@ -86,7 +94,7 @@ CI runs clean installation, lint, types, unit tests, production build, blank and
 - Optional Groq assistance needs `GROQ_API_KEY` and `GROQ_MODEL`; ordinary listing forms work without either. Requests send categorical facts, and provider errors never fabricate a suggestion.
 - Maps use attributed OpenStreetMap tiles and retain a list/area fallback. No map tiles, API results, authenticated pages or private records are stored in the PWA cache.
 - Application sign-in throttling is per worker, alongside provider limits. A real multi-instance service needs shared application throttling and an operational privacy/retention policy.
-- Browser viewport and scanner lifecycle tests do not replace physical camera/device checks. Hosted migration/service and existing-account checks are recorded separately; public HTTPS, all-role public throwaway credentials, live manual QA, a matching demo video and submission still require release evidence.
+- Browser viewport and scanner lifecycle tests do not replace physical camera/device checks. Public HTTPS, live manual QA, a matching demo video and submission each require their own evidence; demo credentials remain private at the owner's request.
 
 The original competition cutoff supplied with this repository is 31 December 2026, 6:00 PM Bangladesh time. Official notices remain authoritative. Release artifacts must identify the exact tested commit; do not alter the submitted build after the cutoff.
 

@@ -17,7 +17,7 @@ export const PublicDocsSchema = z.strictObject({
 // Jihad renders this adapter at /docs; no real account or secret belongs here.
 export const publicDocs = PublicDocsSchema.parse({
   project: "Orpon",
-  phase: "Integrated synthetic workflows; hosted schema verified, public release pending",
+  phase: "Integrated synthetic workflows; hosted schema verified",
   overview: "A cross-sector platform for safe food rescue and non-food redistribution, aligned with SDG 17 target 17.17.",
   syntheticDataNotice: "Synthetic demonstration only. No real food distribution or real personal data is permitted.",
   features: [
@@ -34,7 +34,7 @@ export const publicDocs = PublicDocsSchema.parse({
   testCommands: ["npm run lint", "npm run typecheck", "npm test", "npm run test:db", "npm run build", "npm run test:api", "npm run test:e2e"],
   demoAccounts: [],
   limitations: [
-    "The configured hosted schema and seven existing synthetic sign-ins were verified after the authorized migration upgrade. Exact-SHA public HTTPS, public demo credentials for every role, video and submission remain pending verification. Current evidence is recorded in the repository gate ledger.",
+    "The configured hosted schema and all ten synthetic account roles were verified after the authorized migration upgrade. Demo credentials are shared privately with the owner and are not published. Video, physical-device QA and submission remain pending verification. Deployment evidence is recorded in the repository gate ledger.",
     "Real food distribution is disabled. Prepared-food qualifications, handling and results are synthetic; no software review is a food-safety certificate.",
     "Recurring drafts and recipient-scoped reminders run through authorized user activity. No unattended scheduler publishes food or confirms delivery.",
     "Optional AI requires a configured Groq key and model. Manual listing creation remains available without the provider.",
