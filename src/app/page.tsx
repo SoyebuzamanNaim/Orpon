@@ -1,171 +1,190 @@
+import Image from "next/image";
 import Link from "next/link";
-import { SharingIllustration } from "@/components/sharing-illustration";
+import { ProductIcon, type ProductIconName } from "@/components/product-icon";
+import { Participation, RescueJourney } from "@/features/home/participation";
+import photo from "../../public/images/community-handover.png";
+import styles from "@/features/home/home.module.css";
 
-const startingPoints = [
+const resources: {
+  icon: ProductIconName;
+  title: string;
+  detail: string;
+  href: string;
+}[] = [
   {
-    href: "/portal/donations/new",
-    title: "Share a resource",
-    description:
-      "Give surplus food and useful items a purpose in your community.",
-    action: "Offer a donation",
-    icon: "M4 8h16v12H4zM3 4h18v4H3zm9 0v16m-4-7h8",
+    icon: "food",
+    title: "Rescue surplus food",
+    detail: "Produce, packaged food & eligible prepared food",
+    href: "/explore?kind=FOOD",
   },
   {
-    href: "/needs",
-    title: "Find the right support",
-    description:
-      "Connect available resources with the needs of people around you.",
-    action: "Browse community needs",
-    icon: "M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
+    icon: "items",
+    title: "Give useful items a next home",
+    detail: "Books, clothing, furniture & equipment",
+    href: "/explore?kind=ITEM",
   },
   {
-    href: "/partners",
-    title: "Build a partnership",
-    description:
-      "Bring your organization, your skills or your time to a shared goal.",
-    action: "Meet the partners",
-    icon: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M13 3.13a4 4 0 0 1 0 7.75M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
-  },
-];
-const steps = [
-  {
-    title: "Make an offer",
-    text: "Share what is available, with a clear quantity and collection window.",
-  },
-  {
-    title: "Find a match",
-    text: "Request a resource or connect with a partner around a community need.",
-  },
-  {
-    title: "Coordinate pickup",
-    text: "Agree on collection and follow the required checks at handover.",
-  },
-  {
-    title: "Confirm the outcome",
-    text: "The receiver confirms delivery before it counts toward shared impact.",
+    icon: "volunteer",
+    title: "Help with the handover",
+    detail: "Availability, pickup & delivery",
+    href: "/portal/tasks",
   },
 ];
 
 export default function Home() {
   return (
-    <div className="home-page">
-      <section className="home-hero" aria-labelledby="home-title">
-        <div className="hero-copy">
-          <p className="mission-line">
-            <span aria-hidden="true">✳</span> A community built on sharing
+    <div className={styles.home}>
+      <section className={styles.hero} aria-labelledby="home-title">
+        <div className={styles.heroCopy}>
+          <p className={styles.context}>
+            <span aria-hidden="true" />
+            Food rescue. Resource sharing. Community action.
           </p>
           <h1 id="home-title">
-            Good things
+            Surplus shouldn’t
             <br />
-            go further
-            <br />
-            together.
+            mean waste.
           </h1>
-          <p className="hero-description">
-            Connect surplus food, useful items and willing hands with the
-            communities that need them. Make every shared resource part of a
-            lasting partnership.
+          <p className={styles.heroDescription}>
+            Your extra food, books or equipment could meet a need nearby. Orpon
+            connects donors, community organizations and volunteers to make the
+            handover happen.
           </p>
-          <div className="actions hero-actions">
-            <Link href="/explore" className="button">
-              Explore resources
+          <div className={styles.heroActions}>
+            <Link href="/portal/donations/new" className="button">
+              Share your surplus
+              <ProductIcon name="arrow" size={18} />
             </Link>
-            <Link href="/portal/donations/new" className="button secondary">
-              Share a resource
+            <Link href="/explore" className="button secondary">
+              Find resources
             </Link>
           </div>
-          <p className="hero-footnote">
-            For individuals, businesses and community organizations.
-          </p>
+          <a className={styles.howLink} href="#how-it-works">
+            See how a rescue comes together
+            <ProductIcon name="arrow" size={17} />
+          </a>
         </div>
-        <SharingIllustration />
+        <figure className={styles.heroFigure}>
+          <div className={styles.heroImage}>
+            <Image
+              src={photo}
+              alt="Illustrative scene of two community volunteers handing over a crate of whole produce and pantry staples"
+              fill
+              sizes="(max-width: 800px) 100vw, 50vw"
+              loading="eager"
+              placeholder="blur"
+            />
+            <div className={styles.photoNote}>
+              <ProductIcon name="partners" size={22} />
+              <p>
+                Good resources.
+                <br />
+                <strong>A shared responsibility.</strong>
+              </p>
+            </div>
+          </div>
+          <figcaption>
+            Illustrative scene generated with AI. No real distribution pictured.
+          </figcaption>
+        </figure>
       </section>
-      <section className="starting-points" aria-labelledby="starting-title">
-        <div className="section-introduction">
-          <h2 id="starting-title">There’s a place for what you can give.</h2>
-          <p className="muted">
-            A useful item. A few hours. A new connection. Start where you are.
-          </p>
-        </div>
-        <div className="starting-grid">
-          {startingPoints.map((point) => (
-            <article className="starting-point" key={point.href}>
-              <span className="starting-icon" aria-hidden="true">
-                <svg width="25" height="25" viewBox="0 0 24 24" fill="none">
-                  <path
-                    d={point.icon}
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
-              <h3>{point.title}</h3>
-              <p>{point.description}</p>
-              <Link className="text-link" href={point.href}>
-                {point.action}
-              </Link>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section className="handover-story" aria-labelledby="handover-title">
-        <div className="handover-introduction">
-          <h2 id="handover-title">
-            Good intentions.
-            <br />
-            Clear next steps.
-          </h2>
-          <p>
-            From the first offer to the final handover, everyone has a part to
-            play.
-          </p>
-          <Link href="/safety" className="text-link">
-            Our safety approach
+      <nav className={styles.resourceStrip} aria-label="Ways to share and help">
+        {resources.map((item) => (
+          <Link key={item.title} href={item.href}>
+            <span className={styles.resourceIcon}>
+              <ProductIcon name={item.icon} size={27} />
+            </span>
+            <span>
+              <strong>{item.title}</strong>
+              <span>{item.detail}</span>
+            </span>
+            <ProductIcon name="arrow" size={18} />
           </Link>
-        </div>
-        <ol className="handover-steps">
-          {steps.map((step, index) => (
-            <li key={step.title}>
-              <span className="step-number" aria-hidden="true">
-                {index + 1}
-              </span>
-              <div>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-      <section className="purpose-section" aria-labelledby="purpose-title">
+        ))}
+      </nav>
+      <Participation />
+      <RescueJourney />
+      <section
+        className={styles.partnership}
+        aria-labelledby="partnership-title"
+      >
         <div>
-          <p className="mission-line">Partnerships for the goals · SDG 17.17</p>
-          <h2 id="purpose-title">
-            Stronger communities
+          <p className={styles.context}>Built for cross-sector cooperation</p>
+          <h2 id="partnership-title">
+            Build the partnership
             <br />
-            begin with each other.
+            behind the next rescue.
           </h2>
-        </div>
-        <div className="stack">
-          <p>
-            Orpon brings food businesses, community organizations, volunteers
-            and neighbors into one shared space. Find common ground and turn it
-            into action.
+          <p className={styles.partnershipDescription}>
+            A food business brings resources. A community organization knows the
+            need. A volunteer helps close the distance. Orpon gives them a
+            shared place to agree, coordinate and follow through.
           </p>
-          <div className="actions">
-            <Link href="/register" className="button">
-              Join the community
+          <div className={styles.heroActions}>
+            <Link className="button" href="/partners">
+              Find partner organizations
+              <ProductIcon name="arrow" size={18} />
             </Link>
             <Link href="/campaigns" className="text-link">
-              Discover campaigns
+              Explore campaigns
             </Link>
           </div>
-          <p className="hero-footnote">
-            Synthetic demonstration only. Real prepared-food operations require
-            validated local policy and authorization.
-          </p>
+        </div>
+        <div className={styles.partnershipBoard}>
+          <div>
+            <span>
+              <ProductIcon name="partners" />
+            </span>
+            <div>
+              <h3>Agree on a shared purpose</h3>
+              <p>Formal requests, mutual consent and clear responsibilities.</p>
+            </div>
+          </div>
+          <div>
+            <span>
+              <ProductIcon name="items" />
+            </span>
+            <div>
+              <h3>Contribute to one campaign</h3>
+              <p>
+                Combine food, useful items and in-kind support toward typed
+                resource targets.
+              </p>
+            </div>
+          </div>
+          <div>
+            <span>
+              <ProductIcon name="check" />
+            </span>
+            <div>
+              <h3>See what was delivered</h3>
+              <p>
+                Confirmed handovers count. Promises and completed outcomes stay
+                separate.
+              </p>
+            </div>
+          </div>
+          <Link href="/impact">
+            Explore how impact is recorded
+            <ProductIcon name="arrow" size={18} />
+          </Link>
+        </div>
+      </section>
+      <section className={styles.join} aria-labelledby="join-title">
+        <div>
+          <h2 id="join-title">
+            Something to share.
+            <br />
+            Someone to work with.
+          </h2>
+          <p>Bring your resources, your organization or your time.</p>
+        </div>
+        <div>
+          <Link className="button" href="/register">
+            Join the community
+            <ProductIcon name="arrow" size={18} />
+          </Link>
+          <p>Built around SDG 17, target 17.17.</p>
         </div>
       </section>
     </div>

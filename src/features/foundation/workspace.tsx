@@ -16,6 +16,7 @@ import { ProfileSchema } from "@/contracts/foundation";
 import type { z } from "zod";
 import { useResource, ResourceState } from "@/features/community/shared";
 import { WorkspaceActivity } from "@/features/workspace/activity";
+import { ProductIcon } from "@/components/product-icon";
 
 function subscribeWideLayout(notify: () => void) {
   const media = window.matchMedia("(min-width: 701px)");
@@ -178,13 +179,18 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
         className="workspace-sidebar stack"
         aria-label="Workspace navigation"
       >
-        <div>
-          <strong>{session.displayName}</strong>
-          <p className="muted">
-            {session.roles
-              .map((role) => role.replaceAll("_", " ").toLowerCase())
-              .join(", ") || "Account"}
-          </p>
+        <div className="workspace-identity">
+          <span className="workspace-avatar" aria-hidden="true">
+            {Array.from(session.displayName.trim())[0] || "O"}
+          </span>
+          <div>
+            <strong>{session.displayName}</strong>
+            <p className="muted">
+              {session.roles
+                .map((role) => role.replaceAll("_", " ").toLowerCase())
+                .join(", ") || "Account"}
+            </p>
+          </div>
         </div>
         <Button
           className="mobile-workspace-toggle"
@@ -351,114 +357,135 @@ export function WorkspaceOverview() {
   const { session, activeOrganizationId } = useSession();
   if (!session) return null;
   return (
-    <section className="stack">
-      <div className="page-heading">
+    <section className="stack workspace-overview">
+      <div className="page-heading workspace-welcome">
+        <p className="workspace-greeting">Welcome, {session.displayName}</p>
         <h1>Your workspace</h1>
-        <p>
-          Welcome, {session.displayName}. Coordinate what you can share and what
-          your community needs.
-        </p>
+        <p>Move a shared resource from an offer to a confirmed handover.</p>
       </div>
-      <div className="card-grid">
-        <article className="panel stack">
-          <h2>Share a resource</h2>
-          <p>
-            Offer eligible food or a useful item, with a clear quantity and
-            pickup window.
-          </p>
-          <Link href="/portal/donations/new">Create a donation</Link>
-        </article>
-        <article className="panel stack">
-          <h2>Find what is needed</h2>
-          <p>
-            Post a need or browse resources. Requests only reserve stock after
-            approval.
-          </p>
-          <div className="actions">
-            <Link href="/portal/needs/new">Post a need</Link>
-            <Link href="/explore">Explore resources</Link>
+      <div className="workspace-actions">
+        <article>
+          <span className="workspace-action-icon">
+            <ProductIcon name="items" />
+          </span>
+          <div>
+            <h2>Have something to share?</h2>
+            <p>List surplus food or a useful item with a collection window.</p>
+            <Link href="/portal/donations/new">
+              Create a donation
+              <ProductIcon name="arrow" size={16} />
+            </Link>
           </div>
         </article>
-        {activeOrganizationId && (
-          <article className="panel stack">
-            <h2>Build a partnership</h2>
-            <p>
-              Agree on responsibilities, then coordinate contributions toward a
-              shared campaign.
-            </p>
+        <article>
+          <span className="workspace-action-icon">
+            <ProductIcon name="need" />
+          </span>
+          <div>
+            <h2>Know what is needed?</h2>
+            <p>Post a need or find an offer your community can use.</p>
             <div className="actions">
-              <Link href="/portal/partnerships">Manage partnerships</Link>
-              <Link href="/portal/campaigns">Your campaigns</Link>
+              <Link href="/portal/needs/new">Post a need</Link>
+              <Link href="/explore">Explore resources</Link>
             </div>
-          </article>
-        )}
-        {session.roles.includes("VOLUNTEER") && (
-          <article className="panel stack">
-            <h2>Offer your time</h2>
-            <p>
-              Set your availability and find eligible pickup and delivery tasks.
-            </p>
-            <div className="actions">
-              <Link href="/portal/availability">Set availability</Link>
-              <Link href="/portal/tasks">View tasks</Link>
-            </div>
-          </article>
-        )}
+          </div>
+        </article>
       </div>
-      <WorkspaceActivity />
-      <div className="panel stack">
-        <h2>Your approved roles</h2>
-        <div className="actions">
-          {session.roles.map((role) => (
-            <Status key={role}>
-              {role.replaceAll("_", " ").toLowerCase()}
-            </Status>
-          ))}
+      {(activeOrganizationId || session.roles.includes("VOLUNTEER")) && (
+        <div className="workspace-coordination">
+          <div>
+            <ProductIcon
+              name={activeOrganizationId ? "partners" : "volunteer"}
+            />
+            <div>
+              <h2>
+                {activeOrganizationId
+                  ? "Coordinate as an organization"
+                  : "Help close the distance"}
+              </h2>
+              <p>
+                {activeOrganizationId
+                  ? "Agree on responsibilities and bring contributions into a shared campaign."
+                  : "Keep your availability current and find eligible pickups you can help with."}
+              </p>
+            </div>
+          </div>
+          <div className="actions">
+            {activeOrganizationId && (
+              <>
+                <Link href="/portal/partnerships">Manage partnerships</Link>
+                <Link href="/portal/campaigns">Your campaigns</Link>
+              </>
+            )}
+            {session.roles.includes("VOLUNTEER") && (
+              <>
+                <Link href="/portal/tasks">View tasks</Link>
+                <Link href="/portal/availability">Set availability</Link>
+              </>
+            )}
+          </div>
         </div>
-        <p>
-          Account and organization permissions come from reviewed server
-          records.
-        </p>
-        {activeOrganizationId && (
-          <p className="muted">
-            Use the active organization selector to choose which membership you
-            are viewing.
-          </p>
-        )}
-      </div>
-      <div className="card-grid">
-        {session.capabilities.includes("PROFILE_UPDATE") && (
-          <article className="panel stack">
-            <h2>Make an introduction</h2>
-            <p>Update your display name and the area you serve.</p>
-            <Link href="/portal/profile">Edit profile</Link>
-          </article>
-        )}
-        {session.capabilities.includes("VERIFICATION_APPLY") && (
-          <article className="panel stack">
-            <h2>Find your role</h2>
-            <p>
-              Apply to volunteer, represent an organization or donate eligible
-              food.
+      )}
+      <WorkspaceActivity />
+      <details className="workspace-account panel">
+        <summary>Account & organization setup</summary>
+        <div className="stack">
+          <div>
+            <h2>Your approved roles</h2>
+            <div className="actions">
+              {session.roles.map((role) => (
+                <Status key={role}>
+                  {role.replaceAll("_", " ").toLowerCase()}
+                </Status>
+              ))}
+            </div>
+            <p className="field-hint">
+              Roles and organization permissions follow reviewed account
+              records.
             </p>
-            <Link href="/portal/verification">Manage verification</Link>
-          </article>
-        )}
-        {session.capabilities.includes("ORGANIZATION_CREATE") && (
-          <article className="panel stack">
-            <h2>Bring your organization</h2>
-            <p>
-              Share your organization’s purpose, service area and resources.
+          </div>
+          <div className="workspace-setup-links">
+            {session.capabilities.includes("PROFILE_UPDATE") && (
+              <Link href="/portal/profile">
+                <ProductIcon name="account" size={20} />
+                <span>
+                  <strong>Make an introduction</strong>
+                  <span>Update your name and service area</span>
+                </span>
+              </Link>
+            )}
+            {session.capabilities.includes("VERIFICATION_APPLY") && (
+              <Link href="/portal/verification">
+                <ProductIcon name="shield" size={20} />
+                <span>
+                  <strong>Manage verification</strong>
+                  <span>Apply for an approved role</span>
+                </span>
+              </Link>
+            )}
+            {session.capabilities.includes("ORGANIZATION_CREATE") && (
+              <Link href="/portal/organizations">
+                <ProductIcon name="partners" size={20} />
+                <span>
+                  <strong>Bring your organization</strong>
+                  <span>Manage membership and capabilities</span>
+                </span>
+              </Link>
+            )}
+          </div>
+          {activeOrganizationId && (
+            <p className="field-hint">
+              Use the active organization selector to choose which membership
+              you are viewing.
             </p>
-            <Link href="/portal/organizations">Manage organizations</Link>
-          </article>
-        )}
-      </div>
-      <Notice>
-        Changes require confirmation from the service. If no confirmation
-        arrives, reconnect and refresh the current status before retrying; the
-        service may already have received your request.
-      </Notice>
+          )}
+        </div>
+      </details>
+      <p className="workspace-confirmation-note">
+        <ProductIcon name="shield" size={18} />
+        Requests and handovers need an online confirmation. If a response is
+        interrupted, refresh the current record before retrying.
+      </p>
     </section>
   );
 }

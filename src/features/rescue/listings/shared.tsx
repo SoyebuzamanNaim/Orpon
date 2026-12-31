@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+import { ProductIcon } from "@/components/product-icon";
 import { useState, type FormEvent } from "react";
 import type { DonationDTO } from "@/contracts";
 import { Button, Field, Notice, Status } from "@/components/ui";
@@ -59,49 +61,88 @@ export function DonationCard({
   selected?: boolean;
   onSelect?: () => void;
 }) {
+  const [failedPhotos, setFailedPhotos] = useState<string[]>([]);
+  const photo = item.photos.find(
+    (candidate) =>
+      candidate.state === "READY" && !failedPhotos.includes(candidate.id),
+  );
   return (
     <article
-      className={`panel stack rescue-listing${selected ? " rescue-selected" : ""}`}
+      className={`panel rescue-listing${selected ? " rescue-selected" : ""}`}
     >
-      <div className="actions">
-        <Status>{label(item.category)}</Status>
-        <Status>{label(item.status)}</Status>
-        <span className="muted">Synthetic</span>
-      </div>
-      <h2>
-        <Link href={`/donations/${item.id}`}>{item.title}</Link>
-      </h2>
-      <p>{item.description}</p>
-      <p className="rescue-quantity">
-        {item.availableQuantity} <span>{label(item.unit)} available</span>
-      </p>
-      <p>{item.area} · Approximate location</p>
-      <p className="field-hint">
-        Pickup until {dateLabel(item.pickupWindow.end)}
-      </p>
-      {!canRequest(item) && (
-        <Notice>Requests are closed for this listing.</Notice>
-      )}
-      {item.reasons.length > 0 && (
-        <ul className="readable-list">
-          {item.reasons.map((reason) => (
-            <li key={reason}>{reason}</li>
-          ))}
-        </ul>
-      )}
-      <div className="actions">
-        <Link className="text-link" href={`/donations/${item.id}`}>
-          View details
-        </Link>
-        {onSelect && (
-          <Button
-            variant="secondary"
-            aria-pressed={selected}
-            onClick={onSelect}
-          >
-            Locate on map
-          </Button>
+      <div
+        className={`rescue-resource-visual ${item.kind === "FOOD" ? "food" : "items"}`}
+      >
+        {photo ? (
+          <Image
+            src={`/api/v1/donations/${item.id}/photos/${photo.id}`}
+            alt={`${item.synthetic ? "Synthetic resource: " : ""}${item.title}`}
+            width={photo.width}
+            height={photo.height}
+            unoptimized
+            loading="lazy"
+            onError={() => setFailedPhotos((current) => [...current, photo.id])}
+          />
+        ) : (
+          <ProductIcon
+            name={item.kind === "FOOD" ? "food" : "items"}
+            size={45}
+          />
         )}
+        <span className="rescue-resource-type">{label(item.category)}</span>
+        {item.synthetic && <span className="rescue-synthetic">Synthetic</span>}
+      </div>
+      <div className="rescue-resource-body">
+        <div className="rescue-card-state">
+          <Status>{label(item.status)}</Status>
+          <p>{item.kind === "FOOD" ? "Food donation" : "Resource donation"}</p>
+        </div>
+        <h2>
+          <Link href={`/donations/${item.id}`}>{item.title}</Link>
+        </h2>
+        <p className="rescue-card-description">{item.description}</p>
+        <div className="rescue-card-facts">
+          <p className="rescue-quantity">
+            {item.availableQuantity}
+            <span>{label(item.unit)} available</span>
+          </p>
+          <p>
+            <ProductIcon name="need" size={17} />
+            <span>
+              {item.area}
+              <small>Approximate location</small>
+            </span>
+          </p>
+        </div>
+        <p className="rescue-pickup-window">
+          <ProductIcon name="clock" size={16} />
+          <span>Pickup until {dateLabel(item.pickupWindow.end)}</span>
+        </p>
+        {!canRequest(item) && (
+          <Notice>Requests are closed for this listing.</Notice>
+        )}
+        {item.reasons.length > 0 && (
+          <ul className="readable-list">
+            {item.reasons.map((reason) => (
+              <li key={reason}>{reason}</li>
+            ))}
+          </ul>
+        )}
+        <div className="rescue-card-actions">
+          <Link className="text-link" href={`/donations/${item.id}`}>
+            View details
+            <ProductIcon name="arrow" size={17} />
+          </Link>
+          {onSelect && (
+            <Button
+              variant="secondary"
+              aria-pressed={selected}
+              onClick={onSelect}
+            >
+              Locate on map
+            </Button>
+          )}
+        </div>
       </div>
     </article>
   );

@@ -6,11 +6,10 @@ import { Suspense, useRef, useState } from "react";
 import { AccountNavigation } from "@/features/foundation/workspace";
 
 const sections = [
-  { href: "/explore", label: "Explore" },
-  { href: "/needs", label: "Needs" },
+  { href: "/explore", label: "Find resources" },
+  { href: "/needs", label: "Community needs" },
   { href: "/partners", label: "Partners" },
   { href: "/campaigns", label: "Campaigns" },
-  { href: "/docs", label: "Docs" },
 ];
 
 export function SiteHeader() {
@@ -88,6 +87,9 @@ function HeaderNavigation({ path }: { path: string }) {
           </Link>
         ))}
         <AccountNavigation path={path} />
+        <Link href="/portal/donations/new" className="button">
+          Share surplus
+        </Link>
       </nav>
     </header>
   );

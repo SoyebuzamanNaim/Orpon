@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import localFont from "next/font/local";
 import { SessionProvider } from "@/lib/client/session";
 import { SiteHeader } from "@/components/site-header";
 import { PwaControls } from "@/components/pwa-controls";
 import "./globals.css";
+
+const cantarell = localFont({
+  src: "../../public/fonts/Cantarell-VF.otf",
+  display: "swap",
+  weight: "100 900",
+  variable: "--font-orpon",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -23,7 +31,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>
+      <body className={cantarell.className}>
         <SessionProvider>
           <a href="#main-content" className="skip-link">
             Skip to content
@@ -41,7 +49,7 @@ export default function RootLayout({
               <Link href="/" className="wordmark">
                 orpon<span aria-hidden="true">✳</span>
               </Link>
-              <p>Resources shared. Communities connected.</p>
+              <p>Surplus resources. Shared responsibility.</p>
             </div>
             <nav aria-label="Footer navigation">
               <Link href="/safety">Safety & privacy</Link>

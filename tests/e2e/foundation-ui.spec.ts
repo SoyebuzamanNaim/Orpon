@@ -14,7 +14,7 @@ test.describe("P1 isolated browser UI with explicit test response overrides", ()
     await isolateApi(page);
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "together",
+      "Surplus",
     );
     await expect(
       page.getByText("Synthetic demonstration", { exact: false }).first(),

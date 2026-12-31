@@ -16,7 +16,7 @@ test("mobile navigation supports keyboard dismissal and resets after a route cha
   await expect(navigation).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(
-    navigation.getByRole("link", { name: "Explore", exact: true }),
+    navigation.getByRole("link", { name: "Find resources", exact: true }),
   ).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(toggle).toBeFocused();
@@ -54,10 +54,12 @@ test("desktop navigation stays visible after resizing from a closed mobile menu"
   await expect(
     navigation.getByRole("link", { name: "Your workspace", exact: true }),
   ).toBeVisible();
-  await navigation.getByRole("link", { name: "Explore", exact: true }).click();
+  await navigation
+    .getByRole("link", { name: "Find resources", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/explore$/);
   await expect(
-    navigation.getByRole("link", { name: "Explore", exact: true }),
+    navigation.getByRole("link", { name: "Find resources", exact: true }),
   ).toHaveAttribute("aria-current", "page");
 });
 

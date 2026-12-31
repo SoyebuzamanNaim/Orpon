@@ -16,7 +16,11 @@ export default function DocsPage() {
       <Notice>{publicDocs.syntheticDataNotice}</Notice>
       <section className="panel stack">
         <h2>Implemented workflows</h2>
-        <ul className="readable-list">{publicDocs.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
+        <ul className="readable-list">
+          {publicDocs.features.map((feature) => (
+            <li key={feature}>{feature}</li>
+          ))}
+        </ul>
       </section>
       <section className="panel stack">
         <h2>Using the workspace</h2>
@@ -79,7 +83,8 @@ export default function DocsPage() {
         <h2>Demo accounts</h2>
         {publicDocs.demoAccounts.length === 0 ? (
           <p className="muted">
-            The local seed creates private throwaway accounts. Hosted credentials are published after the exact public build is verified.
+            The local seed creates private throwaway accounts. Hosted
+            credentials are published after the exact public build is verified.
           </p>
         ) : (
           <ul className="readable-list">
@@ -104,6 +109,27 @@ export default function DocsPage() {
             <li key={limitation}>{limitation}</li>
           ))}
         </ul>
+      </section>
+      <section className="panel stack">
+        <h2>Current visual assets</h2>
+        <p>
+          The product-story redesign uses the self-hosted Cantarell variable
+          font, licensed under the{" "}
+          <a href="/fonts/Cantarell-LICENSE.txt">SIL Open Font License 1.1</a>.
+          Browsers do not contact an external font service.
+        </p>
+        <p>
+          The{" "}
+          <a href="/images/community-handover.png">homepage handover image</a>{" "}
+          was generated with OpenAI image generation under Jihad’s direction. It
+          illustrates cooperation and does not document an actual distribution
+          or beneficiary. The interactive rescue story is an illustrative
+          workflow, not a live listing or delivery result.
+        </p>
+        <p className="muted">
+          Contribution entries below also preserve the tools and visual choices
+          used in earlier implementation phases.
+        </p>
       </section>
       <section className="panel stack">
         <h2>Tools and contributions</h2>

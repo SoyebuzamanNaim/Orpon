@@ -2,7 +2,15 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
+import { ProductIcon } from "@/components/product-icon";
+import {
+  useEffect,
+  useId,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+} from "react";
 import type { z } from "zod";
 import { ResourceQuerySchema, type DonationDTO } from "@/contracts";
 import type { ResourceBounds } from "@/components/resource-map";
@@ -26,10 +34,46 @@ const ResourceMap = dynamic(() => import("@/components/resource-map"), {
   ssr: false,
   loading: () => <LoadingState />,
 });
+function subscribeFilterLayout(notify: () => void) {
+  const media = window.matchMedia("(min-width: 761px)");
+  media.addEventListener("change", notify);
+  return () => media.removeEventListener("change", notify);
+}
 type Query = z.input<typeof ResourceQuerySchema>;
 
 export function ExploreDonations({ mine = false }: { mine?: boolean }) {
-  const [query, setQuery] = useState<Query>({ limit: 20 });
+  const params = useSearchParams();
+  const parsed = ResourceQuerySchema.safeParse({
+    limit: 20,
+    kind: params.get("kind") || undefined,
+    category: params.get("category") || undefined,
+    area: params.get("area") || undefined,
+    search: params.get("search") || undefined,
+  });
+  return (
+    <DonationDiscovery
+      key={`${mine}:${params.toString()}`}
+      mine={mine}
+      initialQuery={parsed.success ? parsed.data : { limit: 20 }}
+    />
+  );
+}
+
+function DonationDiscovery({
+  mine,
+  initialQuery,
+}: {
+  mine: boolean;
+  initialQuery: Query;
+}) {
+  const [query, setQuery] = useState<Query>(initialQuery);
+  const wideFilters = useSyncExternalStore(
+    subscribeFilterLayout,
+    () => window.matchMedia("(min-width: 761px)").matches,
+    () => true,
+  );
+  const [filtersExpanded, setFiltersExpanded] = useState(false);
+  const filtersId = useId();
   const [items, setItems] = useState<DonationDTO[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -83,67 +127,111 @@ export function ExploreDonations({ mine = false }: { mine?: boolean }) {
     setQuery((current) => ({ ...current, ...value, cursor: undefined }));
   }
   return (
-    <section className="stack">
-      <div className="page-heading">
-        <h1>{mine ? "Your donations" : "Explore resources"}</h1>
-        <p>
-          {mine
-            ? "Follow your drafts, available stock and confirmed handovers."
-            : "Find food and useful items shared in your area. Every listing in this demonstration is synthetic."}
-        </p>
+    <section className="stack rescue-explore">
+      <div className="rescue-introduction">
+        <div className="page-heading">
+          <h1>{mine ? "Your donations" : "Explore resources"}</h1>
+          <p>
+            {mine
+              ? "Follow your drafts, available stock and confirmed handovers."
+              : "Find surplus food and useful items your community can use. Review the quantity, pickup area and collection window before making a request."}
+          </p>
+        </div>
+        <div className="actions">
+          <Link className="button" href="/portal/donations/new">
+            <ProductIcon name="items" size={19} />
+            Offer a donation
+          </Link>
+          <Link className="text-link" href="/needs">
+            Browse community needs
+          </Link>
+        </div>
       </div>
-      <div className="actions">
-        <Link className="button" href="/portal/donations/new">
-          Offer a donation
-        </Link>
-        <Link href="/needs">Browse community needs</Link>
+      {!mine && (
+        <div className="rescue-browse-note">
+          <ProductIcon name="shield" size={19} />
+          <p>
+            Synthetic demonstration listings. Food eligibility, stock and pickup
+            permissions are checked for each request.
+          </p>
+        </div>
+      )}
+      <form className="panel rescue-filter" onSubmit={search}>
+        <Field label="Search">
+          <input
+            name="search"
+            defaultValue={initialQuery.search ?? ""}
+            maxLength={120}
+            placeholder="Food, books, household items…"
+          />
+        </Field>
+        <div
+          id={filtersId}
+          className="rescue-advanced-fields"
+          hidden={!wideFilters && !filtersExpanded}
+        >
+          <Field label="Resource type">
+            <select name="kind" defaultValue={initialQuery.kind ?? ""}>
+              <option value="">Food and items</option>
+              <option value="FOOD">Food</option>
+              <option value="ITEM">Items</option>
+            </select>
+          </Field>
+          <Field label="Category">
+            <select name="category" defaultValue={initialQuery.category ?? ""}>
+              <option value="">All categories</option>
+              {[...foodCategories, ...itemCategories].map((value) => (
+                <option key={value} value={value}>
+                  {label(value)}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Area">
+            <input
+              name="area"
+              defaultValue={initialQuery.area ?? ""}
+              minLength={2}
+              maxLength={120}
+              placeholder="Neighborhood or town"
+            />
+          </Field>
+        </div>
+        <Button type="submit" disabled={loading}>
+          Search
+        </Button>
+        <Button
+          className="rescue-filter-toggle"
+          variant="secondary"
+          aria-expanded={filtersExpanded}
+          aria-controls={filtersId}
+          onClick={() => setFiltersExpanded((value) => !value)}
+        >
+          {filtersExpanded ? "Hide filters" : "Show filters"}
+        </Button>
+      </form>
+      <div className="rescue-results-heading">
+        <div>
+          <h2>{mine ? "Donation records" : "Resource offers"}</h2>
+          <p>
+            {loading
+              ? "Checking current availability…"
+              : error
+                ? "Availability could not be loaded."
+                : `${items.length} ${items.length === 1 ? "offer" : "offers"} on this page`}
+          </p>
+        </div>
         {!mine && (
           <Button
             variant="secondary"
             aria-pressed={mapVisible}
             onClick={() => setMapVisible(!mapVisible)}
           >
+            <ProductIcon name="need" size={18} />
             {mapVisible ? "Hide map" : "Show map"}
           </Button>
         )}
       </div>
-      <form className="panel rescue-filter" onSubmit={search}>
-        <Field label="Search">
-          <input
-            name="search"
-            maxLength={120}
-            placeholder="Food, books, household items…"
-          />
-        </Field>
-        <Field label="Resource type">
-          <select name="kind">
-            <option value="">Food and items</option>
-            <option value="FOOD">Food</option>
-            <option value="ITEM">Items</option>
-          </select>
-        </Field>
-        <Field label="Category">
-          <select name="category">
-            <option value="">All categories</option>
-            {[...foodCategories, ...itemCategories].map((value) => (
-              <option key={value} value={value}>
-                {label(value)}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Area">
-          <input
-            name="area"
-            minLength={2}
-            maxLength={120}
-            placeholder="Neighborhood or town"
-          />
-        </Field>
-        <Button type="submit" disabled={loading}>
-          Search
-        </Button>
-      </form>
       {query.minLatitude !== undefined && (
         <div className="actions">
           <p>Showing the selected map area.</p>
@@ -187,7 +275,10 @@ export function ExploreDonations({ mine = false }: { mine?: boolean }) {
         </EmptyState>
       )}
       <div className={!mine && mapVisible ? "rescue-discovery" : "stack"}>
-        <div className="stack" aria-busy={loading}>
+        <div
+          className={mapVisible ? "stack" : "rescue-card-grid"}
+          aria-busy={loading}
+        >
           {items.map((item) => (
             <div key={item.id} className="stack">
               <DonationCard

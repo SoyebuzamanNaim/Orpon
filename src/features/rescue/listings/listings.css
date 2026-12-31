@@ -136,3 +136,306 @@
     padding: 1rem;
   }
 }
+
+.rescue-introduction {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+  margin-top: 0.5rem;
+}
+.rescue-introduction > .page-heading {
+  max-width: 680px;
+}
+.rescue-introduction > .actions {
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: start;
+  gap: 0.7rem;
+}
+.rescue-introduction > .actions .text-link {
+  font-size: 0.8rem;
+}
+.rescue-browse-note {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  color: var(--forest);
+  font-size: 0.78rem;
+}
+.rescue-browse-note svg {
+  flex-shrink: 0;
+}
+.rescue-filter {
+  margin-top: 0.4rem;
+  padding: 1.25rem;
+}
+.rescue-results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.5rem 0 0;
+}
+.rescue-results-heading h2 {
+  font-size: 1.4rem;
+}
+.rescue-results-heading p {
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-top: 0.35rem;
+}
+.rescue-results-heading .button {
+  min-height: 40px;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.8rem;
+}
+.rescue-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+.rescue-card-grid > div {
+  height: 100%;
+}
+.rescue-listing.panel {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.rescue-resource-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: #557a53;
+  background: #eaf0e3;
+  height: 142px;
+  flex-shrink: 0;
+}
+.rescue-resource-visual.items {
+  color: #5c776f;
+  background: #e8efec;
+}
+.rescue-resource-visual > svg {
+  opacity: 0.85;
+}
+.rescue-resource-visual > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rescue-resource-type,
+.rescue-synthetic {
+  position: absolute;
+  bottom: 0.75rem;
+  font-size: 0.68rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.3rem;
+  background: #ffffffec;
+  color: var(--forest-deep);
+}
+.rescue-resource-type {
+  left: 0.8rem;
+  font-weight: 650;
+}
+.rescue-synthetic {
+  right: 0.8rem;
+  color: var(--muted);
+}
+.rescue-resource-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.2rem;
+  flex: 1;
+}
+.rescue-card-state {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.rescue-card-state p {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+.rescue-card-state .status {
+  font-size: 0.65rem;
+  padding: 0.15rem 0.5rem;
+}
+.rescue-resource-body h2 {
+  font-size: 1.2rem;
+  line-height: 1.25;
+}
+.rescue-card-description {
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.rescue-card-facts {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin-top: auto;
+}
+.rescue-listing .rescue-quantity {
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.rescue-listing .rescue-quantity span {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-top: 0.35rem;
+}
+.rescue-card-facts > p:last-child {
+  display: flex;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+.rescue-card-facts > p:last-child svg {
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+.rescue-card-facts small {
+  display: block;
+  font-size: 0.65rem;
+  color: var(--muted);
+  margin-top: 0.2rem;
+}
+.rescue-pickup-window {
+  display: flex;
+  align-items: start;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.rescue-pickup-window svg {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+.rescue-card-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.rescue-card-actions > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+}
+.rescue-card-actions .button {
+  font-size: 0.72rem;
+  min-height: 36px;
+  padding: 0.4rem 0.65rem;
+}
+.workspace-content .rescue-card-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.workspace-content .rescue-introduction {
+  display: block;
+}
+.workspace-content .rescue-introduction > .actions {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+}
+@media (max-width: 1100px) {
+  .rescue-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rescue-introduction {
+    gap: 1.25rem;
+  }
+  .rescue-introduction > .page-heading {
+    max-width: 520px;
+  }
+}
+@media (max-width: 760px) {
+  .rescue-introduction {
+    display: block;
+  }
+  .rescue-introduction > .actions {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 1.25rem;
+    gap: 1rem;
+  }
+  .rescue-browse-note {
+    align-items: start;
+  }
+  .rescue-browse-note svg {
+    margin-top: 0.2rem;
+  }
+}
+@media (max-width: 600px) {
+  .rescue-card-grid,
+  .workspace-content .rescue-card-grid {
+    grid-template-columns: 1fr;
+  }
+  .rescue-resource-visual {
+    height: 150px;
+  }
+}
+.rescue-card-description {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.rescue-explore .rescue-filter {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 3fr) auto;
+}
+.rescue-advanced-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: end;
+}
+.rescue-filter .rescue-filter-toggle {
+  display: none;
+}
+@media (max-width: 1050px) and (min-width: 761px) {
+  .rescue-explore .rescue-filter {
+    grid-template-columns: 1fr auto;
+  }
+  .rescue-advanced-fields {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+}
+@media (max-width: 760px) {
+  .rescue-explore .rescue-filter {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.8rem;
+  }
+  .rescue-filter > .button[type="submit"] {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .rescue-advanced-fields {
+    grid-column: 1/-1;
+    grid-row: 3;
+    grid-template-columns: 1fr;
+  }
+  .rescue-filter .rescue-filter-toggle {
+    display: inline-flex;
+    grid-column: 1/-1;
+    grid-row: 2;
+    min-height: 38px;
+    padding: 0.45rem 0.7rem;
+    font-size: 0.8rem;
+  }
+}
