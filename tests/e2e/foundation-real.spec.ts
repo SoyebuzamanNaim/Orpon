@@ -75,7 +75,7 @@ test.describe("P1 real disposable synthetic API browser journeys", () => {
     return { context, page };
   }
 
-  test("all seven seeded personas use independent real browser sessions", async ({
+  test("all seeded personas use independent real browser sessions", async ({
     browser,
   }) => {
     test.setTimeout(120_000);
@@ -86,7 +86,7 @@ test.describe("P1 real disposable synthetic API browser journeys", () => {
       "donor",
       "receiver",
       "volunteer",
-      "admin",
+      "admin", "sponsor", "community", "handler",
     ]) {
       const { context, page } = await personaPage(browser, key);
       const session = await page.request.get("/api/v1/me");

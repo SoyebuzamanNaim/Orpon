@@ -55,22 +55,15 @@ export function CampaignList({ workspace = false }: { workspace?: boolean }) {
   const [query, setQuery] = useState("");
   const [cursor, setCursor] = useState<string>();
   const resource = useResource(workspace ? "/me/campaigns" : "/campaigns", communityPages.campaigns, {
-    cursor,
+    cursor, search: query || undefined, organizationId: workspace ? activeOrganizationId || undefined : undefined,
   });
-  const visible =
-    resource.data?.data.filter(
-      (campaign) =>
-        (!workspace || campaign.organizerOrgId === activeOrganizationId) &&
-        `${campaign.title} ${campaign.objective}`
-          .toLowerCase()
-          .includes(query.toLowerCase()),
-    ) ?? [];
+  const visible = resource.data?.data ?? [];
   return (
     <section className="stack">
       <Heading
         title={
           workspace
-            ? "Your organized campaigns"
+            ? "Your campaigns"
             : "Campaigns that bring partners together"
         }
         actions={

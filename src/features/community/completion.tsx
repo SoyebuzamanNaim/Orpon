@@ -6,7 +6,7 @@ import { pageSchema, successSchema } from "@/contracts/common";
 import { DonationSchema } from "@/contracts/rescue";
 import { Button } from "@/components/ui";
 import { PickupPointSchema, coordinationEndpoints } from "@/contracts/coordination";
-import { AllocationPolicySchema, AllocationPolicyInputSchema } from "@/contracts/completion";
+import { ActivitySchema, AllocationPolicySchema, AllocationPolicyInputSchema } from "@/contracts/completion";
 import { MessageSchema } from "@/contracts/coordination";
 import { CampaignParticipantSchema, ConversationDecisionSchema, ConversationReportSchema, ReliabilitySchema } from "@/contracts/completion";
 import { EntityForm, Pager, ResourceState, dateText, encoded, readable, useResource } from "./shared";
@@ -119,4 +119,23 @@ export function AllocationPolicy({ editable = false }: { editable?: boolean }) {
         build={(values) => ({ maxActiveClaims: Number(values.maxActiveClaims), maxDailyConfirmations: Number(values.maxDailyConfirmations), recentDays: Number(values.recentDays), urgencyFirst: values.urgencyFirst === "true", reason: values.reason })} label="Save allocation policy" onSaved={resource.reload} />}
     </>}
   </section>;
+}
+
+export function ActivityHistory({ entityType, entityId, admin = false }: { entityType?: "DONATION" | "CLAIM" | "TASK"; entityId?: string; admin?: boolean }) {
+  const [opened, setOpened] = useState(false);
+  const [cursor, setCursor] = useState<string>();
+  const resource = useResource(admin ? "/admin/audit-events" : "/activity", pageSchema(ActivitySchema), admin ? { cursor } : { cursor, entityType, entityId }, opened);
+  return <details className="panel stack" onToggle={(event) => setOpened(event.currentTarget.open)}><summary>{admin ? "Restricted audit history" : "Activity history"}</summary>
+    {opened && <>
+      <p className="muted">Most recent events first. Records describe actions and decisions; they do not certify food safety.</p>
+      <ResourceState {...resource} retry={resource.reload} />
+      {resource.data?.data.length === 0 && <p>No recorded activity yet.</p>}
+      <ol className="record-list">{resource.data?.data.map((event) => <li key={event.id}>
+        <strong>{readable(event.event.replaceAll(":", " "))}</strong><p>{dateText(event.createdAt)}</p>
+        {event.reason && <p>{event.reason}</p>}
+        {admin && event.actorUserId && <p>Actor <code>{event.actorUserId}</code></p>}
+      </li>)}</ol>
+      <Pager cursor={cursor} nextCursor={resource.data?.meta.nextCursor} setCursor={setCursor} />
+    </>}
+  </details>;
 }

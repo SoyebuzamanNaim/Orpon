@@ -451,6 +451,7 @@ export function Sponsor() {
             options: ["TRIP", "BOX", "KG", "L", "HOUR", "UNIT"],
             required: true,
           },
+          { name: "campaignId", label: "Campaign reference (optional)", hint: "The recipient must participate in this active campaign." },
           {
             name: "availableFrom",
             label: "Available from",
@@ -468,6 +469,7 @@ export function Sponsor() {
           organizationId: activeOrganizationId,
           category: values.category,
           targetOrganizationId: values.targetOrganizationId,
+          ...(values.campaignId ? { campaignId: values.campaignId } : {}),
           quantity: Number(values.quantity),
           unit: values.unit,
           availableFrom: toUtc(values.availableFrom),

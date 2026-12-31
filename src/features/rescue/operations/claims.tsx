@@ -16,6 +16,7 @@ import {
   useOperation,
   useResource,
 } from "./common";
+import { ActivityHistory } from "@/features/community/completion";
 import { BackupOptions } from "./backups";
 
 export function ClaimsList() {
@@ -126,6 +127,7 @@ export function ClaimDetail({ id }: { id: string }) {
             reload={resource.reload}
           />
         )}
+        {resource.data && <ActivityHistory entityType="CLAIM" entityId={id} />}
       </FetchState>
     </section>
   );

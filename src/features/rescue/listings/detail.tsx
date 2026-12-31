@@ -19,6 +19,7 @@ import {
   ReportListing,
   serviceError,
 } from "./shared";
+import { ActivityHistory } from "@/features/community/completion";
 import { DonationPhotos } from "./photos";
 import { DonationLifecycle } from "./editor";
 
@@ -186,6 +187,7 @@ function ScopedDonationDetail({ id }: { id: string }) {
           or redistribute it. Follow the authorized incident instructions.
         </Notice>
       )}
+      {item.editDetails && <ActivityHistory entityType="DONATION" entityId={item.id} />}
       <DonationPhotos listing={item} reload={() => setRevision((value) => value + 1)} />
       <div className="rescue-details">
         <div className="stack">

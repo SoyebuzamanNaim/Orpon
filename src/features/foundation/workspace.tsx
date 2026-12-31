@@ -265,7 +265,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               <summary>Reports & organization tools</summary>
               <Link href="/portal/analytics">Analytics & reports</Link>
               <Link href="/portal/receipts">Handover receipts</Link>
-              {session.roles.includes("SPONSOR") && (
+              {(activeOrganizationId || session.roles.includes("SPONSOR")) && (
                 <Link href="/portal/sponsor">In-kind support</Link>
               )}
               <Link href="/portal/templates">Listing templates</Link>

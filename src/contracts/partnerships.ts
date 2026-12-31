@@ -17,12 +17,13 @@ export const ContributionSchema = z.strictObject({ id: IdSchema, targetId: IdSch
 export const ImpactQuerySchema = z.strictObject({ from: TimestampSchema.optional(), to: TimestampSchema.optional(), organizationId: IdSchema.optional() });
 export const ImpactSchema = z.strictObject({ units: z.array(z.strictObject({ kind: z.enum(["FOOD", "ITEM"]), category: CategorySchema, unit: UnitSchema, quantity: z.number() })), confirmedEvents: z.number().int(), activePartnerships: z.number().int(), completedCampaigns: z.number().int(), fulfilledNeeds: z.number().int(), failedFulfilments: z.number().int(), synthetic: z.literal(true), definitions: z.array(z.string()) });
 export const DashboardSchema = z.strictObject({ donations: z.number().int(), needs: z.number().int(), pendingClaims: z.number().int(), assignedTasks: z.number().int(), pendingVerifications: z.number().int(), synthetic: z.literal(true) });
+export const CampaignQuerySchema = PaginationQuerySchema.extend({ search: z.string().trim().max(120).optional(), category: CategorySchema.optional(), organizationId: IdSchema.optional() });
 export const partnershipEndpoints = {
   listPartnerships: { method: "GET", path: `${API_BASE}/partnerships`, query: PaginationQuerySchema, output: pageSchema(PartnershipSchema) },
   createPartnership: { method: "POST", path: `${API_BASE}/partnerships`, input: CreatePartnershipSchema, output: successSchema(PartnershipSchema) },
   getPartnership: { method: "GET", path: `${API_BASE}/partnerships/{id}`, output: successSchema(PartnershipSchema) },
   partnershipAction: { method: "POST", path: `${API_BASE}/partnerships/{id}/actions`, input: PartnershipActionSchema, output: successSchema(PartnershipSchema) },
-  listCampaigns: { method: "GET", path: `${API_BASE}/campaigns`, query: PaginationQuerySchema, output: pageSchema(CampaignSchema) },
+  listCampaigns: { method: "GET", path: `${API_BASE}/campaigns`, query: CampaignQuerySchema, output: pageSchema(CampaignSchema) },
   createCampaign: { method: "POST", path: `${API_BASE}/campaigns`, input: CreateCampaignSchema, output: successSchema(CampaignSchema) },
   getCampaign: { method: "GET", path: `${API_BASE}/campaigns/{id}`, output: successSchema(CampaignSchema) },
   updateCampaign: { method: "PATCH", path: `${API_BASE}/campaigns/{id}`, input: CreateCampaignSchema, output: successSchema(CampaignSchema) },

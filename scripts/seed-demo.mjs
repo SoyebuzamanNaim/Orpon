@@ -22,7 +22,7 @@ const supabase = createClient(projectUrl, serviceKey, {
 });
 const personas = [
   ["businessA","FOOD_BUSINESS"], ["businessB","FOOD_BUSINESS"], ["ngo","NGO"],
-  ["donor","INDIVIDUAL"], ["receiver","INDIVIDUAL"], ["volunteer","VOLUNTEER"], ["admin","ADMIN"],
+  ["donor","INDIVIDUAL"], ["receiver","INDIVIDUAL"], ["volunteer","VOLUNTEER"], ["admin","ADMIN"], ["sponsor","SPONSOR"], ["community","COMMUNITY"], ["handler","VOLUNTEER"],
 ];
 let manifest;
 try { manifest = JSON.parse(await readFile(file,"utf8")); }

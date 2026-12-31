@@ -56,7 +56,7 @@ test("P1 uses persisted auth, authorization and verification across independent 
   });
   await t.test("every seeded role logs in using real Auth sessions",async()=>{
     donor=await login("donor"); other=await login("receiver"); admin=await login("admin");
-    for(const key of ["businessA","businessB","ngo","volunteer"]) await login(key);
+    for(const key of ["businessA","businessB","ngo","volunteer","sponsor","community","handler"]) await login(key);
   });
   await t.test("registration creates only an approved individual role",async()=>{
     const signup=actor();
