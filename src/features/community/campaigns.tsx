@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
-import { IdSchema, successSchema } from "@/contracts";
+import { CategorySchema, IdSchema, successSchema } from "@/contracts";
 import {
   CampaignActionSchema,
   CreateCampaignSchema,
@@ -52,14 +52,15 @@ export function CampaignList({ workspace = false }: { workspace?: boolean }) {
   const [lookup, setLookup] = useState("");
   const [lookupError, setLookupError] = useState("");
   const [search, setSearch] = useState("");
-  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("");
+  const [query, setQuery] = useState<{ search?: string; category?: string }>({});
   const [cursor, setCursor] = useState<string>();
   const resource = useResource(
     workspace ? "/me/campaigns" : "/campaigns",
     communityPages.campaigns,
     {
       cursor,
-      search: query || undefined,
+      ...query,
       organizationId: workspace ? activeOrganizationId || undefined : undefined,
     },
   );
@@ -118,10 +119,14 @@ export function CampaignList({ workspace = false }: { workspace?: boolean }) {
         className="inline-form"
         onSubmit={(event) => {
           event.preventDefault();
-          setQuery(search);
+          setCursor(undefined);
+          setQuery({
+            search: search.trim() || undefined,
+            category: CategorySchema.safeParse(category).data,
+          });
         }}
       >
-        <Field label="Search campaigns on this page">
+        <Field label="Search campaigns">
           <input
             type="search"
             maxLength={120}
@@ -129,14 +134,22 @@ export function CampaignList({ workspace = false }: { workspace?: boolean }) {
             onChange={(event) => setSearch(event.target.value)}
           />
         </Field>
+        <Field label="Resource category">
+          <select value={category} onChange={(event) => setCategory(event.target.value)}>
+            <option value="">All categories</option>
+            {CategorySchema.options.map((value) => (
+              <option key={value} value={value}>{readable(value)}</option>
+            ))}
+          </select>
+        </Field>
         <Button type="submit" variant="secondary">
-          Search this page
+          Search campaigns
         </Button>
       </form>
       <ResourceState {...resource} retry={resource.reload} />
       {resource.data && !visible.length && (
-        <NoRecords title="No campaigns found on this page">
-          Try another search, continue to the next page, or start a campaign
+        <NoRecords title="No campaigns found">
+          Try another search or category, or start a campaign
           with your partner organization.
         </NoRecords>
       )}

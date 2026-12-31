@@ -35,7 +35,9 @@ export function OrganizationDirectory() {
     [],
   );
   const [search, setSearch] = useState("");
-  const [query, setQuery] = useState("");
+  const [area, setArea] = useState("");
+  const [capability, setCapability] = useState("");
+  const [query, setQuery] = useState<{ search?: string; area?: string; capability?: string }>({});
   const [type, setType] = useState("");
   const [cursor, setCursor] = useState<string | undefined>();
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -48,7 +50,7 @@ export function OrganizationDirectory() {
     api
       .listOrganizations({
         limit: 20,
-        search: query || undefined,
+        ...query,
         type: OrganizationTypeSchema.safeParse(type).data,
         cursor,
       })
@@ -73,7 +75,11 @@ export function OrganizationDirectory() {
     setLoading(true);
     setError("");
     setCursor(undefined);
-    setQuery(search.trim());
+    setQuery({
+      search: search.trim() || undefined,
+      area: area.trim() || undefined,
+      capability: capability.trim() || undefined,
+    });
     setRetry((value) => value + 1);
   }
 
@@ -93,7 +99,7 @@ export function OrganizationDirectory() {
             maxLength={120}
             onChange={(event) => setSearch(event.target.value)}
             type="search"
-            placeholder="Name or community"
+            placeholder="Organization name"
           />
         </Field>
         <Field label="Organization type">
@@ -113,6 +119,12 @@ export function OrganizationDirectory() {
               </option>
             ))}
           </select>
+        </Field>
+        <Field label="Community area" hint="Match the community area shown on a partner profile.">
+          <input value={area} minLength={2} maxLength={120} onChange={(event) => setArea(event.target.value)} />
+        </Field>
+        <Field label="Capability" hint="Use the capability label from a partner profile, for example PACKAGING.">
+          <input value={capability} maxLength={80} onChange={(event) => setCapability(event.target.value)} />
         </Field>
         <Button type="submit" disabled={loading}>
           Search
@@ -138,7 +150,7 @@ export function OrganizationDirectory() {
         <>
           {organizations.length === 0 ? (
             <EmptyState title="No organizations found">
-              Try a different name or organization type.
+              Try a different name, type, area or capability.
             </EmptyState>
           ) : (
             <div className="card-grid">

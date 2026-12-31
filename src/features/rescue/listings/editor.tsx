@@ -787,6 +787,9 @@ function DonationForm({
               placeholder="Approved point reference"
             />
           </Field>
+          <Link href="/portal/pickup-points" target="_blank" rel="noreferrer">
+            Browse approved pickup points in a new tab
+          </Link>
         </fieldset>
         {!review && (
           <Button type="submit" disabled={busy}>

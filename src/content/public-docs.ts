@@ -17,7 +17,7 @@ export const PublicDocsSchema = z.strictObject({
 // Jihad renders this adapter at /docs; no real account or secret belongs here.
 export const publicDocs = PublicDocsSchema.parse({
   project: "Orpon",
-  phase: "Integrated synthetic workflows; hosted release verification pending",
+  phase: "Integrated synthetic workflows; hosted schema verified, public release pending",
   overview: "A cross-sector platform for safe food rescue and non-food redistribution, aligned with SDG 17 target 17.17.",
   syntheticDataNotice: "Synthetic demonstration only. No real food distribution or real personal data is permitted.",
   features: [
@@ -34,7 +34,7 @@ export const publicDocs = PublicDocsSchema.parse({
   testCommands: ["npm run lint", "npm run typecheck", "npm test", "npm run test:db", "npm run build", "npm run test:api", "npm run test:e2e"],
   demoAccounts: [],
   limitations: [
-    "Hosted migrations, public HTTPS deployment, public throwaway credentials, demo video and submission remain pending verification. Automated local evidence is recorded in the repository gate ledger.",
+    "The configured hosted schema and seven existing synthetic sign-ins were verified after the authorized migration upgrade. Exact-SHA public HTTPS, public demo credentials for every role, video and submission remain pending. Current evidence is recorded in the repository gate ledger.",
     "Real food distribution is disabled. Prepared-food qualifications, handling and results are synthetic; no software review is a food-safety certificate.",
     "Recurring drafts and recipient-scoped reminders run through authorized user activity. No unattended scheduler publishes food or confirms delivery.",
     "Optional AI requires a configured Groq key and model. Manual listing creation remains available without the provider.",
@@ -44,7 +44,9 @@ export const publicDocs = PublicDocsSchema.parse({
   ],
   disclosures: [
     { name: "OpenAI Codex, Ponytail and Caveman skills", contribution: "AI-assisted scaffold, contracts, configuration, tests and documentation under Naim's direction.", license: "Provider terms; Ponytail and Caveman MIT" },
-    { name: "Codex frontend assistance", contribution: "Jihad directed specialist agents, the local frontend-design skill and cached Prettier; original UI and system fonts, no external assets.", license: "Provider and local tool terms" },
+    { name: "Codex frontend assistance", contribution: "Jihad directed specialist agents, the local frontend-design skill and cached Prettier during earlier UI work. Later editorial components, illustrations and motion were authored for Orpon.", license: "Provider and local tool terms" },
+    { name: "Cantarell and Noto Serif", contribution: "Self-hosted body and display fonts. License files are included under public/fonts; no external font service is contacted.", license: "SIL Open Font License 1.1" },
+    { name: "OpenAI image generation", contribution: "Jihad directed the generated community-handover illustration used on the homepage. It depicts fictional cooperation, not an actual distribution or beneficiary.", license: "Provider terms" },
     { name: "Next.js / React / Tailwind CSS", contribution: "Standard framework scaffold, rendering and styling.", license: "MIT" },
     { name: "TypeScript", contribution: "Static type checking.", license: "Apache-2.0" },
     { name: "Supabase SDK / SSR / CLI", contribution: "User-scoped cookie auth, database RPCs and isolated synthetic test tooling.", license: "MIT" },
