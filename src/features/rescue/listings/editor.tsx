@@ -1,5 +1,7 @@
 "use client";
 
+import { PageHeading } from "@/components/page-heading";
+
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -10,7 +12,10 @@ import {
   IdSchema,
   type DonationDTO,
 } from "@/contracts";
-import { enhancementEndpoints, ListingTemplateSchema } from "@/contracts/enhancements";
+import {
+  enhancementEndpoints,
+  ListingTemplateSchema,
+} from "@/contracts/enhancements";
 import { coordinationEndpoints } from "@/contracts/coordination";
 import { Button, Field, LoadingState, Notice, Status } from "@/components/ui";
 import { ApiRequestError, requestEndpoint } from "@/lib/client/api";
@@ -45,13 +50,32 @@ export function DonationEditor({ id }: { id?: string }) {
   const params = useSearchParams();
   const templateId = params.get("templateId");
   const recurrenceId = params.get("recurrenceId");
-  return <ScopedDonationEditor key={`${id ?? ""}:${templateId ?? ""}:${recurrenceId ?? ""}`} id={id} templateId={templateId} recurrenceId={recurrenceId} />;
+  return (
+    <ScopedDonationEditor
+      key={`${id ?? ""}:${templateId ?? ""}:${recurrenceId ?? ""}`}
+      id={id}
+      templateId={templateId}
+      recurrenceId={recurrenceId}
+    />
+  );
 }
 
-function ScopedDonationEditor({ id, templateId, recurrenceId }: { id?: string; templateId: string | null; recurrenceId: string | null }) {
-  const [template, setTemplate] = useState<z.output<typeof ListingTemplateSchema> | null>(null);
+function ScopedDonationEditor({
+  id,
+  templateId,
+  recurrenceId,
+}: {
+  id?: string;
+  templateId: string | null;
+  recurrenceId: string | null;
+}) {
+  const [template, setTemplate] = useState<z.output<
+    typeof ListingTemplateSchema
+  > | null>(null);
   const [initial, setInitial] = useState<DonationDTO | null>(null);
-  const [loading, setLoading] = useState(Boolean(id || templateId || recurrenceId));
+  const [loading, setLoading] = useState(
+    Boolean(id || templateId || recurrenceId),
+  );
   const [error, setError] = useState("");
   useEffect(() => {
     let alive = true;
@@ -71,14 +95,45 @@ function ScopedDonationEditor({ id, templateId, recurrenceId }: { id?: string; t
           }
         });
     else if (templateId)
-      void requestEndpoint(enhancementEndpoints.getListingTemplate, { id: templateId }).then((result) => {
-        if (alive) { setTemplate(result.data); setLoading(false); }
-      }).catch((failure) => { if (alive) { setError(serviceError(failure)); setLoading(false); } });
+      void requestEndpoint(enhancementEndpoints.getListingTemplate, {
+        id: templateId,
+      })
+        .then((result) => {
+          if (alive) {
+            setTemplate(result.data);
+            setLoading(false);
+          }
+        })
+        .catch((failure) => {
+          if (alive) {
+            setError(serviceError(failure));
+            setLoading(false);
+          }
+        });
     else if (recurrenceId)
-      void requestEndpoint(coordinationEndpoints.getRecurrence, { id: recurrenceId }).then((result) => {
-        if (alive) { setTemplate({ id: result.data.id, name: result.data.template.title, organizationId: result.data.organizationId, template: result.data.template }); setLoading(false); }
-      }).catch((failure) => { if (alive) { setError(serviceError(failure)); setLoading(false); } });
-    return () => { alive = false; };
+      void requestEndpoint(coordinationEndpoints.getRecurrence, {
+        id: recurrenceId,
+      })
+        .then((result) => {
+          if (alive) {
+            setTemplate({
+              id: result.data.id,
+              name: result.data.template.title,
+              organizationId: result.data.organizationId,
+              template: result.data.template,
+            });
+            setLoading(false);
+          }
+        })
+        .catch((failure) => {
+          if (alive) {
+            setError(serviceError(failure));
+            setLoading(false);
+          }
+        });
+    return () => {
+      alive = false;
+    };
   }, [id, templateId, recurrenceId]);
   if (loading) return <LoadingState />;
   if ((id && !initial) || ((templateId || recurrenceId) && !template))
@@ -103,19 +158,35 @@ function ScopedDonationEditor({ id, templateId, recurrenceId }: { id?: string; t
         <Link href={`/donations/${initial.id}`}>View donation</Link>
       </section>
     );
-  return <DonationForm key={id ?? templateId ?? recurrenceId ?? "new"} initial={initial} template={template} />;
+  return (
+    <DonationForm
+      key={id ?? templateId ?? recurrenceId ?? "new"}
+      initial={initial}
+      template={template}
+    />
+  );
 }
 
-function DonationForm({ initial, template }: { initial: DonationDTO | null; template: z.output<typeof ListingTemplateSchema> | null }) {
+function DonationForm({
+  initial,
+  template,
+}: {
+  initial: DonationDTO | null;
+  template: z.output<typeof ListingTemplateSchema> | null;
+}) {
   const { session, activeOrganizationId } = useSession();
   const router = useRouter();
   const params = useSearchParams();
   const recurrenceReference = params.get("recurrenceId");
-  const [kind, setKind] = useState<"FOOD" | "ITEM">(initial?.kind ?? template?.template.kind ?? "ITEM");
+  const [kind, setKind] = useState<"FOOD" | "ITEM">(
+    initial?.kind ?? template?.template.kind ?? "ITEM",
+  );
   const [source, setSource] = useState(
     initial?.food?.source ?? "HOUSEHOLD_PACKAGED",
   );
-  const [unit, setUnit] = useState(initial?.unit ?? template?.template.unit ?? "UNIT");
+  const [unit, setUnit] = useState(
+    initial?.unit ?? template?.template.unit ?? "UNIT",
+  );
   const [review, setReview] = useState<DonationInput | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -166,7 +237,17 @@ function DonationForm({ initial, template }: { initial: DonationDTO | null; temp
             },
           }),
     };
-    const parsed = CreateDonationInputSchema.safeParse(template ? { ...candidate, ...template.template, ...(template.organizationId ? { organizationId: template.organizationId } : {}) } : candidate);
+    const parsed = CreateDonationInputSchema.safeParse(
+      template
+        ? {
+            ...candidate,
+            ...template.template,
+            ...(template.organizationId
+              ? { organizationId: template.organizationId }
+              : {}),
+          }
+        : candidate,
+    );
     if (!parsed.success) {
       const errors: Record<string, string[]> = {};
       parsed.error.issues.forEach((issue) => {
@@ -243,7 +324,10 @@ function DonationForm({ initial, template }: { initial: DonationDTO | null; temp
     setError("");
     try {
       if (!initial && template && !recurrenceReference) {
-        const result = await requestEndpoint(enhancementEndpoints.createTemplateDraft, { id: template.id, body: review });
+        const result = await requestEndpoint(
+          enhancementEndpoints.createTemplateDraft,
+          { id: template.id, body: review },
+        );
         setSaved(result.data);
       } else if (!initial && recurrenceReference) {
         const recurrenceId = IdSchema.safeParse(recurrenceReference);
@@ -301,13 +385,15 @@ function DonationForm({ initial, template }: { initial: DonationDTO | null; temp
     );
   return (
     <section className="stack">
-      <div className="page-heading">
-        <h1>{initial ? "Edit your donation" : "Offer a donation"}</h1>
+      <PageHeading
+        icon="items"
+        title={<> {initial ? "Edit your donation" : "Offer a donation"} </>}
+      >
         <p>
           Share usable resources with your community. Use fictional information
           for this synthetic demonstration.
         </p>
-      </div>
+      </PageHeading>
       <Link href="/portal/donations">Back to your donations</Link>
       <Notice>
         Customer plate leftovers, spoiled or recalled food, unknown storage
@@ -327,7 +413,13 @@ function DonationForm({ initial, template }: { initial: DonationDTO | null; temp
           safety approval is copied.
         </Notice>
       )}
-      {template && <Notice>The reusable fields below come from your saved template. Enter fresh operational details; you can edit other fields after saving the new draft.</Notice>}
+      {template && (
+        <Notice>
+          The reusable fields below come from your saved template. Enter fresh
+          operational details; you can edit other fields after saving the new
+          draft.
+        </Notice>
+      )}
       {error && <Notice tone="error">{error}</Notice>}
       {Object.keys(fields).length > 0 && (
         <ul className="rescue-muted-list" aria-label="Details to correct">
@@ -361,7 +453,13 @@ function DonationForm({ initial, template }: { initial: DonationDTO | null; temp
               <select
                 name="organizationId"
                 disabled={Boolean(template)}
-                defaultValue={initial ? initial.editDetails?.organizationId ?? "" : template ? template.organizationId ?? "" : activeOrganizationId}
+                defaultValue={
+                  initial
+                    ? (initial.editDetails?.organizationId ?? "")
+                    : template
+                      ? (template.organizationId ?? "")
+                      : activeOrganizationId
+                }
               >
                 <option value="">Myself</option>
                 {session?.memberships
@@ -400,7 +498,9 @@ function DonationForm({ initial, template }: { initial: DonationDTO | null; temp
               readOnly={Boolean(template)}
               minLength={3}
               maxLength={3000}
-              defaultValue={initial?.description ?? template?.template.description}
+              defaultValue={
+                initial?.description ?? template?.template.description
+              }
               required
             />
           </Field>
@@ -413,10 +513,11 @@ function DonationForm({ initial, template }: { initial: DonationDTO | null; temp
                 defaultValue={
                   initial?.kind === kind
                     ? initial.category
-                    : template?.template.kind === kind ? template.template.category
-                    : kind === "FOOD"
-                      ? "PACKAGED_FOOD"
-                      : "HOUSEHOLD"
+                    : template?.template.kind === kind
+                      ? template.template.category
+                      : kind === "FOOD"
+                        ? "PACKAGED_FOOD"
+                        : "HOUSEHOLD"
                 }
               >
                 {(kind === "FOOD" ? foodCategories : itemCategories).map(
@@ -465,7 +566,9 @@ function DonationForm({ initial, template }: { initial: DonationDTO | null; temp
                 <select
                   name="condition"
                   disabled={Boolean(template)}
-                  defaultValue={initial?.condition ?? template?.template.condition ?? "GOOD"}
+                  defaultValue={
+                    initial?.condition ?? template?.template.condition ?? "GOOD"
+                  }
                 >
                   <option value="NEW">New</option>
                   <option value="GOOD">Good</option>

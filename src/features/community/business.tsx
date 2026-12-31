@@ -5,8 +5,11 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { IdSchema, successSchema } from "@/contracts";
 import {
-  AiListingInputSchema, ListingTemplateInputSchema, SponsorOfferInputSchema,
-  WasteInputSchema, enhancementEndpoints,
+  AiListingInputSchema,
+  ListingTemplateInputSchema,
+  SponsorOfferInputSchema,
+  WasteInputSchema,
+  enhancementEndpoints,
 } from "@/contracts/enhancements";
 import { Button, Field, Notice, Status } from "@/components/ui";
 import {
@@ -43,8 +46,17 @@ import { ImpactPage } from "./impact";
 
 const analyticsEnvelope = successSchema(wasteAnalyticsSchema);
 const wasteInput = WasteInputSchema;
-const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-const defaultPeriod = () => ({ from: `${today().slice(0, 4)}-01-01`, to: today() });
+const today = () =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Dhaka",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+const defaultPeriod = () => ({
+  from: `${today().slice(0, 4)}-01-01`,
+  to: today(),
+});
 
 export function Analytics() {
   const { activeOrganizationId, session } = useSession();
@@ -67,7 +79,7 @@ export function Analytics() {
   const business = session?.roles.includes("FOOD_BUSINESS") ?? false;
   return (
     <section className="stack">
-      <Heading title="Analytics and impact">
+      <Heading icon="chart" title="Analytics and impact">
         Review confirmed outcomes and dated records, with explicit units and
         calculation basis.
       </Heading>
@@ -117,12 +129,23 @@ export function Analytics() {
           <ResourceState {...analytics} retry={analytics.reload} />
           {analytics.data && (
             <article className="panel stack">
-              <h2>{analytics.data.data.from} – {analytics.data.data.to}</h2>
+              <h2>
+                {analytics.data.data.from} – {analytics.data.data.to}
+              </h2>
               {analytics.data.data.synthetic && (
                 <p className="demo-label">Synthetic demonstration data</p>
               )}
-              <WasteTable rows={analytics.data.data.weeks.map((week) => ({ ...week, date: week.week }))} />
-              {analytics.data.data.definitions.map((definition) => <p className="muted" key={definition}>{definition}</p>)}
+              <WasteTable
+                rows={analytics.data.data.weeks.map((week) => ({
+                  ...week,
+                  date: week.week,
+                }))}
+              />
+              {analytics.data.data.definitions.map((definition) => (
+                <p className="muted" key={definition}>
+                  {definition}
+                </p>
+              ))}
             </article>
           )}
           <ResourceState {...records} retry={records.reload} />
@@ -369,7 +392,7 @@ export function Sponsor() {
     !!activeOrganizationId && !!session?.roles.includes("SPONSOR");
   return (
     <section className="stack">
-      <Heading title="In-kind support">
+      <Heading icon="items" title="In-kind support">
         Offer transport, storage, packaging, equipment or venues. Orpon does not
         collect money or process payments.
       </Heading>
@@ -387,8 +410,12 @@ export function Sponsor() {
               <h2>{readable(offer.category)}</h2>
               <Status>{readable(offer.state)}</Status>
             </div>
-            <p className="muted">Offer reference: <code>{offer.id}</code></p>
-            <p>Recipient organization: <code>{offer.targetOrganizationId}</code></p>
+            <p className="muted">
+              Offer reference: <code>{offer.id}</code>
+            </p>
+            <p>
+              Recipient organization: <code>{offer.targetOrganizationId}</code>
+            </p>
             <p>
               {offer.quantity} {offer.unit}
             </p>
@@ -397,10 +424,30 @@ export function Sponsor() {
             </p>
             <EntityActions
               actions={[
-                ...(session?.memberships.some((m) => m.organizationId === offer.targetOrganizationId && m.state === "ACTIVE") && offer.state === "OFFERED" ? ["ACCEPT"] : []),
-                ...(session?.memberships.some((m) => m.organizationId === offer.organizationId && m.state === "ACTIVE") && offer.state === "ACCEPTED" ? ["REPORT_FULFILMENT"] : []),
-                ...(session?.memberships.some((m) => m.organizationId === offer.targetOrganizationId && m.state === "ACTIVE") && offer.state === "FULFILMENT_REPORTED" ? ["CONFIRM_FULFILMENT"] : []),
-                ...(["OFFERED", "ACCEPTED"].includes(offer.state) ? ["CANCEL"] : []),
+                ...(session?.memberships.some(
+                  (m) =>
+                    m.organizationId === offer.targetOrganizationId &&
+                    m.state === "ACTIVE",
+                ) && offer.state === "OFFERED"
+                  ? ["ACCEPT"]
+                  : []),
+                ...(session?.memberships.some(
+                  (m) =>
+                    m.organizationId === offer.organizationId &&
+                    m.state === "ACTIVE",
+                ) && offer.state === "ACCEPTED"
+                  ? ["REPORT_FULFILMENT"]
+                  : []),
+                ...(session?.memberships.some(
+                  (m) =>
+                    m.organizationId === offer.targetOrganizationId &&
+                    m.state === "ACTIVE",
+                ) && offer.state === "FULFILMENT_REPORTED"
+                  ? ["CONFIRM_FULFILMENT"]
+                  : []),
+                ...(["OFFERED", "ACCEPTED"].includes(offer.state)
+                  ? ["CANCEL"]
+                  : []),
               ]}
               path={`/sponsor-offers/${encoded(offer.id)}/actions`}
               output={sponsorSchema}
@@ -452,7 +499,11 @@ export function Sponsor() {
             options: ["TRIP", "BOX", "KG", "L", "HOUR", "UNIT"],
             required: true,
           },
-          { name: "campaignId", label: "Campaign reference (optional)", hint: "The recipient must participate in this active campaign." },
+          {
+            name: "campaignId",
+            label: "Campaign reference (optional)",
+            hint: "The recipient must participate in this active campaign.",
+          },
           {
             name: "availableFrom",
             label: "Available from",
@@ -499,7 +550,7 @@ export function Templates() {
   });
   return (
     <section className="stack">
-      <Heading title="Listing templates">
+      <Heading icon="items" title="Listing templates">
         Save reusable descriptions and categories. Each new batch still needs
         fresh quantities, dates, storage history and review.
       </Heading>
@@ -514,11 +565,19 @@ export function Templates() {
           <li className="panel" key={template.id}>
             <h2>{template.name}</h2>
             <p>{template.template.description}</p>
-            <p className="muted">{readable(template.template.category)} · {template.template.unit}</p>
-            <Link className="button" href={`/portal/donations/new?templateId=${encoded(template.id)}`}>
+            <p className="muted">
+              {readable(template.template.category)} · {template.template.unit}
+            </p>
+            <Link
+              className="button"
+              href={`/portal/donations/new?templateId=${encoded(template.id)}`}
+            >
               Start a fresh donation
             </Link>
-            <p>Enter fresh quantity, pickup times and any food safety information before saving.</p>
+            <p>
+              Enter fresh quantity, pickup times and any food safety information
+              before saving.
+            </p>
           </li>
         ))}
       </ul>
@@ -558,11 +617,24 @@ export function Templates() {
         ]}
         build={(values) => ({
           name: values.name,
-          ...(activeOrganizationId ? { organizationId: activeOrganizationId } : {}),
+          ...(activeOrganizationId
+            ? { organizationId: activeOrganizationId }
+            : {}),
           template: {
-            kind: ["PACKAGED_FOOD", "PRODUCE", "PREPARED_FOOD"].includes(values.category) ? "FOOD" : "ITEM",
-            title: values.title, description: values.description, category: values.category, unit: values.unit,
-            ...(["PACKAGED_FOOD", "PRODUCE", "PREPARED_FOOD"].includes(values.category) ? {} : { condition: "GOOD" }),
+            kind: ["PACKAGED_FOOD", "PRODUCE", "PREPARED_FOOD"].includes(
+              values.category,
+            )
+              ? "FOOD"
+              : "ITEM",
+            title: values.title,
+            description: values.description,
+            category: values.category,
+            unit: values.unit,
+            ...(["PACKAGED_FOOD", "PRODUCE", "PREPARED_FOOD"].includes(
+              values.category,
+            )
+              ? {}
+              : { condition: "GOOD" }),
           },
         })}
         label="Save template"
@@ -615,11 +687,19 @@ export function AiListingAssistant({
     setMessage("");
     const requestGeneration = generation.current;
     try {
-      const food = ["PACKAGED_FOOD", "PRODUCE", "PREPARED_FOOD"].includes(category);
-      const parsed = aiInput.safeParse({ kind: food ? "FOOD" : "ITEM", category, unit, ...(food ? {} : { condition }) });
+      const food = ["PACKAGED_FOOD", "PRODUCE", "PREPARED_FOOD"].includes(
+        category,
+      );
+      const parsed = aiInput.safeParse({
+        kind: food ? "FOOD" : "ITEM",
+        category,
+        unit,
+        ...(food ? {} : { condition }),
+      });
       if (!parsed.success) {
         setError(
-          parsed.error.issues[0]?.message ?? "Choose a category, unit and condition.",
+          parsed.error.issues[0]?.message ??
+            "Choose a category, unit and condition.",
         );
         return;
       }
@@ -660,8 +740,9 @@ export function AiListingAssistant({
       <h2>Optional listing writing assistant</h2>
       <p>
         Write manually at any time. If you request a suggestion, only the
-        category, unit and item condition are sent to the server-side AI service.
-        Never include personal details, ingredients, allergens or safety dates.
+        category, unit and item condition are sent to the server-side AI
+        service. Never include personal details, ingredients, allergens or
+        safety dates.
       </p>
       <form className="stack" onSubmit={suggest}>
         <div className="form-grid">
@@ -683,8 +764,34 @@ export function AiListingAssistant({
             </select>
           </Field>
         </div>
-        <Field label="Draft unit"><select value={unit} onChange={(event) => { setUnit(event.target.value); invalidateSuggestion(); }}>{units.map((value) => <option key={value}>{value}</option>)}</select></Field>
-        {!["PACKAGED_FOOD", "PRODUCE", "PREPARED_FOOD"].includes(category) && <Field label="Draft item condition"><select value={condition} onChange={(event) => { setCondition(event.target.value); invalidateSuggestion(); }}>{["NEW", "GOOD", "FAIR"].map((value) => <option key={value}>{value}</option>)}</select></Field>}
+        <Field label="Draft unit">
+          <select
+            value={unit}
+            onChange={(event) => {
+              setUnit(event.target.value);
+              invalidateSuggestion();
+            }}
+          >
+            {units.map((value) => (
+              <option key={value}>{value}</option>
+            ))}
+          </select>
+        </Field>
+        {!["PACKAGED_FOOD", "PRODUCE", "PREPARED_FOOD"].includes(category) && (
+          <Field label="Draft item condition">
+            <select
+              value={condition}
+              onChange={(event) => {
+                setCondition(event.target.value);
+                invalidateSuggestion();
+              }}
+            >
+              {["NEW", "GOOD", "FAIR"].map((value) => (
+                <option key={value}>{value}</option>
+              ))}
+            </select>
+          </Field>
+        )}
         <div>
           <Button type="submit" variant="secondary" disabled={busy}>
             {busy ? "Requesting suggestion…" : "Request AI writing suggestion"}
@@ -741,19 +848,46 @@ export function Team() {
   );
   return (
     <section className="stack">
-      <Heading title="Organization team">
+      <Heading icon="partners" title="Organization team">
         Manage reviewed organization access. Team membership never grants an
         admin or food-reviewer role.
       </Heading>
-      {session?.memberships.filter((membership) => membership.state === "PENDING").map((membership) => (
-        <EntityForm key={membership.organizationId} title="Review team invitation"
-          path={`/organizations/${encoded(membership.organizationId)}/members/${encoded(session.userId)}/actions`}
-          input={memberActionInput} output={memberSchema}
-          fields={[{ name: "action", label: "Invitation decision", type: "select", options: ["ACCEPT", "REVOKE"], required: true }, { name: "reason", label: "Decision reason", required: true }]}
-          build={(values) => ({ action: values.action, reason: values.reason })} label="Confirm invitation decision" onSaved={() => { void refresh(); resource.reload(); }}>
-          <p>Organization reference: <code>{membership.organizationId}</code>. Accept only an invitation you recognize. Revoke declines the invitation.</p>
-        </EntityForm>
-      ))}
+      {session?.memberships
+        .filter((membership) => membership.state === "PENDING")
+        .map((membership) => (
+          <EntityForm
+            key={membership.organizationId}
+            title="Review team invitation"
+            path={`/organizations/${encoded(membership.organizationId)}/members/${encoded(session.userId)}/actions`}
+            input={memberActionInput}
+            output={memberSchema}
+            fields={[
+              {
+                name: "action",
+                label: "Invitation decision",
+                type: "select",
+                options: ["ACCEPT", "REVOKE"],
+                required: true,
+              },
+              { name: "reason", label: "Decision reason", required: true },
+            ]}
+            build={(values) => ({
+              action: values.action,
+              reason: values.reason,
+            })}
+            label="Confirm invitation decision"
+            onSaved={() => {
+              void refresh();
+              resource.reload();
+            }}
+          >
+            <p>
+              Organization reference: <code>{membership.organizationId}</code>.
+              Accept only an invitation you recognize. Revoke declines the
+              invitation.
+            </p>
+          </EntityForm>
+        ))}
       {!activeOrganizationId ? (
         <Notice>Select an organization to manage its team.</Notice>
       ) : (
@@ -772,28 +906,30 @@ export function Team() {
                   <Status>{readable(member.role)}</Status>
                   <Status>{readable(member.state)}</Status>
                 </div>
-                {owner && member.role === "STAFF" && member.state !== "REVOKED" && (
-                  <EntityForm
-                    title="Revoke team access"
-                    path={`/organizations/${encoded(activeOrganizationId)}/members/${encoded(member.userId)}/actions`}
-                    input={memberActionInput}
-                    output={memberSchema}
-                    fields={[
-                      {
-                        name: "reason",
-                        label: "Revocation reason",
-                        type: "textarea",
-                        required: true,
-                      },
-                    ]}
-                    build={(values) => ({
-                      action: "REVOKE",
-                      reason: values.reason,
-                    })}
-                    label="Revoke member access"
-                    onSaved={resource.reload}
-                  />
-                )}
+                {owner &&
+                  member.role === "STAFF" &&
+                  member.state !== "REVOKED" && (
+                    <EntityForm
+                      title="Revoke team access"
+                      path={`/organizations/${encoded(activeOrganizationId)}/members/${encoded(member.userId)}/actions`}
+                      input={memberActionInput}
+                      output={memberSchema}
+                      fields={[
+                        {
+                          name: "reason",
+                          label: "Revocation reason",
+                          type: "textarea",
+                          required: true,
+                        },
+                      ]}
+                      build={(values) => ({
+                        action: "REVOKE",
+                        reason: values.reason,
+                      })}
+                      label="Revoke member access"
+                      onSaved={resource.reload}
+                    />
+                  )}
               </li>
             ))}
           </ul>
@@ -866,7 +1002,7 @@ function ReceiptLookup({
   );
   return (
     <section className="stack">
-      <Heading title="Confirmed handover receipts">
+      <Heading icon="check" title="Confirmed handover receipts">
         A factual record for authorized participants, issued only after
         independent receipt confirmation.
       </Heading>

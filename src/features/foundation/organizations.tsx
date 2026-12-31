@@ -3,6 +3,8 @@
 import { Reliability } from "@/features/community/completion";
 
 import Link from "next/link";
+import { PageHeading } from "@/components/page-heading";
+import { ProductIcon } from "@/components/product-icon";
 import {
   useCallback,
   useEffect,
@@ -77,11 +79,14 @@ export function OrganizationDirectory() {
 
   return (
     <div className="stack">
-      <header className="page-heading">
-        <h1>Find your next partner</h1>
-        <p>Explore approved organizations and the resources they can share.</p>
-      </header>
-      <form onSubmit={filter} className="inline-form" role="search">
+      <PageHeading icon="partners" title="Find your next partner">
+        Explore approved organizations and the resources they can share.
+      </PageHeading>
+      <form
+        onSubmit={filter}
+        className="inline-form directory-filter"
+        role="search"
+      >
         <Field label="Search organizations">
           <input
             value={search}
@@ -138,8 +143,13 @@ export function OrganizationDirectory() {
           ) : (
             <div className="card-grid">
               {organizations.map((organization) => (
-                <article className="panel" key={organization.id}>
-                  <Status>{organizationTypeLabel(organization.type)}</Status>
+                <article className="panel partner-card" key={organization.id}>
+                  <div className="partner-card-identity">
+                    <span className="partner-monogram" aria-hidden="true">
+                      {Array.from(organization.name.trim())[0] || "O"}
+                    </span>
+                    <Status>{organizationTypeLabel(organization.type)}</Status>
+                  </div>
                   <h2>
                     <Link href={`/partners/${organization.id}`}>
                       {organization.name}
@@ -149,8 +159,25 @@ export function OrganizationDirectory() {
                     {organization.description ||
                       "This organization has not added an introduction yet."}
                   </p>
-                  <p className="muted">{organization.area}</p>
-                  <p>{organization.capabilities.join(", ")}</p>
+                  <p className="partner-area">
+                    <ProductIcon name="need" size={16} />
+                    {organization.area}
+                  </p>
+                  {organization.capabilities.length > 0 && (
+                    <ul className="capability-list" aria-label="Capabilities">
+                      {organization.capabilities.map((capability) => (
+                        <li key={capability}>
+                          {capability.replaceAll("_", " ").toLowerCase()}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <Link
+                    className="partner-profile-link"
+                    href={`/partners/${organization.id}`}
+                  >
+                    View organization <ProductIcon name="arrow" size={17} />
+                  </Link>
                 </article>
               ))}
             </div>
@@ -234,12 +261,14 @@ export function OrganizationDetail({ id }: { id: string }) {
   return (
     <article className="stack">
       <Link href="/partners">Back to partners</Link>
-      <header className="page-heading">
-        <Status>{organizationTypeLabel(organization.type)}</Status>
-        <h1>{organization.name}</h1>
-        <p>{organization.area}</p>
-      </header>
-      <div className="panel">
+      <PageHeading
+        icon="partners"
+        title={organization.name}
+        actions={<Status>{organizationTypeLabel(organization.type)}</Status>}
+      >
+        {organization.area}
+      </PageHeading>
+      <div className="panel stack">
         <h2>About this organization</h2>
         <p>
           {organization.description ||
@@ -270,7 +299,9 @@ export function OrganizationDetail({ id }: { id: string }) {
           </p>
         )}
       </div>
-      {organization.verificationState === "APPROVED" && <Reliability organizationId={id} />}
+      {organization.verificationState === "APPROVED" && (
+        <Reliability organizationId={id} />
+      )}
     </article>
   );
 }
@@ -279,10 +310,9 @@ export function MyOrganizations() {
   const { session } = useSession();
   return (
     <div className="stack">
-      <header className="page-heading">
-        <h1>Your organizations</h1>
+      <PageHeading icon="partners" title={<> Your organizations </>}>
         <p>Manage the organizations you belong to.</p>
-      </header>
+      </PageHeading>
       {session?.capabilities.includes("ORGANIZATION_CREATE") && (
         <Link className="button" href="/portal/organizations/new">
           Create organization
@@ -456,13 +486,15 @@ export function OrganizationEditor({ id }: { id?: string }) {
   const defaults: Partial<CreateOrganizationInput> = organization ?? {};
   return (
     <div className="stack">
-      <header className="page-heading">
-        <h1>{id ? "Organization profile" : "Create an organization"}</h1>
+      <PageHeading
+        icon="partners"
+        title={<> {id ? "Organization profile" : "Create an organization"} </>}
+      >
         <p>
           Use a community area and synthetic demo details. Creating or editing
           an organization requires a fresh verification review.
         </p>
-      </header>
+      </PageHeading>
       {error && <Notice tone="error">{error}</Notice>}
       {success && <Notice tone="success">{success}</Notice>}
       <form

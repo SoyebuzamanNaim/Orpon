@@ -1,5 +1,7 @@
 "use client";
 
+import { PageHeading } from "@/components/page-heading";
+
 import Link from "next/link";
 import { useCallback, useState, type FormEvent } from "react";
 import { TaskActionInputSchema, type TaskDTO } from "@/contracts";
@@ -34,13 +36,12 @@ export function TasksList() {
   const resource = useResource(loader);
   return (
     <section className="stack">
-      <header className="page-heading">
-        <h1>Pickup and delivery</h1>
+      <PageHeading icon="volunteer" title={<> Pickup and delivery </>}>
         <p>
           Coordinate self-pickup or volunteer assistance, then record separate
           pickup, delivery and receiver confirmation.
         </p>
-      </header>
+      </PageHeading>
       <div className="operation-filter">
         <Button
           variant={available ? "secondary" : "primary"}

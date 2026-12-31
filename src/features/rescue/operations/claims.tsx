@@ -1,5 +1,7 @@
 "use client";
 
+import { PageHeading } from "@/components/page-heading";
+
 import Link from "next/link";
 import { useCallback, useState, type FormEvent } from "react";
 import { ClaimActionInputSchema, type ClaimDTO } from "@/contracts";
@@ -28,13 +30,12 @@ export function ClaimsList() {
   const resource = useResource(loader);
   return (
     <section className="stack">
-      <header className="page-heading">
-        <h1>Claims and reservations</h1>
+      <PageHeading icon="check" title={<> Claims and reservations </>}>
         <p>
           Review requests involving you or your organization. A request becomes
           reserved only after authorized donor approval.
         </p>
-      </header>
+      </PageHeading>
       <div className="actions">
         <Link href="/explore">Find resources</Link>
         <Button variant="secondary" onClick={resource.reload}>

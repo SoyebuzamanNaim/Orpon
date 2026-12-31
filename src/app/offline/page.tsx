@@ -1,15 +1,13 @@
 import Link from "next/link";
+import { PageHeading } from "@/components/page-heading";
 
 export default function OfflinePage() {
   return (
     <section className="content-page stack">
-      <header className="page-heading">
-        <h1>Reconnect to continue</h1>
-        <p>
-          Orpon needs a live connection to check quantities, expiry, permissions
-          and handover status.
-        </p>
-      </header>
+      <PageHeading icon="clock" title="Reconnect to continue">
+        Orpon needs a live connection to check quantities, expiry, permissions
+        and handover status.
+      </PageHeading>
       <div className="panel stack">
         <h2>Your next step</h2>
         <p>

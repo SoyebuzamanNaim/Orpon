@@ -24,8 +24,14 @@
   margin: 0;
 }
 .community-metrics div {
-  padding: 1rem 0;
-  border-top: 2px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  background: var(--paper);
 }
 .community-metrics dt {
   font-size: 0.85rem;
@@ -33,8 +39,10 @@
 }
 .community-metrics dd {
   margin: 0;
-  font-size: 1.6rem;
-  font-weight: 650;
+  font-size: 2.25rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
 }
 .campaign-target {
   display: grid;
@@ -44,7 +52,7 @@
 }
 .campaign-target progress {
   width: 100%;
-  height: 1rem;
+  height: 0.65rem;
   accent-color: var(--forest);
 }
 .community-table {
@@ -63,16 +71,21 @@
   list-style: none;
 }
 .community-thread li {
-  border-left: 3px solid var(--line);
+  border: 1px solid var(--line);
+  border-radius: 1rem 1rem 1rem 0.2rem;
   padding: 0.75rem 1rem;
-  background: var(--soft);
+  background: var(--paper);
   max-width: 90%;
+  font-size: 0.92rem;
+  line-height: 1.75;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .community-thread li.own {
   align-self: end;
-  border-color: var(--forest);
+  background: var(--soft);
+  border-color: #d2dec2;
+  border-radius: 1rem 1rem 0.2rem 1rem;
 }
 .community-thread time {
   display: block;
@@ -83,7 +96,7 @@
   border: 2px solid var(--caution);
   padding: 1rem;
   background: #fff4e5;
-  border-radius: 0.4rem;
+  border-radius: 1rem;
 }
 .community-form-section {
   padding: 1.25rem 0;
@@ -92,7 +105,7 @@
 .community-target-editor {
   padding: 1rem;
   border: 1px solid var(--line);
-  border-radius: 0.4rem;
+  border-radius: 1rem;
 }
 @media (max-width: 540px) {
   .community-heading {
@@ -104,4 +117,72 @@
   .community-thread li {
     max-width: 100%;
   }
+}
+
+.campaign-card h2 {
+  line-height: 1.4;
+}
+.campaign-card h2 a {
+  text-decoration: none;
+}
+.campaign-card > p {
+  font-size: 0.88rem;
+  line-height: 1.75;
+}
+.campaign-target h3 {
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+.campaign-target p {
+  color: var(--forest);
+  font-size: 0.85rem;
+}
+.campaign-target .actions {
+  gap: 0.5rem 1.25rem;
+  font-size: 0.75rem;
+}
+.community-table {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--paper);
+}
+.community-table table {
+  margin: 0;
+}
+.community-target-editor {
+  background: #f7f8ef;
+}
+.community-thread li p {
+  margin: 0.35rem 0;
+}
+.community-thread time {
+  margin-top: 0.5rem;
+  font-size: 0.73rem;
+}
+.notification-record {
+  position: relative;
+}
+.notification-unread {
+  border-inline-start: 4px solid #7e9b60;
+}
+.notification-record.community-recall {
+  border-inline-start-color: #a56625;
+}
+.notification-record > .muted {
+  font-size: 0.75rem;
+}
+.notification-record .entity-form {
+  box-shadow: none;
+  padding: 1rem;
+  background: #f7f8ef;
+}
+.conversation-panel > h2 {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.conversation-panel .community-thread {
+  padding: 0.5rem;
+}
+.conversation-panel .entity-form {
+  background: #f7f8ef;
 }

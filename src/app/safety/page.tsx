@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { DocumentLayout } from "@/components/document-layout";
+import { PageHeading } from "@/components/page-heading";
 import Link from "next/link";
 import { Notice } from "@/components/ui";
 
@@ -6,20 +8,24 @@ export const metadata: Metadata = { title: "Safety and privacy" };
 
 export default function SafetyPage() {
   return (
-    <div className="content-page stack">
-      <header className="page-heading">
-        <h1>Care comes first.</h1>
-        <p>
-          Sharing resources starts with clear responsibilities, careful handling
-          and respect for people’s privacy.
-        </p>
-      </header>
+    <DocumentLayout
+      sections={[
+        { id: "food-eligibility", title: "Food eligibility" },
+        { id: "privacy", title: "Privacy and verification" },
+        { id: "accountability", title: "Clear handover and accountability" },
+        { id: "preview", title: "Understand this preview" },
+      ]}
+    >
+      <PageHeading icon="shield" title="Care comes first.">
+        Sharing resources starts with clear responsibilities, careful handling
+        and respect for people’s privacy.
+      </PageHeading>
       <Notice>
         Synthetic demonstration only. Real food distribution is disabled. Real
         prepared-food operations require validated local policy and
         authorization.
       </Notice>
-      <section className="panel stack">
+      <section id="food-eligibility" className="panel stack">
         <h2>Food eligibility</h2>
         <p>
           Food rescue workflows require source-specific handling information,
@@ -37,7 +43,7 @@ export default function SafetyPage() {
           pass is not a food safety certificate.
         </p>
       </section>
-      <section className="panel stack">
+      <section id="privacy" className="panel stack">
         <h2>Privacy and verification</h2>
         <p>
           Use synthetic details in this demonstration. Verification applications
@@ -51,25 +57,25 @@ export default function SafetyPage() {
           authorized operational contexts.
         </p>
       </section>
-      <section className="panel stack">
+      <section id="accountability" className="panel stack">
         <h2>Clear handover and accountability</h2>
         <p>
-          Planned resource-sharing workflows include server-validated
-          availability, authorized claims, separate handover confirmations and
-          recall handling. Requests and pledges must be distinguished from
-          confirmed deliveries.
+          Resource-sharing workflows include server-validated availability,
+          authorized claims, separate handover confirmations and recall
+          handling. Requests and pledges must be distinguished from confirmed
+          deliveries.
         </p>
         <p>
           Safety concerns and changes in handling conditions require review
           before further action.
         </p>
       </section>
-      <section className="panel stack">
+      <section id="preview" className="panel stack">
         <h2>Understand this preview</h2>
         <p>
-          This phase provides account, organization and verification
-          foundations. Read the project documentation for current limitations,
-          setup and contribution disclosures.
+          Read the project documentation for the current workflows, limitations,
+          setup and contribution disclosures. Hosted deployment and real-world
+          operations require their own verification.
         </p>
         <p>
           <Link href="/docs" className="text-link">
@@ -77,6 +83,6 @@ export default function SafetyPage() {
           </Link>
         </p>
       </section>
-    </div>
+    </DocumentLayout>
   );
 }

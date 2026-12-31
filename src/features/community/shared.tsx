@@ -9,6 +9,8 @@ import {
   type ReactNode,
 } from "react";
 import { z } from "zod";
+import { PageHeading } from "@/components/page-heading";
+import type { ProductIconName } from "@/components/product-icon";
 import {
   Button,
   EmptyState,
@@ -118,20 +120,18 @@ export function Heading({
   children,
   actions,
   level = 1,
+  icon,
 }: {
   title: string;
   children: ReactNode;
   actions?: ReactNode;
   level?: 1 | 2;
+  icon?: ProductIconName;
 }) {
   return (
-    <div className="community-heading">
-      <div className="page-heading">
-        {level === 1 ? <h1>{title}</h1> : <h2>{title}</h2>}
-        <p>{children}</p>
-      </div>
-      {actions && <div className="actions">{actions}</div>}
-    </div>
+    <PageHeading title={title} level={level} actions={actions} icon={icon}>
+      {children}
+    </PageHeading>
   );
 }
 export function NoRecords({
@@ -322,7 +322,7 @@ function ScopedEntityForm<T extends z.ZodType>({
     }
   }
   return (
-    <form className="panel stack" onSubmit={submit}>
+    <form className="panel stack entity-form" onSubmit={submit}>
       <h2>{title}</h2>
       {children}
       <Inputs

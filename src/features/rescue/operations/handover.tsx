@@ -1,5 +1,7 @@
 "use client";
 
+import { PageHeading } from "@/components/page-heading";
+
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
@@ -35,13 +37,12 @@ export function Handover({ id }: { id: string }) {
   }, [revalidate]);
   return (
     <section className="stack">
-      <header className="page-heading">
-        <h1>Confirm handover</h1>
+      <PageHeading icon="check" title={<> Confirm handover </>}>
         <p>
           A PIN is short-lived, valid for one handover stage and checked against
           the signed-in participant.
         </p>
-      </header>
+      </PageHeading>
       <Link href={`/portal/tasks/${id}`}>Back to task</Link>
       <FetchState {...resource} retry={resource.reload}>
         {resource.data && (

@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { PageHeading } from "@/components/page-heading";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ProductIcon } from "@/components/product-icon";
@@ -129,14 +130,14 @@ function DonationDiscovery({
   return (
     <section className="stack rescue-explore">
       <div className="rescue-introduction">
-        <div className="page-heading">
-          <h1>{mine ? "Your donations" : "Explore resources"}</h1>
-          <p>
-            {mine
-              ? "Follow your drafts, available stock and confirmed handovers."
-              : "Find surplus food and useful items your community can use. Review the quantity, pickup area and collection window before making a request."}
-          </p>
-        </div>
+        <PageHeading
+          icon="items"
+          title={mine ? "Your donations" : "Explore resources"}
+        >
+          {mine
+            ? "Follow your drafts, available stock and confirmed handovers."
+            : "Find surplus food and useful items your community can use. Review the quantity, pickup area and collection window before making a request."}
+        </PageHeading>
         <div className="actions">
           <Link className="button" href="/portal/donations/new">
             <ProductIcon name="items" size={19} />

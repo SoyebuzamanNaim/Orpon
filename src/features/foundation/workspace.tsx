@@ -1,5 +1,7 @@
 "use client";
 
+import { PageHeading } from "@/components/page-heading";
+
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -16,7 +18,46 @@ import { ProfileSchema } from "@/contracts/foundation";
 import type { z } from "zod";
 import { useResource, ResourceState } from "@/features/community/shared";
 import { WorkspaceActivity } from "@/features/workspace/activity";
-import { ProductIcon } from "@/components/product-icon";
+import { ProductIcon, type ProductIconName } from "@/components/product-icon";
+
+const workspaceIcons: Record<string, ProductIconName> = {
+  portal: "building",
+  donations: "items",
+  needs: "need",
+  claims: "check",
+  tasks: "volunteer",
+  messages: "message",
+  notifications: "bell",
+  profile: "account",
+  verification: "shield",
+  organizations: "partners",
+  admin: "shield",
+};
+const workspaceSections: Record<string, string> = {
+  donations: "Donations",
+  needs: "Needs",
+  claims: "Claims",
+  tasks: "Pickup & delivery",
+  handover: "Handover",
+  messages: "Messages",
+  notifications: "Notifications",
+  profile: "Profile",
+  verification: "Verification",
+  organizations: "Organizations",
+  admin: "Administration",
+  partnerships: "Partnerships",
+  campaigns: "Campaigns",
+  availability: "Availability",
+  capacity: "Receiving capacity",
+  "pickup-points": "Pickup points",
+  recurrences: "Recurring commitments",
+  moderation: "Safety & moderation",
+  analytics: "Analytics",
+  receipts: "Receipts",
+  sponsor: "In-kind support",
+  templates: "Templates",
+  team: "Team",
+};
 
 function subscribeWideLayout(notify: () => void) {
   const media = window.matchMedia("(min-width: 701px)");
@@ -247,7 +288,14 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
                       : undefined
                   }
                 >
-                  {link.label}
+                  <ProductIcon
+                    name={
+                      workspaceIcons[link.href.split("/")[2] || "portal"] ||
+                      "building"
+                    }
+                    size={18}
+                  />
+                  <span>{link.label}</span>
                 </Link>
               ))}
             <details
@@ -257,7 +305,10 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
                 path.startsWith("/portal/campaigns")
               }
             >
-              <summary>Partnerships & campaigns</summary>
+              <summary>
+                <ProductIcon name="partners" size={17} /> Partnerships &
+                campaigns
+              </summary>
               <WorkspaceLink href="/portal/partnerships">
                 Partnerships
               </WorkspaceLink>
@@ -274,7 +325,9 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
                 "/portal/moderation",
               ].some((href) => path.startsWith(href))}
             >
-              <summary>Coordination tools</summary>
+              <summary>
+                <ProductIcon name="calendar" size={17} /> Coordination tools
+              </summary>
               {session.roles.includes("VOLUNTEER") && (
                 <WorkspaceLink href="/portal/availability">
                   Volunteer availability
@@ -308,7 +361,10 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
                 "/portal/team",
               ].some((href) => path.startsWith(href))}
             >
-              <summary>Reports & organization tools</summary>
+              <summary>
+                <ProductIcon name="chart" size={17} /> Reports & organization
+                tools
+              </summary>
               <WorkspaceLink href="/portal/analytics">
                 Analytics & reports
               </WorkspaceLink>
@@ -334,6 +390,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
             onClick={() => void logout()}
             disabled={busy}
           >
+            <ProductIcon name="exit" size={17} />
             {busy ? "Signing out…" : "Sign out"}
           </Button>
         </div>
@@ -342,6 +399,17 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
         className="workspace-content"
         key={`${session.userId}:${activeOrganizationId}`}
       >
+        <nav className="workspace-breadcrumb" aria-label="Breadcrumb">
+          <Link href="/portal">Workspace</Link>
+          {path !== "/portal" && (
+            <>
+              <ProductIcon name="chevron" size={13} />
+              <span aria-current="page">
+                {workspaceSections[path.split("/")[2]] || "Workspace tool"}
+              </span>
+            </>
+          )}
+        </nav>
         {session.demoMode && (
           <p className="demo-label">
             Synthetic demo workspace. Use fictional details only.
@@ -491,11 +559,19 @@ export function WorkspaceOverview() {
 }
 
 export function ProfileForm() {
-  const resource = useResource("/me/profile", completionEndpoints.getProfile.output);
-  if (!resource.data) return <ResourceState {...resource} retry={resource.reload} />;
+  const resource = useResource(
+    "/me/profile",
+    completionEndpoints.getProfile.output,
+  );
+  if (!resource.data)
+    return <ResourceState {...resource} retry={resource.reload} />;
   return <ProfileEditor initial={resource.data.data} />;
 }
-function ProfileEditor({ initial }: { initial: z.output<typeof ProfileSchema> }) {
+function ProfileEditor({
+  initial,
+}: {
+  initial: z.output<typeof ProfileSchema>;
+}) {
   const { session, refresh } = useSession();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -530,11 +606,13 @@ function ProfileEditor({ initial }: { initial: z.output<typeof ProfileSchema> })
     return <Notice tone="error">Your account cannot edit this profile.</Notice>;
   return (
     <section className="stack">
-      <div className="page-heading">
-        <h1>Your profile</h1>
+      <PageHeading icon="account" title={<> Your profile </>}>
         <p>A simple introduction for your community.</p>
-      </div>
-      <p>Your member reference: <code>{initial.userId}</code>. Share this only with an organization you want to join. Invitations require your consent.</p>
+      </PageHeading>
+      <p>
+        Your member reference: <code>{initial.userId}</code>. Share this only
+        with an organization you want to join. Invitations require your consent.
+      </p>
       <form className="panel stack" onSubmit={save} aria-busy={busy}>
         {error && <Notice tone="error">{error}</Notice>}
         {success && <Notice tone="success">{success}</Notice>}

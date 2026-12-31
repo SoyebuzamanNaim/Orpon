@@ -1,5 +1,7 @@
 "use client";
 
+import { PageHeading } from "@/components/page-heading";
+
 import { useCallback, type FormEvent } from "react";
 import { CapacityInputSchema, CategorySchema, UnitSchema } from "@/contracts";
 import { Button, EmptyState, Field, Notice } from "@/components/ui";
@@ -20,13 +22,12 @@ export function CapacityManager() {
   const { activeOrganizationId } = useSession();
   return (
     <section className="stack">
-      <header className="page-heading">
-        <h1>Receiving capacity</h1>
+      <PageHeading icon="building" title={<> Receiving capacity </>}>
         <p>
           Declare what your organization can receive within a specific time
           window. Matching still checks quantity, timing and food eligibility.
         </p>
-      </header>
+      </PageHeading>
       {activeOrganizationId ? (
         <OrganizationCapacity
           key={activeOrganizationId}

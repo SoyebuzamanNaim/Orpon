@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { ProductIcon } from "@/components/product-icon";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { api, ApiRequestError, describeError } from "@/lib/client/api";
 import { useSession } from "@/lib/client/session";
-import { Button, Field, Notice } from "@/components/ui";
+import { Button, Field, Notice, PasswordInput } from "@/components/ui";
 
 export function AuthForm({ register = false }: { register?: boolean }) {
   const router = useRouter();
@@ -73,13 +74,35 @@ export function AuthForm({ register = false }: { register?: boolean }) {
           Build connections with the people and organizations sharing resources
           in your community.
         </p>
+        <div
+          className="auth-story"
+          aria-label="Share a resource, connect with a partner, confirm a handover"
+        >
+          <span>
+            <ProductIcon name="items" />
+            <strong>Share</strong>
+            <small>A useful resource</small>
+          </span>
+          <ProductIcon name="arrow" size={18} />
+          <span>
+            <ProductIcon name="partners" />
+            <strong>Connect</strong>
+            <small>A local partner</small>
+          </span>
+          <ProductIcon name="arrow" size={18} />
+          <span>
+            <ProductIcon name="check" />
+            <strong>Confirm</strong>
+            <small>A handover</small>
+          </span>
+        </div>
         <p className="muted">
           Synthetic demonstration only. Use fictional details and an isolated
           demo account.
         </p>
         <Link href="/docs">Read the demo guide</Link>
       </section>
-      <section className="panel stack" aria-labelledby="auth-title">
+      <section className="panel stack auth-card" aria-labelledby="auth-title">
         <h2 id="auth-title">
           {register ? "Create your account" : "Sign in to Orpon"}
         </h2>
@@ -113,9 +136,8 @@ export function AuthForm({ register = false }: { register?: boolean }) {
                 : undefined
             }
           >
-            <input
+            <PasswordInput
               name="password"
-              type="password"
               autoComplete={register ? "new-password" : "current-password"}
               required
               minLength={register ? 12 : 1}
@@ -126,7 +148,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
             {busy ? "Please wait…" : register ? "Create account" : "Sign in"}
           </Button>
         </form>
-        <p>
+        <p className="auth-switch">
           {register ? "Already have an account? " : "New to Orpon? "}
           <Link href={register ? "/login" : "/register"}>
             {register ? "Sign in" : "Create an account"}

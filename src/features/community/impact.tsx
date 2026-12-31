@@ -39,6 +39,7 @@ export function ImpactPage({
   return (
     <section className="stack">
       <Heading
+        icon="chart"
         level={embedded ? 2 : 1}
         title={
           personal

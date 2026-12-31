@@ -54,7 +54,8 @@ function notificationHref(eventType: string, entityId: string) {
     return `/portal/claims/${encoded(entityId)}`;
   if (/^CAMPAIGN_/.test(eventType)) return `/campaigns/${encoded(entityId)}`;
   if (/^PARTNERSHIP_/.test(eventType)) return "/portal/partnerships";
-  if (/^(RESERVATION_EXPIRED|PICKUP_REMINDER)$/.test(eventType)) return `/portal/claims/${encoded(entityId)}`;
+  if (/^(RESERVATION_EXPIRED|PICKUP_REMINDER)$/.test(eventType))
+    return `/portal/claims/${encoded(entityId)}`;
   if (eventType === "LISTING_EXPIRED") return `/donations/${encoded(entityId)}`;
   if (eventType === "RECURRENCE_DUE") return "/portal/recurrences";
   if (eventType === "TEAM_INVITED") return "/portal/team";
@@ -68,6 +69,7 @@ export function Notifications() {
   return (
     <section className="stack">
       <Heading
+        icon="bell"
         title="Notifications"
         actions={
           <Button variant="secondary" onClick={resource.reload}>
@@ -90,7 +92,7 @@ export function Notifications() {
           return (
             <li
               key={item.id}
-              className={`panel community-record ${item.critical ? "community-recall" : ""}`}
+              className={`panel community-record notification-record ${!item.readAt ? "notification-unread" : ""} ${item.critical ? "community-recall" : ""}`}
             >
               <header>
                 <h2>{readable(item.eventType)}</h2>
@@ -174,6 +176,7 @@ export function Messages() {
   return (
     <section className="stack">
       <Heading
+        icon="message"
         title="Messages"
         actions={
           <Button
@@ -226,7 +229,7 @@ export function Messages() {
         setCursor={setCursor}
       />
       {selected && (
-        <article className="panel stack">
+        <article className="panel stack conversation-panel">
           <h2>{readable(selected.contextType)} conversation</h2>
           <p className="field-hint">
             Activity reference: <code>{selected.contextId}</code>
@@ -437,7 +440,7 @@ export function Availability() {
   const volunteer = session?.roles.includes("VOLUNTEER") ?? false;
   return (
     <section className="stack">
-      <Heading title="Volunteer availability">
+      <Heading icon="calendar" title="Volunteer availability">
         Share the time, area and carrying quantity you can offer. Server checks
         still enforce scheduling conflicts and food-handling qualifications.
       </Heading>
@@ -535,7 +538,7 @@ export function PickupPoints() {
   const resource = useResource("/pickup-points", pickupPointPage, { cursor });
   return (
     <section className="stack">
-      <Heading title="Public pickup points">
+      <Heading icon="need" title="Public pickup points">
         Use approved public or partner-managed locations. Never propose a
         private home or beneficiary address.
       </Heading>
@@ -556,8 +559,13 @@ export function PickupPoints() {
               <Status>Synthetic point</Status>
             </div>
             <p>{point.area}</p>
-            <p>Hours: {point.openingHours}</p><p>Contact: {point.contactAlias}</p>
-            <p>Accessibility: {point.accessibility}</p><p>Allowed resources: {point.allowedCategories.map(readable).join(", ")}</p>
+            <p>Hours: {point.openingHours}</p>
+            <p>Contact: {point.contactAlias}</p>
+            <p>Accessibility: {point.accessibility}</p>
+            <p>
+              Allowed resources:{" "}
+              {point.allowedCategories.map(readable).join(", ")}
+            </p>
             <p>
               {point.foodAllowed
                 ? "Food handling permitted subject to batch and task checks."
@@ -704,10 +712,35 @@ export function PickupPoints() {
         input={PickupPointInputSchema}
         output={PickupPointSchema}
         fields={[
-          { name: "openingHours", label: "Public opening hours", required: true },
-          { name: "contactAlias", label: "Public contact alias", required: true },
-          { name: "accessibility", label: "Accessibility arrangements", type: "textarea", required: true },
-          { name: "categoryPolicy", label: "Permitted resource categories", type: "select", options: [{ value: "ALL_ELIGIBLE", label: "All eligible categories" }, ...categories.map((category) => ({ value: category, label: readable(category) }))], required: true },
+          {
+            name: "openingHours",
+            label: "Public opening hours",
+            required: true,
+          },
+          {
+            name: "contactAlias",
+            label: "Public contact alias",
+            required: true,
+          },
+          {
+            name: "accessibility",
+            label: "Accessibility arrangements",
+            type: "textarea",
+            required: true,
+          },
+          {
+            name: "categoryPolicy",
+            label: "Permitted resource categories",
+            type: "select",
+            options: [
+              { value: "ALL_ELIGIBLE", label: "All eligible categories" },
+              ...categories.map((category) => ({
+                value: category,
+                label: readable(category),
+              })),
+            ],
+            required: true,
+          },
           { name: "name", label: "Public location name", required: true },
           { name: "area", label: "Area", required: true },
           {
@@ -745,7 +778,14 @@ export function PickupPoints() {
           openingHours: values.openingHours,
           contactAlias: values.contactAlias,
           accessibility: values.accessibility,
-          allowedCategories: (values.categoryPolicy === "ALL_ELIGIBLE" ? [...categories] : [values.categoryPolicy]).filter((category) => values.foodAllowed === "true" || !["PACKAGED_FOOD", "PRODUCE", "PREPARED_FOOD"].includes(category)),
+          allowedCategories: (values.categoryPolicy === "ALL_ELIGIBLE"
+            ? [...categories]
+            : [values.categoryPolicy]
+          ).filter(
+            (category) =>
+              values.foodAllowed === "true" ||
+              !["PACKAGED_FOOD", "PRODUCE", "PREPARED_FOOD"].includes(category),
+          ),
           name: values.name,
           area: values.area,
           latitude: Number(values.latitude),
@@ -820,7 +860,7 @@ export function Recurrences() {
   const resource = useResource("/recurrences", recurrencePage, { cursor });
   return (
     <section className="stack">
-      <Heading title="Recurring commitments">
+      <Heading icon="clock" title="Recurring commitments">
         Plan repeated cooperation. Each donation occurrence needs fresh
         quantity, timestamps and safety review.
       </Heading>
@@ -846,8 +886,26 @@ export function Recurrences() {
               {readable(item.kind)} · {readable(item.frequency)}
             </p>
             <p>Next due: {dateText(item.nextDue)}</p>
-            {item.overduePeriods > 0 && <Notice>{item.overduePeriods} complete calendar periods have elapsed since the due time. Review this schedule with your partner; this is not a failed-delivery score.</Notice>}
-            {item.history.length > 0 && <details><summary>Recent schedule history</summary><ol>{item.history.map((event, index) => <li key={`${event.at}:${index}`}>{readable(event.event)} · {dateText(event.at)}{event.reason ? `: ${event.reason}` : ""}</li>)}</ol></details>}
+            {item.overduePeriods > 0 && (
+              <Notice>
+                {item.overduePeriods} complete calendar periods have elapsed
+                since the due time. Review this schedule with your partner; this
+                is not a failed-delivery score.
+              </Notice>
+            )}
+            {item.history.length > 0 && (
+              <details>
+                <summary>Recent schedule history</summary>
+                <ol>
+                  {item.history.map((event, index) => (
+                    <li key={`${event.at}:${index}`}>
+                      {readable(event.event)} · {dateText(event.at)}
+                      {event.reason ? `: ${event.reason}` : ""}
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            )}
             <p>{item.template.description}</p>
             <p className="muted">
               {readable(item.template.category)} · {item.template.unit}.
@@ -874,7 +932,9 @@ export function Recurrences() {
                     label: "Recurring commitment action",
                     type: "select",
                     required: true,
-                    options: item.eligibleActions.filter((action) => ["PAUSE", "END", "RESUME"].includes(action)),
+                    options: item.eligibleActions.filter((action) =>
+                      ["PAUSE", "END", "RESUME"].includes(action),
+                    ),
                   },
                   {
                     name: "reason",

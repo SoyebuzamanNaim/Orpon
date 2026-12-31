@@ -1,5 +1,7 @@
 "use client";
 
+import { PageHeading } from "@/components/page-heading";
+
 import {
   useCallback,
   useEffect,
@@ -150,13 +152,12 @@ export function VerificationPage() {
   }
   return (
     <div className="stack">
-      <header className="page-heading">
-        <h1>Verification</h1>
+      <PageHeading icon="shield" title={<> Verification </>}>
         <p>
           Apply for a role or ask for a review of your organization or donor
           class.
         </p>
-      </header>
+      </PageHeading>
       <Notice>
         Use synthetic demo details. Keep identity documents and personal
         information out of this form.

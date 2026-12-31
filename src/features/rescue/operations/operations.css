@@ -6,10 +6,11 @@
 }
 .operation-meta > div {
   min-width: 0;
+  padding: 0.4rem 0;
 }
 .operation-meta dt {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
 }
 .operation-meta dd {
   margin: 0.2rem 0 0;
@@ -19,7 +20,7 @@
 .operation-progress {
   width: 100%;
   accent-color: var(--forest);
-  height: 1rem;
+  height: 0.65rem;
 }
 .operation-report summary {
   cursor: pointer;
@@ -56,7 +57,7 @@
 }
 .operation-record-id {
   overflow-wrap: anywhere;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 .operation-filter {
@@ -80,4 +81,28 @@
   padding-left: 1.25rem;
   display: grid;
   gap: 0.65rem;
+}
+
+.operation-meta dd {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+.operation-meta dt {
+  margin-bottom: 0.35rem;
+}
+.operation-token {
+  display: inline-block;
+  padding: 1rem 1.4rem;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.operation-match {
+  background: linear-gradient(110deg, #f0f4e8, var(--paper) 50%);
+}
+.operation-filter .button {
+  min-height: 40px;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.8rem;
 }

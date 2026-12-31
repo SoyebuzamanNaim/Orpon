@@ -4,10 +4,13 @@ import {
   cloneElement,
   isValidElement,
   useId,
+  useState,
   type AriaAttributes,
   type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
   type ReactNode,
 } from "react";
+import { ProductIcon, type ProductIconName } from "./product-icon";
 
 export function Button({
   children,
@@ -96,24 +99,72 @@ export function Notice({
       className={`notice ${tone}`}
       role={tone === "error" ? "alert" : "status"}
     >
-      {children}
+      <span className="notice-icon">
+        <ProductIcon
+          name={
+            tone === "error" ? "alert" : tone === "success" ? "check" : "info"
+          }
+          size={20}
+        />
+      </span>
+      <div className="notice-content">{children}</div>
     </div>
   );
 }
 
 export function Status({ children }: { children: ReactNode }) {
-  return <span className="status">{children}</span>;
+  const value =
+    typeof children === "string"
+      ? children.trim().toLowerCase().replaceAll("_", " ")
+      : "";
+  const tone = [
+    "recalled",
+    "quarantined",
+    "expired",
+    "rejected",
+    "suspended",
+    "failed",
+    "cancelled",
+  ].includes(value)
+    ? "danger"
+    : [
+          "pending",
+          "pending review",
+          "requested",
+          "urgent",
+          "draft",
+          "paused",
+        ].includes(value)
+      ? "warning"
+      : [
+            "approved",
+            "accepted",
+            "active",
+            "confirmed",
+            "delivered",
+            "completed",
+            "fulfilled",
+            "published",
+          ].includes(value)
+        ? "success"
+        : "neutral";
+  return <span className={`status status-${tone}`}>{children}</span>;
 }
 
 export function EmptyState({
   title,
   children,
+  icon = "search",
 }: {
   title: string;
   children?: ReactNode;
+  icon?: ProductIconName;
 }) {
   return (
     <div className="empty-state">
+      <span className="empty-state-icon">
+        <ProductIcon name={icon} size={29} />
+      </span>
       <h2>{title}</h2>
       {children && <div className="muted">{children}</div>}
     </div>
@@ -122,8 +173,26 @@ export function EmptyState({
 
 export function LoadingState() {
   return (
-    <p className="loading-state" role="status">
-      Loading…
-    </p>
+    <div className="loading-state" role="status">
+      <span className="loading-ring" aria-hidden="true" />
+      <span>Loading…</span>
+    </div>
+  );
+}
+
+export function PasswordInput(props: InputHTMLAttributes<HTMLInputElement>) {
+  const [revealed, setRevealed] = useState(false);
+  return (
+    <div className="password-control">
+      <input {...props} type={revealed ? "text" : "password"} />
+      <button
+        type="button"
+        aria-label={revealed ? "Hide password" : "Show password"}
+        aria-pressed={revealed}
+        onClick={() => setRevealed((value) => !value)}
+      >
+        {revealed ? "Hide" : "Show"}
+      </button>
+    </div>
   );
 }

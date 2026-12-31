@@ -1,5 +1,7 @@
 "use client";
 
+import { PageHeading } from "@/components/page-heading";
+
 import { useCallback, useState, type FormEvent } from "react";
 import { z } from "zod";
 import {
@@ -22,7 +24,12 @@ import {
   useOperation,
   useResource,
 } from "./common";
-import { FoodReviewQueue, ConversationReports, AllocationPolicy, ActivityHistory } from "@/features/community/completion";
+import {
+  FoodReviewQueue,
+  ConversationReports,
+  AllocationPolicy,
+  ActivityHistory,
+} from "@/features/community/completion";
 import { CustodyDisposition } from "./backups";
 
 export function Moderation() {
@@ -31,14 +38,13 @@ export function Moderation() {
   const canReview = Boolean(session?.capabilities.includes("FOOD_REVIEW"));
   return (
     <section className="stack">
-      <header className="page-heading">
-        <h1>Reports and food incidents</h1>
+      <PageHeading icon="shield" title={<> Reports and food incidents </>}>
         <p>
           Review reported concerns and record food-batch quarantine, recall and
           disposition. Verification of an account is not a food-safety
           certificate.
         </p>
-      </header>
+      </PageHeading>
       {!canModerate && !canReview ? (
         <Notice>
           Your current account does not have moderation or trained food-review
@@ -46,7 +52,14 @@ export function Moderation() {
         </Notice>
       ) : (
         <>
-          {canModerate && <><ReportQueue /><ConversationReports /><AllocationPolicy editable /><ActivityHistory admin /></>}
+          {canModerate && (
+            <>
+              <ReportQueue />
+              <ConversationReports />
+              <AllocationPolicy editable />
+              <ActivityHistory admin />
+            </>
+          )}
           {canReview && <FoodReviewQueue />}
           {(canReview || canModerate) && (
             <>

@@ -1,5 +1,7 @@
 "use client";
 
+import { PageHeading } from "@/components/page-heading";
+
 import Link from "next/link";
 import { useCallback, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -32,7 +34,7 @@ type ResourceQuery = z.input<typeof import("@/contracts").ResourceQuerySchema>;
 
 function NeedSummary({ need, own = false }: { need: NeedDTO; own?: boolean }) {
   return (
-    <article className="panel stack">
+    <article className="panel stack need-card">
       <div className="actions">
         <Status>{label(need.category)}</Status>
         <Status>{label(need.status)}</Status>
@@ -43,7 +45,7 @@ function NeedSummary({ need, own = false }: { need: NeedDTO; own?: boolean }) {
           {label(need.category)} in {need.area}
         </Link>
       </h2>
-      <p>
+      <p className="need-confirmed">
         {need.fulfilledQuantity} of {need.targetQuantity} {need.unit} confirmed
         received
       </p>
@@ -92,14 +94,17 @@ export function NeedBoard({ own = false }: { own?: boolean }) {
   }
   return (
     <section className="stack">
-      <header className="page-heading">
-        <h1>{own ? "Your needs" : "What communities need"}</h1>
-        <p>
-          Share a resource requirement. Confirmed receipts count toward
-          fulfilment; promises and reservations are shown separately.
-        </p>
-      </header>
-      <details className="panel"><summary>How fair allocation works</summary><AllocationPolicy /></details>
+      <PageHeading
+        icon="need"
+        title={own ? "Your needs" : "What communities need"}
+      >
+        Share a resource requirement. Confirmed receipts count toward
+        fulfilment; promises and reservations are shown separately.
+      </PageHeading>
+      <details className="panel allocation-explainer">
+        <summary>How fair allocation works</summary>
+        <AllocationPolicy />
+      </details>
       <div className="actions">
         <Link className="button" href="/portal/needs/new">
           Post a need
@@ -109,7 +114,7 @@ export function NeedBoard({ own = false }: { own?: boolean }) {
         </Link>
       </div>
       <form
-        className="panel stack"
+        className="panel stack need-filter"
         onSubmit={search}
         role="search"
         aria-label="Filter needs"
@@ -202,16 +207,20 @@ export function NeedDetail({ id }: { id: string }) {
       <FetchState {...resource} retry={resource.reload}>
         {need && (
           <>
-            <header className="page-heading">
-              <h1>
-                {label(need.category)} in {need.area}
-              </h1>
+            <PageHeading
+              icon="need"
+              title={
+                <>
+                  {label(need.category)} in {need.area}
+                </>
+              }
+            >
               <div className="actions">
                 <Status>{label(need.status)}</Status>
                 <Status>{label(need.urgency)}</Status>
                 <Status>Synthetic need</Status>
               </div>
-            </header>
+            </PageHeading>
             <dl className="panel operation-meta">
               <div>
                 <dt>Required</dt>
@@ -329,13 +338,12 @@ export function NeedEditor({ id }: { id?: string }) {
   const resource = useResource(loader);
   return (
     <section className="stack">
-      <header className="page-heading">
-        <h1>{id ? "Manage need" : "Post a need"}</h1>
+      <PageHeading icon="need" title={id ? "Manage need" : "Post a need"}>
         <p>
           Use a general community area and fictional details for this synthetic
           demonstration.
         </p>
-      </header>
+      </PageHeading>
       <Link href="/portal/needs">Back to your needs</Link>
       <FetchState {...resource} retry={resource.reload}>
         {(!id || resource.data) && (
@@ -360,8 +368,12 @@ function NeedEditorForm({
   const { session, activeOrganizationId } = useSession();
   const router = useRouter();
   const [kind, setKind] = useState<"FOOD" | "ITEM">(need?.kind ?? "ITEM");
-  const [assisted, setAssisted] = useState(need?.editDetails?.assisted ?? false);
-  const [organization, setOrganization] = useState(need?.editDetails?.organizationId ?? "");
+  const [assisted, setAssisted] = useState(
+    need?.editDetails?.assisted ?? false,
+  );
+  const [organization, setOrganization] = useState(
+    need?.editDetails?.organizationId ?? "",
+  );
   const operation = useOperation();
   const canAssist =
     session?.roles.some((role) => ["NGO", "COMMUNITY"].includes(role)) &&
@@ -430,7 +442,8 @@ function NeedEditorForm({
       <OperationFeedback {...operation} />
       {need && (
         <Notice>
-          Review the saved organization and assisted-request settings. Reconfirm authority before saving an assisted request.
+          Review the saved organization and assisted-request settings. Reconfirm
+          authority before saving an assisted request.
         </Notice>
       )}
       {(!need || need.status === "OPEN") && (

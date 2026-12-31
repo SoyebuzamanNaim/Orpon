@@ -54,13 +54,20 @@ export function CampaignList({ workspace = false }: { workspace?: boolean }) {
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [cursor, setCursor] = useState<string>();
-  const resource = useResource(workspace ? "/me/campaigns" : "/campaigns", communityPages.campaigns, {
-    cursor, search: query || undefined, organizationId: workspace ? activeOrganizationId || undefined : undefined,
-  });
+  const resource = useResource(
+    workspace ? "/me/campaigns" : "/campaigns",
+    communityPages.campaigns,
+    {
+      cursor,
+      search: query || undefined,
+      organizationId: workspace ? activeOrganizationId || undefined : undefined,
+    },
+  );
   const visible = resource.data?.data ?? [];
   return (
     <section className="stack">
       <Heading
+        icon="partners"
         title={
           workspace
             ? "Your campaigns"
@@ -78,7 +85,8 @@ export function CampaignList({ workspace = false }: { workspace?: boolean }) {
       {workspace && (
         <div className="panel stack">
           <p>
-            Your organization’s drafts and invited campaigns appear here. You can also open a campaign by its reference.
+            Your organization’s drafts and invited campaigns appear here. You
+            can also open a campaign by its reference.
           </p>
           <form
             className="inline-form"
@@ -134,7 +142,10 @@ export function CampaignList({ workspace = false }: { workspace?: boolean }) {
       )}
       <div className="card-grid">
         {visible.map((campaign) => (
-          <article key={campaign.id} className="panel community-record">
+          <article
+            key={campaign.id}
+            className="panel community-record campaign-card"
+          >
             <Status>{readable(campaign.status)}</Status>
             <h2>
               <Link href={`/campaigns/${encoded(campaign.id)}`}>
@@ -193,7 +204,7 @@ export function CampaignTargets({ campaign }: { campaign: Campaign }) {
 export function CampaignCreate() {
   return (
     <section className="stack">
-      <Heading title="Create a campaign">
+      <Heading icon="partners" title="Create a campaign">
         Bring organizations together around specific, measurable resource goals.
       </Heading>
       <CampaignEditor />
@@ -440,6 +451,7 @@ export function CampaignDetail({ id }: { id: string }) {
   return (
     <section className="stack">
       <Heading
+        icon="partners"
         title={value?.title ?? "Campaign"}
         actions={<Link href="/campaigns">All campaigns</Link>}
       >
@@ -462,7 +474,10 @@ export function CampaignDetail({ id }: { id: string }) {
               {value.synthetic && <Status>Synthetic demo</Status>}
             </div>
             <p>{value.participantCount} organizations participating</p>
-            <CampaignRoster key={`${value.id}:${value.participantCount}:${rosterVersion}`} campaignId={value.id} />
+            <CampaignRoster
+              key={`${value.id}:${value.participantCount}:${rosterVersion}`}
+              campaignId={value.id}
+            />
             <Link href={`/partners/${encoded(value.organizerOrgId)}`}>
               View organizing partner
             </Link>
@@ -520,7 +535,10 @@ export function CampaignDetail({ id }: { id: string }) {
                 };
               }}
               label="Request campaign action"
-              onSaved={() => { campaign.reload(); setRosterVersion((version) => version + 1); }}
+              onSaved={() => {
+                campaign.reload();
+                setRosterVersion((version) => version + 1);
+              }}
             >
               <p>
                 The server validates your organization authority and

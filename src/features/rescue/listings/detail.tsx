@@ -1,5 +1,7 @@
 "use client";
 
+import { PageHeading } from "@/components/page-heading";
+
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
@@ -172,14 +174,16 @@ function ScopedDonationDetail({ id }: { id: string }) {
   return (
     <section className="stack">
       <Link href="/explore">Back to explore</Link>
-      <div className="page-heading">
-        <div className="actions">
+      <PageHeading
+        icon={item.kind === "FOOD" ? "food" : "items"}
+        title={item.title}
+      >
+        <p>Synthetic donation · {item.area} · Approximate public location</p>
+        <div className="actions record-heading-status">
           <Status>{label(item.category)}</Status>
           <Status>{label(item.status)}</Status>
         </div>
-        <h1>{item.title}</h1>
-        <p>Synthetic donation · {item.area} · Approximate public location</p>
-      </div>
+      </PageHeading>
       {error && <Notice tone="error">{error}</Notice>}
       {["RECALLED", "QUARANTINED"].includes(item.status) && (
         <Notice tone="error">
@@ -187,8 +191,13 @@ function ScopedDonationDetail({ id }: { id: string }) {
           or redistribute it. Follow the authorized incident instructions.
         </Notice>
       )}
-      {item.editDetails && <ActivityHistory entityType="DONATION" entityId={item.id} />}
-      <DonationPhotos listing={item} reload={() => setRevision((value) => value + 1)} />
+      {item.editDetails && (
+        <ActivityHistory entityType="DONATION" entityId={item.id} />
+      )}
+      <DonationPhotos
+        listing={item}
+        reload={() => setRevision((value) => value + 1)}
+      />
       <div className="rescue-details">
         <div className="stack">
           <article className="panel stack">

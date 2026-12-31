@@ -1,5 +1,7 @@
 "use client";
 
+import { PageHeading } from "@/components/page-heading";
+
 import {
   useCallback,
   useEffect,
@@ -461,13 +463,12 @@ export function AdminPage() {
     );
   return (
     <div className="stack">
-      <header className="page-heading">
-        <h1>Review and moderation</h1>
+      <PageHeading icon="shield" title={<> Review and moderation </>}>
         <p>
           Review synthetic applications and record the reason for every
           decision.
         </p>
-      </header>
+      </PageHeading>
       {review && <VerificationQueue key={`reviews-${session.userId}`} />}
       {moderate && (
         <UserDirectory

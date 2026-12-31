@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { DocumentLayout } from "@/components/document-layout";
+import { PageHeading } from "@/components/page-heading";
 import { publicDocs } from "@/content/public-docs";
 import { Notice } from "@/components/ui";
 import Link from "next/link";
@@ -7,14 +9,25 @@ export const metadata: Metadata = { title: "Project documentation" };
 
 export default function DocsPage() {
   return (
-    <div className="content-page stack">
-      <header className="page-heading">
-        <h1>Project documentation</h1>
+    <DocumentLayout
+      sections={[
+        { id: "workflows", title: "Implemented workflows" },
+        { id: "workspace", title: "Using the workspace" },
+        { id: "offline-support", title: "Offline and device support" },
+        { id: "setup", title: "Setup" },
+        { id: "tests", title: "Test commands" },
+        { id: "accounts", title: "Demo accounts" },
+        { id: "limitations", title: "Limitations" },
+        { id: "assets", title: "Current visual assets" },
+        { id: "contributions", title: "Tools and contributions" },
+      ]}
+    >
+      <PageHeading icon="info" title="Project documentation">
         <p>{publicDocs.overview}</p>
         <p className="muted">Current phase · {publicDocs.phase}</p>
-      </header>
+      </PageHeading>
       <Notice>{publicDocs.syntheticDataNotice}</Notice>
-      <section className="panel stack">
+      <section id="workflows" className="panel stack">
         <h2>Implemented workflows</h2>
         <ul className="readable-list">
           {publicDocs.features.map((feature) => (
@@ -22,7 +35,7 @@ export default function DocsPage() {
           ))}
         </ul>
       </section>
-      <section className="panel stack">
+      <section id="workspace" className="panel stack">
         <h2>Using the workspace</h2>
         <p>
           Browse <Link href="/explore">resources</Link>,{" "}
@@ -42,7 +55,7 @@ export default function DocsPage() {
           missing services with simulated successes or sample impact totals.
         </p>
       </section>
-      <section className="panel stack">
+      <section id="offline-support" className="panel stack">
         <h2>Offline and device support</h2>
         <p>
           Installation is offered by supporting browsers. The offline cache
@@ -57,7 +70,7 @@ export default function DocsPage() {
           camera.
         </p>
       </section>
-      <section className="panel stack">
+      <section id="setup" className="panel stack">
         <h2>Setup</h2>
         <ol className="readable-list">
           {publicDocs.setup.map((step) => (
@@ -65,7 +78,7 @@ export default function DocsPage() {
           ))}
         </ol>
       </section>
-      <section className="panel stack">
+      <section id="tests" className="panel stack">
         <h2>Test commands</h2>
         <ul className="command-list">
           {publicDocs.testCommands.map((command) => (
@@ -79,7 +92,7 @@ export default function DocsPage() {
           authorized isolated environment.
         </p>
       </section>
-      <section className="panel stack">
+      <section id="accounts" className="panel stack">
         <h2>Demo accounts</h2>
         {publicDocs.demoAccounts.length === 0 ? (
           <p className="muted">
@@ -102,7 +115,7 @@ export default function DocsPage() {
           </ul>
         )}
       </section>
-      <section className="panel stack">
+      <section id="limitations" className="panel stack">
         <h2>Limitations</h2>
         <ul className="readable-list">
           {publicDocs.limitations.map((limitation) => (
@@ -110,7 +123,7 @@ export default function DocsPage() {
           ))}
         </ul>
       </section>
-      <section className="panel stack">
+      <section id="assets" className="panel stack">
         <h2>Current visual assets</h2>
         <p>
           The interface uses self-hosted Cantarell for body text and controls,
@@ -146,7 +159,7 @@ export default function DocsPage() {
           used in earlier implementation phases.
         </p>
       </section>
-      <section className="panel stack">
+      <section id="contributions" className="panel stack">
         <h2>Tools and contributions</h2>
         <div className="disclosures">
           {publicDocs.disclosures.map((disclosure) => (
@@ -158,6 +171,6 @@ export default function DocsPage() {
           ))}
         </div>
       </section>
-    </div>
+    </DocumentLayout>
   );
 }

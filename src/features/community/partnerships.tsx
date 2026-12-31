@@ -77,6 +77,7 @@ export function Partnerships() {
   return (
     <section className="stack">
       <Heading
+        icon="partners"
         title="Partnerships"
         actions={
           <Link href="/partners" className="button secondary">

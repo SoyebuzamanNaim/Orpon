@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#174c38" />
+    <meta name="theme-color" content="#164b3a" />
     <title>Reconnect to continue | Orpon</title>
     <style>
       body {
         margin: 0;
-        background: #faf8f1;
-        color: #20392d;
+        background: #fbf8f2;
+        color: #203b31;
         font:
           18px/1.65 system-ui,
           sans-serif;
@@ -17,19 +17,24 @@
       main {
         max-width: 42rem;
         margin: 8vh auto;
-        padding: 2rem;
+        padding: clamp(1.5rem, 5vw, 3rem);
+        border: 1px solid #e4e7d8;
+        border-radius: 1.5rem;
+        background: #fffef9;
       }
       h1 {
+        font-family: Georgia, serif;
+        font-weight: 500;
         font-size: clamp(2rem, 7vw, 3.4rem);
         line-height: 1.1;
         letter-spacing: -0.04em;
       }
       a {
         display: inline-block;
-        background: #174c38;
+        background: #164b3a;
         color: #fff;
         padding: 0.8rem 1.2rem;
-        border-radius: 0.4rem;
+        border-radius: 2rem;
         text-decoration: none;
       }
       a:focus-visible {
