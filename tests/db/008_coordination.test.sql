@@ -1,5 +1,5 @@
 begin;
-select plan(24);
+select plan(25);
 insert into auth.users(id,email,raw_user_meta_data)
 select ('90000000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid,'coordination-'||n||'@demo.orpon.test','{}'::jsonb from generate_series(1,5) n;
 insert into public.role_grants(user_id,role,state) values('90000000-0000-4000-8000-000000000004','VOLUNTEER','APPROVED'),('90000000-0000-4000-8000-000000000005','ADMIN','APPROVED');
@@ -8,6 +8,7 @@ insert into public.listings(id,donor_user_id,kind,title,description,category,uni
 insert into public.claims(id,listing_id,requester_user_id,requested_quantity,quantity,state,method,reserved_until)
  values('92000000-0000-4000-8000-000000000001','91000000-0000-4000-8000-000000000001','90000000-0000-4000-8000-000000000002',1,1,'RESERVED','SELF_PICKUP',now()+interval '30 minutes');
 insert into public.delivery_tasks(claim_id,assignee) values('92000000-0000-4000-8000-000000000001','90000000-0000-4000-8000-000000000002');
+select is((select orpon_private.task_dto(t,c,'90000000-0000-4000-8000-000000000001')->>'serviceArea' from public.delivery_tasks t join public.claims c on c.id=t.claim_id where c.id='92000000-0000-4000-8000-000000000001'),'Demo North','Task exposes listing area used for availability matching');
 insert into public.notifications(id,recipient_id,event_key,event_type,entity_id,critical) values('93000000-0000-4000-8000-000000000001','90000000-0000-4000-8000-000000000002','test-recall','FOOD_RECALLED','91000000-0000-4000-8000-000000000001',true);
 select set_config('orpon_test.slot',jsonb_build_object('start',to_char((now()+interval '1 minute') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),'end',to_char((now()+interval '1 hour') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),'area','Demo North','category','BOOKS','unit','UNIT','quantity',2)::text,true);
 set local role authenticated;

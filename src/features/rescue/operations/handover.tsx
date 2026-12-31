@@ -157,7 +157,7 @@ function HandoverForm({
   return (
     <>
       <div className="actions">
-        <Status>{label(task.stage)}</Status>
+        <Status>{task.stage === "ASSIGNED" && task.schedule ? "Scheduled" : label(task.stage)}</Status>
         <Status>{label(task.method)}</Status>
       </div>
       <OperationFeedback {...operation} />

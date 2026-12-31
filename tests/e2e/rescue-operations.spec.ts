@@ -95,6 +95,19 @@ const task: TaskDTO = {
   eligibleActions: ["REDEEM_RECEIPT_TOKEN"],
 };
 
+test("volunteer task shows the area used for availability and scheduled handover consistently", async ({ page }) => {
+  const scheduled: TaskDTO = { ...task, method: "VOLUNTEER", stage: "ASSIGNED", serviceArea: "Synthetic East", schedule: { start: "2049-12-31T12:00:00.000Z", end: future } };
+  await isolateApi(page, { session: individualSession, handle: async (route, url) => {
+    if (url.pathname === `/api/v1/tasks/${taskId}`) { await success(route, scheduled); return true; }
+    return false;
+  } });
+  await page.goto(`/portal/tasks/${taskId}`);
+  await expect(page.getByText("Synthetic East")).toBeVisible();
+  await expect(page.getByText("Scheduled", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Use handover PIN" }).click();
+  await expect(page.getByText("Scheduled", { exact: true })).toBeVisible();
+});
+
 test("Need Board separates confirmed receipts from commitments and uses coarse location", async ({
   page,
 }) => {

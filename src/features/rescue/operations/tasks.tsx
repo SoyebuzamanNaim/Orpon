@@ -92,6 +92,9 @@ export function TasksList() {
                 <p>
                   {label(task.method)} in {task.pickupPoint.area}
                 </p>
+                {task.method === "VOLUNTEER" && task.serviceArea && (
+                  <p>Availability service area: {task.serviceArea}</p>
+                )}
                 <p className="muted">
                   {task.schedule
                     ? `${dateLabel(task.schedule.start)} to ${dateLabel(task.schedule.end)}`
@@ -294,6 +297,12 @@ function TaskRecord({
         </Notice>
       )}
       <dl className="panel operation-meta">
+        {task.method === "VOLUNTEER" && task.serviceArea && (
+          <div>
+            <dt>Availability service area</dt>
+            <dd>{task.serviceArea}</dd>
+          </div>
+        )}
         <div>
           <dt>Pickup area</dt>
           <dd>{task.pickupPoint.area}</dd>

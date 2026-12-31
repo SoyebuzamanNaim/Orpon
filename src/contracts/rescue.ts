@@ -73,7 +73,7 @@ export const TaskActionInputSchema = z.strictObject({ action: z.enum(["SCHEDULE"
   schedule: Window.optional(), reason: Reason.optional(), safetyConfirmed: z.boolean().optional() });
 export const TaskSchema = z.strictObject({ id: IdSchema, allocationId: IdSchema, method: z.enum(["SELF_PICKUP", "VOLUNTEER"]),
   stage: z.enum(["RESERVED", "ASSIGNED", "PICKED_UP", "DELIVERED", "CONFIRMED", "CANCELLED", "EXPIRED", "QUARANTINED", "FAILED"]),
-  assignee: IdSchema.nullable(), schedule: Window.nullable(), pickupPoint: z.strictObject({ id: IdSchema, name: z.string(), area: AreaSchema, latitude: z.number(), longitude: z.number() }), eligibleActions: z.array(z.string()) });
+  assignee: IdSchema.nullable(), schedule: Window.nullable(), serviceArea: AreaSchema.optional(), pickupPoint: z.strictObject({ id: IdSchema, name: z.string(), area: AreaSchema, latitude: z.number(), longitude: z.number() }), eligibleActions: z.array(z.string()) });
 export const TokenInputSchema = z.strictObject({ stage: z.enum(["PICKUP", "RECEIPT"]) });
 export const RedeemInputSchema = TokenInputSchema.extend({ token: z.string().regex(/^[0-9]{8}$/), safetyConfirmed: z.literal(true) });
 export const TokenSchema = z.strictObject({ token: z.string(), expiresAt: TimestampSchema, stage: z.enum(["PICKUP", "RECEIPT"]) });

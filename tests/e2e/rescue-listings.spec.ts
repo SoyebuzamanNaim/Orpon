@@ -106,6 +106,30 @@ test("listing assistant uses current form facts and applies only a reviewed desc
 });
 
 test.describe("P2 listing UI with explicit isolated response overrides", () => {
+  test("shared map locations show each offer and select the correct card", async ({ page }) => {
+    await isolateApi(page, {
+      handle: async (route, url) => {
+        if (url.pathname !== "/api/v1/donations") return false;
+        await success(route, [
+          donation({ title: "First books" }),
+          donation({ id: "50000000-0000-4000-8000-000000000002", title: "Second books" }),
+          donation({ id: "50000000-0000-4000-8000-000000000003", title: "Other area", publicPin: { latitude: 23.9, longitude: 90.5 } }),
+        ], null);
+        return true;
+      },
+    });
+    await page.goto("/explore");
+    await expect(page.getByRole("link", { name: "First books" })).toBeVisible();
+    await page.getByRole("button", { name: "Show map" }).click();
+    const map = page.getByRole("region", { name: /Approximate resource locations/ });
+    await expect(map.locator(".leaflet-interactive")).toHaveCount(2);
+    await map.locator(".leaflet-interactive").first().click();
+    await expect(map.getByText("2 offers at this approximate location").first()).toBeVisible();
+    await map.getByRole("button", { name: "Second books" }).click();
+    await expect(page.getByText("Counts show offers on this page", { exact: false })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Locate on map" }).nth(1)).toHaveAttribute("aria-pressed", "true");
+  });
+
   test("discovery filters, paginates and keeps list usable when map tiles fail", async ({
     page,
   }) => {

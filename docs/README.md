@@ -11,7 +11,7 @@
 | [ARCHITECTURE.md](./ARCHITECTURE.md) | Tech stack, repository layout, request/data flow, server/client boundaries, contracts, PWA |
 | [FEATURES_AND_WORKFLOWS.md](./FEATURES_AND_WORKFLOWS.md) | All actor roles, core & enhanced features, step-by-step end-to-end workflows |
 | [API_REFERENCE.md](./API_REFERENCE.md) | Complete `/api/v1/*` route catalog, headers, auth/CSRF/idempotency rules, error envelope |
-| [DATABASE_AND_MIGRATIONS.md](./DATABASE_AND_MIGRATIONS.md) | PostgreSQL 17 schema (38 tables), 27 ordered migrations, RLS/grants, indexes, pgTAP |
+| [DATABASE_AND_MIGRATIONS.md](./DATABASE_AND_MIGRATIONS.md) | PostgreSQL 17 schema, ordered migrations, RLS/grants, indexes, pgTAP |
 | [LOCAL_SETUP_AND_TESTING.md](./LOCAL_SETUP_AND_TESTING.md) | Local Docker DB setup, `.env.local` configuration, demo seeding, verification commands |
 | [SECURITY_AND_SAFETY.md](./SECURITY_AND_SAFETY.md) | OWASP controls, food-safety governance, recall workflow, privacy model, operational limits |
 

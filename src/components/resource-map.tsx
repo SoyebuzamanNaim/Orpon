@@ -32,10 +32,14 @@ export default function ResourceMap({
   const map = useRef<LeafletMap | null>(null);
   const markers = useRef<Map<string, CircleMarker>>(new Map());
   const select = useRef(onSelect);
+  const selectedItem = useRef(selectedId);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     select.current = onSelect;
   }, [onSelect]);
+  useEffect(() => {
+    selectedItem.current = selectedId;
+  }, [selectedId]);
   useEffect(() => {
     let disposed = false;
     const currentMarkers = markers.current;
@@ -59,25 +63,50 @@ export default function ResourceMap({
         });
         tiles.addTo(instance);
         const bounds: [number, number][] = [];
+        const groups = new Map<string, ResourceMapItem[]>();
         items.slice(0, 100).forEach((item) => {
+          const key = `${item.publicPin.latitude},${item.publicPin.longitude}`;
+          const group = groups.get(key) ?? [];
+          group.push(item);
+          groups.set(key, group);
+        });
+        groups.forEach((group) => {
+          const item = group[0];
           // Public contract pins are already rounded to 0.01 degrees.
           const point: [number, number] = [
             item.publicPin.latitude,
             item.publicPin.longitude,
           ];
           const name = document.createElement("span");
-          name.textContent = item.title;
+          name.textContent = group.length === 1 ? item.title : `${group.length} offers at this approximate location`;
+          const active = group.some((entry) => entry.id === selectedItem.current);
           const marker = L.circleMarker(point, {
-            radius: 9,
+            radius: active ? 13 : 9,
             color: "#174c38",
             fillColor: "#174c38",
-            fillOpacity: 0.7,
+            fillOpacity: active ? 1 : 0.7,
             weight: 2,
           })
             .addTo(instance)
             .bindTooltip(name);
-          marker.on("click", () => select.current(item.id));
-          markers.current.set(item.id, marker);
+          if (group.length === 1) {
+            marker.on("click", () => select.current(item.id));
+          } else {
+            const popup = document.createElement("div");
+            const heading = document.createElement("strong");
+            heading.textContent = `${group.length} offers at this approximate location`;
+            popup.appendChild(heading);
+            group.forEach((entry) => {
+              const button = document.createElement("button");
+              button.type = "button";
+              button.textContent = entry.title;
+              button.style.display = "block";
+              button.addEventListener("click", () => select.current(entry.id));
+              popup.appendChild(button);
+            });
+            marker.bindPopup(popup);
+          }
+          group.forEach((entry) => markers.current.set(entry.id, marker));
           bounds.push(point);
         });
         if (bounds.length)
@@ -94,13 +123,13 @@ export default function ResourceMap({
     };
   }, [items]);
   useEffect(() => {
-    markers.current.forEach((marker, id) =>
+    const selected = selectedId ? markers.current.get(selectedId) : undefined;
+    new Set(markers.current.values()).forEach((marker) =>
       marker.setStyle({
-        radius: id === selectedId ? 13 : 9,
-        fillOpacity: id === selectedId ? 1 : 0.7,
+        radius: marker === selected ? 13 : 9,
+        fillOpacity: marker === selected ? 1 : 0.7,
       }),
     );
-    const selected = selectedId ? markers.current.get(selectedId) : undefined;
     if (selected) {
       map.current?.panTo(selected.getLatLng());
       selected.openTooltip();
@@ -132,7 +161,7 @@ export default function ResourceMap({
       )}
       <p className="field-hint">
         Approximate public pins only. Map distance is not a route or travel-time
-        estimate.
+        estimate. Counts show offers on this page, not people or item quantities.
       </p>
       {onBounds && (
         <Button variant="secondary" onClick={searchArea}>

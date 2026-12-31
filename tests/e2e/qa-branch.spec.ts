@@ -20,6 +20,8 @@ test("late pickup suggestions retain a typed reference outside the suggestion pa
   await expect(page.locator(`datalist option[value="${firstPoint}"]`)).toHaveCount(1);
   await expect(pickup).toHaveValue(otherReference);
   await expect(pickup).toBeEditable();
+  await page.getByLabel("Choose a pickup point").selectOption({ label: "Synthetic first point — Demo North (food & items)" });
+  await expect(pickup).toHaveValue(firstPoint);
 });
 
 test("sponsor suggestions allow recipients beyond page one and exclude closed campaign choices", async ({ page }) => {

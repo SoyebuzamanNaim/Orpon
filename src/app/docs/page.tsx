@@ -88,8 +88,8 @@ const repoDocFiles = [
   { file: "docs/ARCHITECTURE.md", desc: "Tech stack, Mermaid flow diagram, folder map and patterns" },
   { file: "docs/FEATURES_AND_WORKFLOWS.md", desc: "All roles, core workflows and enhancements" },
   { file: "docs/API_REFERENCE.md", desc: "Full catalog of 90 /api/v1/* handlers and contracts" },
-  { file: "docs/DATABASE_AND_MIGRATIONS.md", desc: "38-table schema, 27 migrations, RLS, indexes and pgTAP" },
-  { file: "docs/LOCAL_SETUP_AND_TESTING.md", desc: "Docker setup, env config, demo seed and test commands" },
+  { file: "docs/DATABASE_AND_MIGRATIONS.md", desc: "Schema, migrations, RLS, indexes and pgTAP" },
+  { file: "docs/LOCAL_SETUP_AND_TESTING.md", desc: "Docker setup, env config, local seed and test commands" },
   { file: "docs/SECURITY_AND_SAFETY.md", desc: "OWASP controls, food-safety governance and privacy limits" },
 ];
 
@@ -229,7 +229,7 @@ export default function DocsPage() {
           The schema comprises <strong>38 tables</strong> (35 in{" "}
           <code>public</code> with RLS enabled and direct access revoked, plus 3
           internal tables in <code>orpon_private</code>),{" "}
-          <strong>27 ordered immutable migrations</strong>,{" "}
+          <strong>Ordered immutable migrations</strong>,{" "}
           <strong>22 explicit indexes</strong> and{" "}
           <strong>7 public RPC entrypoints</strong> (<code>orpon_foundation</code>,{" "}
           <code>orpon_rescue</code>, <code>orpon_partnerships</code>,{" "}
@@ -238,7 +238,7 @@ export default function DocsPage() {
         </p>
         <p className="muted">
           Database permissions and invariants are verified by 22 pgTAP test
-          files (286 assertions) under <code>tests/db/</code>.
+          files under <code>tests/db/</code>.
         </p>
       </section>
 
@@ -319,7 +319,7 @@ export default function DocsPage() {
         {publicDocs.demoAccounts.length === 0 ? (
           <p className="muted">
             The local seed creates private throwaway accounts under ignored{" "}
-            <code>supabase/.temp/demo-accounts-*.json</code>. Hosted credentials
+            <code>supabase/.temp/</code>. Hosted credentials
             are provided privately by the project owner.
           </p>
         ) : (

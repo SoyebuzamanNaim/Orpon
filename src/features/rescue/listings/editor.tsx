@@ -199,6 +199,7 @@ function DonationForm({
   const [fields, setFields] = useState<Record<string, string[]>>({});
   const [saved, setSaved] = useState<DonationDTO | null>(null);
   const [pickupPoints, setPickupPoints] = useState<z.output<typeof PickupPointSchema>[]>([]);
+  const [pickupPointId, setPickupPointId] = useState(initial?.editDetails?.pickupPointId ?? "");
   const [pointsLoaded, setPointsLoaded] = useState(false);
   const [pointsError, setPointsError] = useState("");
   const pointsId = useId();
@@ -817,6 +818,21 @@ function DonationForm({
               />
             </Field>
           </div>
+          {eligiblePickupPoints.length > 0 && (
+            <Field label="Choose a pickup point">
+              <select
+                value={eligiblePickupPoints.some((point) => point.id === pickupPointId) ? pickupPointId : ""}
+                onChange={(event) => setPickupPointId(event.target.value)}
+              >
+                <option value="">Choose a public pickup point…</option>
+                {eligiblePickupPoints.map((point) => (
+                  <option key={point.id} value={point.id}>
+                    {point.name} — {point.area}{point.foodAllowed ? " (food & items)" : " (items only)"}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
           <Field
             label="Approved pickup point"
             error={fieldError("pickupPointId")}
@@ -831,7 +847,8 @@ function DonationForm({
               <input
                 name="pickupPointId"
                 list={pointsId}
-                defaultValue={initial?.editDetails?.pickupPointId}
+                value={pickupPointId}
+                onChange={(event) => setPickupPointId(event.target.value)}
                 required
                 pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
                 placeholder="Approved point reference"

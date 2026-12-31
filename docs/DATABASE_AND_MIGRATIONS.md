@@ -1,6 +1,6 @@
 # Database & Migrations
 
-Orpon uses **PostgreSQL 17** with **27 ordered SQL migrations** under `supabase/migrations/`. Applied migrations are immutable — every schema evolution adds a forward migration.
+Orpon uses **PostgreSQL 17** with ordered SQL migrations under `supabase/migrations/`. Applied migrations are immutable — every schema evolution adds a forward migration.
 
 ## Schema Isolation Model
 
@@ -38,7 +38,7 @@ Orpon uses **PostgreSQL 17** with **27 ordered SQL migrations** under `supabase/
 
 ## Running Database Tests (pgTAP)
 
-`tests/db/` holds **22 pgTAP SQL assertion files (286 assertions)**. Run against a clean disposable local stack:
+`tests/db/` holds pgTAP SQL assertion files. Run against a clean disposable local stack:
 
 ```sh
 npm run db:reset:local
