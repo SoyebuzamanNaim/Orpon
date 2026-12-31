@@ -82,9 +82,11 @@ test.describe("real disposable enhancement workflows",()=>{
       await business.page.getByRole("link",{name:"View saved donation",exact:true}).click();
       const bytes=await sharp({create:{width:16,height:16,channels:3,background:"#ff00ff"}}).png().toBuffer();
       await business.page.getByLabel("Resource photo",{exact:true}).setInputFiles({name:"synthetic.png",mimeType:"image/png",buffer:bytes});
-      const image=mutation(business.page,`/donations/${draft.id}/photos`);
-      await business.page.getByRole("button",{name:"Upload resource photo",exact:true}).click();
-      expect((await image).status()).toBe(201);
+      const [image] = await Promise.all([
+        business.page.waitForResponse(r => new URL(r.url()).pathname === `/api/v1/donations/${draft.id}/photos` && r.request().method() === "POST", { timeout: 15_000 }),
+        business.page.getByRole("button",{name:"Upload resource photo",exact:true}).click(),
+      ]);
+      expect(image.status()).toBe(201);
       await expect(business.page.getByRole("img",{name:`Resource: ${name}`,exact:true})).toBeVisible();
       await business.page.getByRole("button",{name:"Remove photo",exact:true}).click();
       await expect(business.page.getByRole("img",{name:`Resource: ${name}`,exact:true})).toHaveCount(0);

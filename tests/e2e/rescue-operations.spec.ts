@@ -105,7 +105,7 @@ test("volunteer task shows the area used for availability and scheduled handover
   await expect(page.getByText("Synthetic East")).toBeVisible();
   await expect(page.getByText("Scheduled", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Use handover PIN" }).click();
-  await expect(page.getByText("Scheduled", { exact: true })).toBeVisible();
+  await expect(page.getByText("Scheduled", { exact: true }).filter({ visible: true })).toBeVisible();
 });
 
 test("Need Board separates confirmed receipts from commitments and uses coarse location", async ({
