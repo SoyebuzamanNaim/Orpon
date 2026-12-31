@@ -2,6 +2,8 @@
 
 Base: `dd095f1`. The user rejected the previous UI because it did not communicate the problem, product story or quality expected. This pass is on `codex/product-story-redesign`; original local guidance and skills backup are preserved.
 
+Validated implementation: `398e866893786493adbb67dca2319bc62b246d8b`. The final documentation disclosure was rebuilt and its focused browser check passed; the image, license and `/docs` all returned HTTP 200. This handoff follow-up is documentation only. The local production preview is available on port 3100 for design review.
+
 ## Diagnosis and direction
 
 The previous homepage led with a generic sharing slogan and a decorative box. It did not immediately connect surplus, unmet needs and coordinated delivery. Discovery gave every record a long undifferentiated stack. The workspace gave account setup the same prominence as actual coordination. These are information hierarchy and task flow problems, beyond surface styling.
