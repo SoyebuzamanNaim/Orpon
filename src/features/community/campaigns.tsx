@@ -144,7 +144,7 @@ export function CampaignList({ workspace = false }: { workspace?: boolean }) {
             ))}
           </select>
         </Field>
-        <Field label="Organizer community area" hint="Match the area on the organizing partner’s profile.">
+        <Field label="Organizer community area">
           <input value={area} minLength={2} maxLength={120} onChange={(event) => setArea(event.target.value)} />
         </Field>
         <Button type="submit" variant="secondary">

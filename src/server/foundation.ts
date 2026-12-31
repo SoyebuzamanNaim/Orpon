@@ -65,7 +65,14 @@ export function createFoundationHandler(operation: Operation) {
         if (policy.demoMode && !/@[^@]+\.test$/i.test(registration.email)) {
           throw new ApiFailure("INELIGIBLE", "Use a .test email address for registration.");
         }
-        const { data, error } = await client.auth.signUp({ email: registration.email, password: registration.password, options: { data: { displayName: registration.displayName } } });
+        const { data, error } = await client.auth.signUp({
+          email: registration.email,
+          password: registration.password,
+          options: {
+            data: { displayName: registration.displayName },
+            emailRedirectTo: `${new URL(policy.appUrl).origin}/auth/callback`,
+          },
+        });
         if (error) {
           if (error.status && error.status < 500 && error.status !== 429) throw new ApiFailure("VALIDATION_ERROR", "Registration could not be completed. Check your details.");
           throw providerFailure(error);

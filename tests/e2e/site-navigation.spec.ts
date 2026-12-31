@@ -80,3 +80,22 @@ test("receipts expand their workspace group and identify the current page", asyn
   await expect(receipts).toHaveAttribute("aria-current", "page");
   await expect(navigation.locator('[aria-current="page"]')).toHaveCount(1);
 });
+
+test("install orpon button renders inside the footer when install prompt fires", async ({
+  page,
+}) => {
+  await isolateApi(page);
+  await page.goto("/");
+  await page.evaluate(() => {
+    const event = new Event("beforeinstallprompt", { cancelable: true }) as Event & {
+      prompt: () => Promise<void>;
+      userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+    };
+    event.prompt = async () => undefined;
+    event.userChoice = Promise.resolve({ outcome: "dismissed" });
+    window.dispatchEvent(event);
+  });
+  await expect(
+    page.locator("footer").getByRole("button", { name: "Install Orpon", exact: true }),
+  ).toBeVisible();
+});

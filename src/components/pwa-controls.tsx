@@ -17,12 +17,22 @@ function subscribeNetwork(notify: () => void) {
   };
 }
 
-export function PwaControls() {
+export function ConnectivityBanner() {
   const online = useSyncExternalStore(
     subscribeNetwork,
     () => navigator.onLine,
     () => true,
   );
+  if (online) return null;
+  return (
+    <div className="connectivity-banner" role="alert">
+      <strong>You are offline.</strong> Changes are paused. Reconnect and
+      refresh before requesting, approving or confirming a handover.
+    </div>
+  );
+}
+
+export function PwaControls() {
   const [install, setInstall] = useState<InstallEvent | null>(null);
   const [update, setUpdate] = useState<ServiceWorker | null>(null);
   const [message, setMessage] = useState("");
@@ -117,41 +127,33 @@ export function PwaControls() {
     }
   }
 
+  if (!install && !update && !message) return null;
+
   return (
-    <>
-      {!online && (
-        <div className="connectivity-banner" role="alert">
-          <strong>You are offline.</strong> Changes are paused. Reconnect and
-          refresh before requesting, approving or confirming a handover.
-        </div>
+    <div className="pwa-controls actions">
+      {install && (
+        <Button variant="secondary" onClick={() => void installApp()}>
+          Install Orpon
+        </Button>
       )}
-      {(install || update || message) && (
-        <div className="pwa-controls actions">
-          {install && (
-            <Button variant="secondary" onClick={() => void installApp()}>
-              Install Orpon
-            </Button>
-          )}
-          {update && (
-            <>
-              <p>
-                An update is ready. Finish or copy any unsaved work before
-                loading it.
-              </p>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  reloadAfterUpdate.current = true;
-                  update.postMessage({ type: "ACTIVATE_UPDATE" });
-                }}
-              >
-                Load update
-              </Button>
-            </>
-          )}
-          {message && <p role="status">{message}</p>}
-        </div>
+      {update && (
+        <>
+          <p>
+            An update is ready. Finish or copy any unsaved work before
+            loading it.
+          </p>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              reloadAfterUpdate.current = true;
+              update.postMessage({ type: "ACTIVATE_UPDATE" });
+            }}
+          >
+            Load update
+          </Button>
+        </>
       )}
-    </>
+      {message && <p role="status">{message}</p>}
+    </div>
   );
 }

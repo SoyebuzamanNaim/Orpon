@@ -183,10 +183,13 @@ code {
   color: #69330f;
 }
 .pwa-controls {
-  max-width: 1152px;
-  margin: 0 auto 1.5rem;
-  padding: 0 1.25rem;
   font-size: 0.85rem;
+}
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.9rem;
 }
 .table-scroll {
   overflow-x: auto;
@@ -607,6 +610,9 @@ th {
   }
   .site-footer {
     flex-direction: column;
+  }
+  .footer-links {
+    align-items: flex-start;
   }
   .page-heading {
     margin-top: 1rem;

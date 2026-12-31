@@ -2,11 +2,22 @@
 
 import Link from "next/link";
 import { ProductIcon } from "@/components/product-icon";
-import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState, type FormEvent } from "react";
 import { api, ApiRequestError, describeError } from "@/lib/client/api";
 import { useSession } from "@/lib/client/session";
 import { Button, Field, Notice, PasswordInput } from "@/components/ui";
+
+function VerificationErrorNotice() {
+  const searchParams = useSearchParams();
+  if (searchParams.get("verified") !== "0") return null;
+  return (
+    <Notice tone="error">
+      Your email verification link was invalid or expired. Sign in or create an
+      account again.
+    </Notice>
+  );
+}
 
 export function AuthForm({
   register = false,
@@ -119,7 +130,15 @@ export function AuthForm({
           className="stack"
           aria-busy={busy}
         >
-          {error && <Notice tone="error">{error}</Notice>}
+          {error ? (
+            <Notice tone="error">{error}</Notice>
+          ) : (
+            !register && (
+              <Suspense fallback={null}>
+                <VerificationErrorNotice />
+              </Suspense>
+            )
+          )}
           {register && (
             <Field label="Display name" error={fields.displayName?.[0]}>
               <input
@@ -133,11 +152,7 @@ export function AuthForm({
           <Field
             label="Email"
             error={fields.email?.[0]}
-            hint={
-              register && demoMode
-                ? "Use a .test email address, such as neighbor@example.test."
-                : undefined
-            }
+            hint={register ? (demoMode ? "Use a .test email address, such as neighbor@example.test." : "Enter a valid email address.") : undefined}
           >
             <input
               name="email"

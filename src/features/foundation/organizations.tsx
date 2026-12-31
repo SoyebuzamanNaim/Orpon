@@ -120,10 +120,10 @@ export function OrganizationDirectory() {
             ))}
           </select>
         </Field>
-        <Field label="Community area" hint="Match the community area shown on a partner profile.">
+        <Field label="Community area">
           <input value={area} minLength={2} maxLength={120} onChange={(event) => setArea(event.target.value)} />
         </Field>
-        <Field label="Capability" hint="Use the capability label from a partner profile, for example PACKAGING.">
+        <Field label="Capability">
           <input value={capability} maxLength={80} onChange={(event) => setCapability(event.target.value)} />
         </Field>
         <Button type="submit" disabled={loading}>

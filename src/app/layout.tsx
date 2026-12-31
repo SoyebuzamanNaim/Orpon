@@ -3,7 +3,7 @@ import Link from "next/link";
 import localFont from "next/font/local";
 import { SessionProvider } from "@/lib/client/session";
 import { SiteHeader } from "@/components/site-header";
-import { PwaControls } from "@/components/pwa-controls";
+import { ConnectivityBanner, PwaControls } from "@/components/pwa-controls";
 import "./globals.css";
 
 const cantarell = localFont({
@@ -48,7 +48,7 @@ export default function RootLayout({
           <main id="main-content" className="site-main" tabIndex={-1}>
             {children}
           </main>
-          <PwaControls />
+          <ConnectivityBanner />
           <footer className="site-footer">
             <div>
               <Link href="/" className="wordmark">
@@ -56,11 +56,14 @@ export default function RootLayout({
               </Link>
               <p>Surplus resources. Shared responsibility.</p>
             </div>
-            <nav aria-label="Footer navigation">
-              <Link href="/safety">Safety & privacy</Link>
-              <Link href="/docs">Project docs</Link>
-              <Link href="/impact">Shared impact</Link>
-            </nav>
+            <div className="footer-links">
+              <nav aria-label="Footer navigation">
+                <Link href="/safety">Safety & privacy</Link>
+                <Link href="/docs">Project docs</Link>
+                <Link href="/impact">Shared impact</Link>
+              </nav>
+              <PwaControls />
+            </div>
             <p className="footer-note">
               Built around SDG 17, target 17.17.
             </p>
