@@ -49,6 +49,7 @@ export function VerificationPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const submitting = useRef(false);
   const allowed = Boolean(session?.capabilities.includes("VERIFICATION_APPLY"));
+  const requestableRoles = RequestedRoleSchema.options.filter((role) => !session?.roles.includes(role));
   const memberships =
     session?.memberships.filter(
       (membership) =>
@@ -155,7 +156,7 @@ export function VerificationPage() {
       <PageHeading icon="shield" title={<> Verification </>}>
         <p>
           Apply for a role or ask for a review of your organization or donor
-          class.
+          class. Role promotions take effect only after an authorized administrator approves them.
         </p>
       </PageHeading>
       <Notice>
@@ -194,13 +195,14 @@ export function VerificationPage() {
             </select>
           </Field>
           {type === "ROLE" && (
-            <Field label="Requested role">
-              <select name="role">
-                {RequestedRoleSchema.options.map((role) => (
+            <Field label="Requested role" hint="Business, NGO, community and sponsor access also requires an approved organization membership.">
+              <select name="role" required disabled={requestableRoles.length === 0}>
+                {requestableRoles.map((role) => (
                   <option key={role} value={role}>
                     {role.toLowerCase().replaceAll("_", " ")}
                   </option>
                 ))}
+                {requestableRoles.length === 0 && <option value="">All available roles are already approved</option>}
               </select>
             </Field>
           )}
@@ -254,7 +256,7 @@ export function VerificationPage() {
               rows={4}
             />
           </Field>
-          <Button type="submit" disabled={busy}>
+          <Button type="submit" disabled={busy || (type === "ROLE" && requestableRoles.length === 0)}>
             {busy ? "Sending…" : "Request verification"}
           </Button>
         </form>

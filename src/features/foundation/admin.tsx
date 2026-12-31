@@ -12,6 +12,8 @@ import {
 import {
   VerificationDecisionInputSchema,
   AdminUserActionInputSchema,
+  AccountStateSchema,
+  RoleSchema,
   VerificationStateSchema,
   type VerificationDTO,
   type AdminUserDTO,
@@ -86,6 +88,7 @@ function VerificationReview({
         <Status>{request.state.toLowerCase()}</Status>
         <h3>{verificationTargetLabel(request.target)}</h3>
         <p className="muted">Request {request.id.slice(0, 8)}</p>
+        <p className="muted">Applicant account: <code>{request.requesterUserId}</code></p>
       </div>
       <p>{request.details}</p>
       {request.reason && <p>Previous review — {request.reason}</p>}
@@ -154,7 +157,7 @@ function VerificationReview({
   );
 }
 
-function VerificationQueue() {
+function VerificationQueue({ onReviewed }: { onReviewed: () => void }) {
   const [requests, setRequests] = useState<VerificationDTO[]>([]);
   const [state, setState] = useState("PENDING");
   const [cursor, setCursor] = useState<string | undefined>();
@@ -197,6 +200,7 @@ function VerificationQueue() {
   }, [load]);
   async function reviewed() {
     await load();
+    onReviewed();
     setNotice(
       "Review list refreshed. Each request shows its current server status.",
     );
@@ -320,6 +324,7 @@ function UserModeration({
   return (
     <article className="panel stack">
       <h3>{user.displayName}</h3>
+      <p className="muted">Account: <code>{user.userId}</code></p>
       <Status>{user.state.toLowerCase()}</Status>
       <p>
         {user.roles
@@ -354,17 +359,24 @@ function UserModeration({
   );
 }
 
-function UserDirectory({ currentUserId }: { currentUserId: string }) {
+function UserDirectory({ currentUserId, reviewVersion }: { currentUserId: string; reviewVersion: number }) {
   const [users, setUsers] = useState<AdminUserDTO[]>([]);
   const [cursor, setCursor] = useState<string | undefined>();
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [role, setRole] = useState("");
+  const [accountState, setAccountState] = useState("");
   const requestVersion = useRef({ value: 0 });
   const load = useCallback(() => {
     const version = ++requestVersion.current.value;
     return api
-      .listUsers({ limit: 20, cursor })
+      .listUsers({
+        limit: 20,
+        cursor,
+        ...(role && { role: RoleSchema.parse(role) }),
+        ...(accountState && { state: AccountStateSchema.parse(accountState) }),
+      })
       .then((result) => {
         if (version === requestVersion.current.value) {
           setUsers(result.data);
@@ -381,17 +393,31 @@ function UserDirectory({ currentUserId }: { currentUserId: string }) {
       .finally(() => {
         if (version === requestVersion.current.value) setLoading(false);
       });
-  }, [cursor]);
+  }, [cursor, role, accountState]);
   useEffect(() => {
     const requestState = requestVersion.current;
     void load();
     return () => {
       requestState.value++;
     };
-  }, [load]);
+  }, [load, reviewVersion]);
   return (
     <section className="stack">
       <h2>Account moderation</h2>
+      <div className="actions">
+        <Field label="Filter by role">
+          <select value={role} onChange={(event) => { setRole(event.target.value); setCursor(undefined); setLoading(true); }}>
+            <option value="">All roles</option>
+            {RoleSchema.options.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ").toLowerCase()}</option>)}
+          </select>
+        </Field>
+        <Field label="Filter by account status">
+          <select value={accountState} onChange={(event) => { setAccountState(event.target.value); setCursor(undefined); setLoading(true); }}>
+            <option value="">All statuses</option>
+            {AccountStateSchema.options.map((value) => <option key={value} value={value}>{value.toLowerCase()}</option>)}
+          </select>
+        </Field>
+      </div>
       {loading ? (
         <LoadingState />
       ) : error ? (
@@ -451,6 +477,7 @@ function UserDirectory({ currentUserId }: { currentUserId: string }) {
 
 export function AdminPage() {
   const { session, status } = useSession();
+  const [reviewVersion, setReviewVersion] = useState(0);
   if (status === "loading") return <LoadingState />;
   const review = session?.capabilities.includes("VERIFICATION_REVIEW");
   const moderate = session?.capabilities.includes("USER_MODERATE");
@@ -469,11 +496,12 @@ export function AdminPage() {
           decision.
         </p>
       </PageHeading>
-      {review && <VerificationQueue key={`reviews-${session.userId}`} />}
+      {review && <VerificationQueue key={`reviews-${session.userId}`} onReviewed={() => setReviewVersion((value) => value + 1)} />}
       {moderate && (
         <UserDirectory
           key={`users-${session.userId}`}
           currentUserId={session.userId}
+          reviewVersion={reviewVersion}
         />
       )}
     </div>

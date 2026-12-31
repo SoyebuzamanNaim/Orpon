@@ -8,7 +8,13 @@ import { api, ApiRequestError, describeError } from "@/lib/client/api";
 import { useSession } from "@/lib/client/session";
 import { Button, Field, Notice, PasswordInput } from "@/components/ui";
 
-export function AuthForm({ register = false }: { register?: boolean }) {
+export function AuthForm({
+  register = false,
+  demoMode = false,
+}: {
+  register?: boolean;
+  demoMode?: boolean;
+}) {
   const router = useRouter();
   const { refresh } = useSession();
   const [busy, setBusy] = useState(false);
@@ -126,7 +132,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
             label="Email"
             error={fields.email?.[0]}
             hint={
-              register
+              register && demoMode
                 ? "Use a .test email address, such as neighbor@example.test."
                 : undefined
             }

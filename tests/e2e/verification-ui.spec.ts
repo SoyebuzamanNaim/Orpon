@@ -41,6 +41,9 @@ test.describe("P1 isolated verification and review browser interactions", () => 
         .getByLabel("Requested role")
         .getByRole("option", { name: "admin", exact: true }),
     ).toHaveCount(0);
+    await expect(
+      page.getByLabel("Requested role").getByRole("option", { name: "individual", exact: true }),
+    ).toHaveCount(0);
     await page.getByLabel("Requested role").selectOption("VOLUNTEER");
     await page
       .getByLabel("Review details")
@@ -101,15 +104,41 @@ test.describe("P1 isolated verification and review browser interactions", () => 
     expect(keys[1]).toBe(keys[0]);
   });
 
+  test("admin can filter accounts by approved role and status", async ({ page }) => {
+    let filters = "";
+    await isolateApi(page, {
+      session: adminSession,
+      handle: async (route, url) => {
+        if (url.pathname === "/api/v1/admin/users") {
+          filters = url.searchParams.toString();
+          await success(route, [], null);
+          return true;
+        }
+        if (url.pathname === "/api/v1/admin/verifications") {
+          await success(route, [], null);
+          return true;
+        }
+        return false;
+      },
+    });
+    await page.goto("/portal/admin");
+    await page.getByLabel("Filter by role").selectOption("VOLUNTEER");
+    await page.getByLabel("Filter by account status").selectOption("ACTIVE");
+    await expect.poll(() => filters).toContain("role=VOLUNTEER");
+    await expect.poll(() => filters).toContain("state=ACTIVE");
+  });
+
   test("admin decision requires a reason and refreshes from server state", async ({
     page,
   }) => {
     let decision: unknown;
     let approved = false;
+    let accountReads = 0;
     await isolateApi(page, {
       session: adminSession,
       handle: async (route, url) => {
         if (url.pathname === "/api/v1/admin/users") {
+          accountReads++;
           await success(route, [], null);
           return true;
         }
@@ -162,6 +191,7 @@ test.describe("P1 isolated verification and review browser interactions", () => 
     await expect(
       page.getByRole("heading", { name: "No requests in this queue" }),
     ).toBeVisible();
+    await expect.poll(() => accountReads).toBeGreaterThan(1);
     expect(decision).toEqual({
       action: "APPROVE",
       reason: "Synthetic independent review.",

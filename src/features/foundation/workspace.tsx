@@ -425,6 +425,7 @@ export function WorkspaceOverview() {
         <p className="workspace-greeting">Welcome, {session.displayName}</p>
         <h1>Your workspace</h1>
         <p>Move a shared resource from an offer to a confirmed handover.</p>
+        {session.capabilities.includes("VERIFICATION_APPLY") && <Link href="/portal/verification">Request another role</Link>}
       </div>
       <div className="workspace-actions">
         <article>

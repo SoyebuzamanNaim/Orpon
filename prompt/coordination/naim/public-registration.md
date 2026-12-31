@@ -1,0 +1,11 @@
+# Ordinary email registration and role requests
+
+On 31 December 2026 the owner requested ordinary email signup, no email verification, the existing hosted database and continued visibility of its sample content, plus administrator-controlled role promotion. No SMTP setup is required for that explicitly chosen autoconfirmed flow. Public Supabase Auth settings were read without credentials in output: signup and email provider are enabled, `mailer_autoconfirm=true`, and social/anonymous providers are disabled.
+
+Local ignored `.env` and `.env.local` and the Vercel production setting now use `ORPON_DEMO_MODE=false`. `ORPON_ALLOW_DEMO_SEED`, `ORPON_REAL_PREPARED_FOOD_ENABLED` and `NEXT_PUBLIC_ORPON_FIXTURE_MODE` remain false. There is no service-role/database/seed credential in the Vercel runtime environment. The maintenance credential pasted into chat must be rotated by the owner through the provider; this work does not claim that exposed credential was revoked.
+
+The registration page's email hint follows the configured mode. Signup still accepts no role input; the database signup trigger grants only `INDIVIDUAL`. The workspace links to role applications, already approved roles are omitted, and applicants receive the current persisted request status. Administrators can filter accounts by effective role and account status and correlate the full account identifier with an application's requester. Existing independent review, required reasons, approved organization membership, suspension, audit, strict input schemas and database/API permission checks remain authoritative. Administrator and food-reviewer authority are excluded from public role applications.
+
+This is an account-access release, not a food-operation approval. The existing sample records, food reviews, pickup points and impact remain fictional. The application still has synthetic domain contracts and the documented per-worker application auth limiter, supplemented by provider limits. Email autoconfirmation deliberately does not establish ownership of the address; approval decisions must not treat that address as identity evidence. P6 release readiness is not advanced.
+
+Validation and deployed revision are appended only after actual completion. No hosted DDL, data reset, reseed or account password change is needed for these source changes.
