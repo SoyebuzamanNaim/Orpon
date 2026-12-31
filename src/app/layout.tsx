@@ -44,9 +44,6 @@ export default function RootLayout({
           <a href="#main-content" className="skip-link">
             Skip to content
           </a>
-          <div className="demo-banner">
-            No real food distribution
-          </div>
           <SiteHeader />
           <main id="main-content" className="site-main" tabIndex={-1}>
             {children}

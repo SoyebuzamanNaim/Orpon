@@ -17,7 +17,7 @@ test.describe("P1 isolated browser UI with explicit test response overrides", ()
       "waste",
     );
     await expect(page.locator("body")).not.toContainText(/\b(synthetic|demo)\b/i);
-    await expect(page.getByText("No real food distribution", { exact: true })).toBeVisible();
+    await expect(page.getByText("No real food distribution", { exact: true })).toHaveCount(0);
     await page.keyboard.press("Tab");
     await expect(
       page.getByRole("link", { name: "Skip to content" }),

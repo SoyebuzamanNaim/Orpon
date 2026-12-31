@@ -112,13 +112,6 @@ code {
 .skip-link:focus {
   top: 0.7rem;
 }
-.demo-banner {
-  padding: 0.35rem 1rem;
-  text-align: center;
-  background: #e9eee2;
-  color: #53694e;
-  font-size: 0.7rem;
-}
 .site-header {
   max-width: 1164px;
   margin: 12px auto 0;

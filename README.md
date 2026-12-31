@@ -43,11 +43,30 @@ The migrations create private application tables, explicit user-scoped RPC grant
 | Sponsors and AI | In-kind offers with independent recipient confirmation; optional categorical AI wording with an editable manual path. No money or safety certification. |
 | PWA and access | Responsive layouts, keyboard support, public-only offline fallback, map/list fallback and optional camera scanning with manual PIN entry. |
 
-Photos accept at most three still JPEG/PNG/WebP files per draft, up to 4 MiB and 16 megapixels each. This leaves multipart headroom below Vercel's default request-body limit. The server limits decoding, applies orientation, removes metadata, resizes and stores bounded WebP output. Only completed photos are public; donors can remove interrupted uploads. Images are synthetic and do not prove condition or food safety.
+Photos accept at most three still JPEG/PNG/WebP files per draft, up to 4 MiB and 16 megapixels each. This leaves multipart headroom below Vercel's default request-body limit. The server limits decoding, applies orientation, removes metadata, resizes and stores bounded WebP output. Only completed photos are public; donors can remove interrupted uploads. Hosted sample listings use the openly licensed reference images credited below; they do not prove actual condition, packaging or food safety. Ordinary uploads retain private Supabase Storage and the existing access checks. Authorized public sample images are delivered by Cloudinary after the same photo-visibility check; Cloudinary credentials are used only by the private upload operation.
+
+## Sample image sources
+
+The owner requested that the hosted fictional listings use freely reusable images, uploaded to **Cloudinary**. These are reference images, not photographs of actual offered goods. Ten distinct [CC0 1.0 public-domain](https://creativecommons.org/publicdomain/zero/1.0/) assets serve twelve existing photo records: the book image is reused for the completed book collection, and the classroom image is reused for the desk and chair offers. Files were resized to at most 1200 pixels, stripped of metadata and converted to WebP before uploading. Versioned HTTPS Cloudinary URLs are stored against these specific sample records; API keys and secrets are excluded from Git and the deployed application.
+
+| Listing image | Original source and credit | License |
+|---|---|---|
+| Books / completed reading collection | [Stack of old books — Suzy Hazelwood, PxHere](https://pxhere.com/en/photo/1456175) | CC0 1.0 |
+| Jackets | [Clothing rack — PxHere](https://pxhere.com/en/photo/1176303) | CC0 1.0 |
+| Desks / chairs | [Classroom furniture — PxHere](https://pxhere.com/en/photo/875185) | CC0 1.0 |
+| Kitchen essentials | [Kitchen utensils — PxHere](https://pxhere.com/en/photo/1295412) | CC0 1.0 |
+| Desk fan illustration | [Vintage mint green electric desk fan — OpenClipart via FreeSVG](https://freesvg.org/vintage-mint-green-electric-desk-fan) | CC0 1.0 |
+| Exercise books | [Notebook and pencil — PxHere](https://pxhere.com/en/photo/697821) | CC0 1.0 |
+| Bedding | [Folded household linen — PxHere](https://pxhere.com/en/photo/1253405) | CC0 1.0 |
+| Rice | [Dry pantry staples in jars — PxHere](https://pxhere.com/en/photo/1013061) | CC0 1.0 |
+| Lentils | [Dried red lentils — PxHere](https://pxhere.com/en/photo/909562) | CC0 1.0 |
+| Vegetables | [Vegetable basket — PxHere](https://pxhere.com/en/photo/879579) | CC0 1.0 |
+
+Except for the named book photographer and OpenClipart illustration, the selected PxHere pages identify their uploader as “CC0-Photographers”; no individual authorship is claimed here. The synthetic-data disclosure and image credits are intentionally in this README, as requested by the owner; the site uses ordinary interface labels and omits the former global food-distribution banner. Server-side food eligibility, expiry, review and custody rules remain enabled.
 
 ## Synthetic accounts
 
-The owner-authorized hosted sample dataset contains 13 donations (10 item offers and 3 food batches), 7 needs, 3 campaigns, 3 accepted partnerships, 3 in-kind sponsor offers, 12 resource illustrations, 2 conversations with 4 messages, 2 availability slots, 2 listing templates, 2 weekly recurrences and 8 declared waste records. It includes a private draft, a food batch awaiting review, a pending claim, a volunteer collection and a completed campaign. The completed campaign was exercised through separate donor/recipient sessions and independent pickup/receipt confirmations; no aggregate impact counters were inserted or edited. Every record remains fictional, including recorded confirmations and business declarations.
+The owner-authorized hosted sample dataset contains 13 donations (10 item offers and 3 food batches), 7 needs, 3 campaigns, 3 accepted partnerships, 3 in-kind sponsor offers, 12 resource images, 2 conversations with 4 messages, 2 availability slots, 2 listing templates, 2 weekly recurrences and 8 declared waste records. It includes a private draft, a food batch awaiting review, a pending claim, a volunteer collection and a completed campaign. The completed campaign was exercised through separate donor/recipient sessions and independent pickup/receipt confirmations; no aggregate impact counters were inserted or edited. Every record remains fictional, including recorded confirmations and business declarations.
 
 An explicitly authorized isolated database can be seeded using its server-only maintenance key:
 
@@ -116,5 +135,7 @@ Naim and Jihad directed OpenAI Codex during the original implementation. The use
 | PostgreSQL / pgTAP | Persistent transactions and SQL assertions | PostgreSQL License |
 | Cantarell / Noto Serif | Self-hosted body and display fonts, with notices in `public/fonts` | SIL Open Font License 1.1 |
 | OpenAI image generation | Homepage community-handover image directed by Jihad; fictional illustrative scene | Provider terms |
+| PxHere / OpenClipart via FreeSVG | Hosted resource reference images; individual sources credited above | CC0 1.0 |
+| Cloudinary | Public delivery of the owner-authorized sample resource images | Provider terms; image copyrights/licenses remain as credited above |
 
 Versions are pinned in `package.json` and `package-lock.json`. Earlier frontend assistance also used specialist agents, a local frontend-design skill and cached Prettier, as recorded in the historical handoffs. No additional agent was delegated work in this completion session.
