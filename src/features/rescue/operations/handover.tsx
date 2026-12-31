@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { RedeemInputSchema, TokenSchema, type TaskDTO } from "@/contracts";
 import { Button, Field, Notice, Status } from "@/components/ui";
+import { ApiRequestError } from "@/lib/client/api";
 import { rescueApi } from "@/lib/client/rescue-api";
 import { useSession } from "@/lib/client/session";
 import { HandoverQr, ScanHandoverCode } from "@/components/handover-code";
@@ -50,6 +51,7 @@ export function Handover({ id }: { id: string }) {
             key={`${id}-${resource.data.data.stage}-${resource.data.data.eligibleActions.join(",")}-${session?.userId}-${activeOrganizationId}`}
             task={resource.data.data}
             reload={resource.reload}
+            revalidate={resource.revalidate}
           />
         )}
       </FetchState>
@@ -57,7 +59,15 @@ export function Handover({ id }: { id: string }) {
   );
 }
 
-function HandoverForm({ task, reload }: { task: TaskDTO; reload: () => void }) {
+function HandoverForm({
+  task,
+  reload,
+  revalidate,
+}: {
+  task: TaskDTO;
+  reload: () => void;
+  revalidate: () => void;
+}) {
   const [stage, setStage] = useState<"PICKUP" | "RECEIPT">(
     ["PICKED_UP", "DELIVERED"].includes(task.stage) ? "RECEIPT" : "PICKUP",
   );
@@ -81,9 +91,20 @@ function HandoverForm({ task, reload }: { task: TaskDTO; reload: () => void }) {
   async function issue() {
     setToken(null);
     const result = await operation.run(
-      () => rescueApi.handoverToken(task.id, { stage }),
+      () =>
+        rescueApi.handoverToken(task.id, { stage }).catch((cause: unknown) => {
+          if (cause instanceof ApiRequestError && cause.status === 410) {
+            throw new ApiRequestError(
+              "Handover PIN cannot be issued yet or has expired. Check that the scheduled collection window is open and the reservation has not expired.",
+              cause.code,
+              cause.fieldErrors,
+              cause.status,
+            );
+          }
+          throw cause;
+        }),
       "PIN issued. Share it only with the authorized handover participant.",
-      reload,
+      revalidate,
     );
     if (result) {
       if (result.data.stage !== stage) {
@@ -116,7 +137,7 @@ function HandoverForm({ task, reload }: { task: TaskDTO; reload: () => void }) {
         setToken(null);
         setEnteredToken("");
         form.reset();
-        reload();
+        revalidate();
       },
     );
     if (result) {

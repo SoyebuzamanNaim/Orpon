@@ -192,8 +192,33 @@ function DonationForm({
   const [error, setError] = useState("");
   const [fields, setFields] = useState<Record<string, string[]>>({});
   const [saved, setSaved] = useState<DonationDTO | null>(null);
+  const [pickupPoints, setPickupPoints] = useState<
+    Array<{ id: string; name: string; area: string; foodAllowed: boolean; approved: boolean }>
+  >([]);
+  const [pointsLoaded, setPointsLoaded] = useState(false);
   const formElement = useRef<HTMLFormElement>(null);
   const [assistantNotice, setAssistantNotice] = useState("");
+  useEffect(() => {
+    let alive = true;
+    void requestEndpoint(coordinationEndpoints.listPickupPoints, {
+      query: { limit: 100 },
+    })
+      .then((result) => {
+        if (!alive) return;
+        const rows = (result as { data?: Array<{ id: string; name: string; area: string; foodAllowed: boolean; approved: boolean }> }).data ?? [];
+        setPickupPoints(rows);
+        setPointsLoaded(true);
+      })
+      .catch(() => {
+        if (alive) setPointsLoaded(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const eligiblePickupPoints = pickupPoints.filter(
+    (point) => point.approved && (kind !== "FOOD" || point.foodAllowed),
+  );
   const fieldError = (name: string) => fields[name]?.join(" ");
   function validate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -360,8 +385,26 @@ function DonationForm({
         setSaved(result.data);
       }
     } catch (error) {
-      setError(serviceError(error));
-      if (error instanceof ApiRequestError) setFields(error.fieldErrors);
+      if (error instanceof ApiRequestError) {
+        if (error.code === "EXPIRED") {
+          setError(
+            "This pickup window, preparation time, or food safety cutoff has passed or falls outside the allowed policy window. Check your pickup, prepared, and best-before dates.",
+          );
+        } else if (error.code === "FORBIDDEN") {
+          setError(
+            "You do not have permission to post this food source or organization donation. Check that you selected the matching verified organization and donor type.",
+          );
+        } else if (error.code === "INELIGIBLE") {
+          setError(
+            "This donation does not meet the current eligibility rules (for example: pickup point food allowance, donor verification, or storage/source policy).",
+          );
+        } else {
+          setError(serviceError(error));
+        }
+        setFields(error.fieldErrors);
+      } else {
+        setError(serviceError(error));
+      }
     } finally {
       setBusy(false);
     }
@@ -775,17 +818,43 @@ function DonationForm({
             </Field>
           </div>
           <Field
-            label="Approved pickup point reference"
+            label="Approved pickup point"
             error={fieldError("pickupPointId")}
-            hint="Use the approved point reference supplied by your demo coordinator. Private home pickup is not offered."
+            hint={
+              eligiblePickupPoints.length > 0
+                ? "Select an approved community pickup point. Private home pickup is not offered."
+                : pointsLoaded
+                  ? "No approved pickup points match this resource type yet. Manage points in Pickup points."
+                  : "Loading approved pickup points…"
+            }
           >
-            <input
-              name="pickupPointId"
-              defaultValue={initial?.editDetails?.pickupPointId}
-              required
-              pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
-              placeholder="Approved point reference"
-            />
+            {eligiblePickupPoints.length > 0 ? (
+              <select
+                name="pickupPointId"
+                defaultValue={
+                  initial?.editDetails?.pickupPointId ??
+                  eligiblePickupPoints[0]?.id ??
+                  ""
+                }
+                required
+              >
+                <option value="">Choose an approved pickup point…</option>
+                {eligiblePickupPoints.map((point) => (
+                  <option key={point.id} value={point.id}>
+                    {point.name} — {point.area}
+                    {point.foodAllowed ? " (food & items)" : " (items only)"}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                name="pickupPointId"
+                defaultValue={initial?.editDetails?.pickupPointId}
+                required
+                pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+                placeholder="Approved point reference"
+              />
+            )}
           </Field>
         </fieldset>
         {!review && (
@@ -909,7 +978,8 @@ export function DonationLifecycle({
   async function action(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const action = String(form.get("action"));
     setBusy(true);
     setError("");
@@ -924,6 +994,7 @@ export function DonationLifecycle({
             action: action as "SUBMIT" | "PUBLISH" | "CANCEL" | "REJECT",
             reason: String(form.get("reason")),
           });
+      formElement.reset();
       onChange?.(result.data);
       setNotice(`The service returned status: ${label(result.data.status)}.`);
     } catch (error) {
@@ -951,7 +1022,11 @@ export function DonationLifecycle({
       {error && <Notice tone="error">{error}</Notice>}
       {notice && <Notice tone="success">{notice}</Notice>}
       {(allowed.length > 0 || canReview) && (
-        <form className="stack" onSubmit={action}>
+        <form
+          key={`${item.id}-${item.status}-${allowed.join(",")}`}
+          className="stack"
+          onSubmit={action}
+        >
           <Field label="Available action">
             <select name="action">
               {allowed.map((action) => (

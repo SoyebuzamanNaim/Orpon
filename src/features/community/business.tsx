@@ -24,7 +24,7 @@ import {
   wasteRecordSchema,
 } from "@/lib/client/community-api";
 import { useSession } from "@/lib/client/session";
-import { fetchImpactCsv } from "@/lib/client/api";
+import { api, fetchImpactCsv } from "@/lib/client/api";
 import {
   EntityActions,
   EntityForm,
@@ -388,6 +388,35 @@ export function Sponsor() {
   const resource = useResource("/sponsor-offers", communityPages.sponsors, {
     cursor,
   });
+  const [orgList, setOrgList] = useState<
+    Array<{ id: string; name: string; area: string }>
+  >([]);
+  useEffect(() => {
+    let alive = true;
+    void api
+      .listOrganizations({ limit: 50 })
+      .then((result) => {
+        if (alive) setOrgList(result.data);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const campaigns = useResource("/campaigns", communityPages.campaigns, {
+    limit: 50,
+  });
+  const orgNames = new Map(
+    orgList.map((org) => [org.id, `${org.name} — ${org.area}`]),
+  );
+  const orgOptions = orgList.map((org) => ({
+    value: org.id,
+    label: `${org.name} — ${org.area}`,
+  }));
+  const campaignOptions = (campaigns.data?.data ?? []).map((campaign) => ({
+    value: campaign.id,
+    label: campaign.title,
+  }));
   const sponsor =
     !!activeOrganizationId && !!session?.roles.includes("SPONSOR");
   return (
@@ -414,7 +443,10 @@ export function Sponsor() {
               Offer reference: <code>{offer.id}</code>
             </p>
             <p>
-              Recipient organization: <code>{offer.targetOrganizationId}</code>
+              Recipient organization:{" "}
+              {orgNames.get(offer.targetOrganizationId) ?? (
+                <code>{offer.targetOrganizationId}</code>
+              )}
             </p>
             <p>
               {offer.quantity} {offer.unit}
@@ -481,7 +513,9 @@ export function Sponsor() {
           },
           {
             name: "targetOrganizationId",
-            label: "Recipient organization reference",
+            label: "Recipient organization",
+            type: orgOptions.length ? "select" : "text",
+            options: orgOptions.length ? orgOptions : undefined,
             required: true,
           },
           {
@@ -501,7 +535,9 @@ export function Sponsor() {
           },
           {
             name: "campaignId",
-            label: "Campaign reference (optional)",
+            label: "Campaign (optional)",
+            type: campaignOptions.length ? "select" : "text",
+            options: campaignOptions.length ? campaignOptions : undefined,
             hint: "The recipient must participate in this active campaign.",
           },
           {
