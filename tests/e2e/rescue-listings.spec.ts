@@ -270,8 +270,8 @@ test.describe("P2 listing UI with explicit isolated response overrides", () => {
     await page.goto(`/donations/${listingId}`);
     await page.getByLabel("Quantity (Unit)", { exact: true }).fill("2");
     await page.getByRole("button", { name: "Request quantity", exact: true }).click();
-    await expect(page.getByRole("alert").filter({ hasText: "This listing is no longer available" })).toContainText("may have expired, been recalled or quarantined");
     await expect.poll(() => unavailableReads).toBeGreaterThan(0);
+    await expect(page.getByRole("alert").filter({ hasText: "This listing is no longer available" })).toContainText("may have expired, been recalled or quarantined");
   });
 
   for (const status of ["EXPIRED", "RECALLED", "QUARANTINED"] as const) {

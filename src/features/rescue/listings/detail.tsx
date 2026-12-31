@@ -64,7 +64,7 @@ function ScopedDonationDetail({ id }: { id: string }) {
       })
       .catch((error) => {
         if (alive) {
-          setError(serviceError(error));
+          setError((current) => current || serviceError(error));
           setLoading(false);
         }
       });
