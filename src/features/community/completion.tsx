@@ -11,8 +11,17 @@ import { MessageSchema } from "@/contracts/coordination";
 import { CampaignParticipantSchema, ConversationDecisionSchema, ConversationReportSchema, ReliabilitySchema } from "@/contracts/completion";
 import { EntityForm, Pager, ResourceState, dateText, encoded, readable, useResource } from "./shared";
 
+const reliabilityEnvelope = successSchema(ReliabilitySchema);
+const donationPage = pageSchema(DonationSchema);
+const participantPage = pageSchema(CampaignParticipantSchema);
+const reportPage = pageSchema(ConversationReportSchema);
+const messagePage = pageSchema(MessageSchema);
+const pickupPage = pageSchema(PickupPointSchema);
+const policyEnvelope = successSchema(AllocationPolicySchema);
+const activityPage = pageSchema(ActivitySchema);
+
 export function Reliability({ organizationId }: { organizationId: string }) {
-  const resource = useResource(`/organizations/${encoded(organizationId)}/reliability`, successSchema(ReliabilitySchema));
+  const resource = useResource(`/organizations/${encoded(organizationId)}/reliability`, reliabilityEnvelope);
   const history = resource.data?.data;
   return <section className="panel stack">
     <h2>Recorded fulfillment history</h2>
@@ -33,7 +42,7 @@ export function Reliability({ organizationId }: { organizationId: string }) {
 
 export function FoodReviewQueue() {
   const [cursor, setCursor] = useState<string>();
-  const resource = useResource("/admin/food-reviews", pageSchema(DonationSchema), { cursor });
+  const resource = useResource("/admin/food-reviews", donationPage, { cursor });
   return <section className="panel stack"><h2>Food batches awaiting qualified review</h2>
     <ResourceState {...resource} retry={resource.reload} />
     {resource.data?.data.length === 0 && <p>No unexpired batches await review.</p>}
@@ -48,7 +57,7 @@ export function FoodReviewQueue() {
 
 export function CampaignRoster({ campaignId }: { campaignId: string }) {
   const [cursor, setCursor] = useState<string>();
-  const resource = useResource(`/campaigns/${encoded(campaignId)}/participants`, pageSchema(CampaignParticipantSchema), { cursor });
+  const resource = useResource(`/campaigns/${encoded(campaignId)}/participants`, participantPage, { cursor });
   return <section className="panel stack"><h2>Participating organizations</h2>
     <ResourceState {...resource} retry={resource.reload} />
     <ul className="record-list">{resource.data?.data.map((participant) => <li key={participant.organizationId}>
@@ -60,7 +69,7 @@ export function CampaignRoster({ campaignId }: { campaignId: string }) {
 
 export function ConversationReports() {
   const [cursor, setCursor] = useState<string>();
-  const resource = useResource("/admin/conversation-reports", pageSchema(ConversationReportSchema), { cursor });
+  const resource = useResource("/admin/conversation-reports", reportPage, { cursor });
   return <section className="stack"><h2>Reported conversations</h2>
     <ResourceState {...resource} retry={resource.reload} />
     {resource.data?.data.length === 0 && <p>No reported conversations.</p>}
@@ -78,7 +87,7 @@ export function ConversationReports() {
 }
 function ReportedMessages({ reportId }: { reportId: string }) {
   const [cursor, setCursor] = useState<string>();
-  const resource = useResource(`/admin/conversation-reports/${encoded(reportId)}/messages`, pageSchema(MessageSchema), { cursor });
+  const resource = useResource(`/admin/conversation-reports/${encoded(reportId)}/messages`, messagePage, { cursor });
   return <div className="stack"><p>Restricted to administrators reviewing this report. Access is audited.</p>
     <ResourceState {...resource} retry={resource.reload} />
     <ol className="record-list">{resource.data?.data.map((message) => <li key={message.id}><p>{message.body}</p><small>{dateText(message.createdAt)} · Sender <code>{message.senderUserId}</code></small></li>)}</ol>
@@ -88,7 +97,7 @@ function ReportedMessages({ reportId }: { reportId: string }) {
 
 export function PickupProposals({ admin = false }: { admin?: boolean }) {
   const [cursor, setCursor] = useState<string>();
-  const resource = useResource(admin ? "/admin/pickup-points" : "/me/pickup-points", pageSchema(PickupPointSchema), { cursor });
+  const resource = useResource(admin ? "/admin/pickup-points" : "/me/pickup-points", pickupPage, { cursor });
   return <section className="stack"><h2>{admin ? "Pickup points awaiting review" : "Your pickup point proposals"}</h2>
     <Button variant="secondary" onClick={resource.reload}>Refresh proposals</Button>
     <ResourceState {...resource} retry={resource.reload} />
@@ -106,7 +115,7 @@ export function PickupProposals({ admin = false }: { admin?: boolean }) {
 }
 
 export function AllocationPolicy({ editable = false }: { editable?: boolean }) {
-  const resource = useResource("/allocation-policy", successSchema(AllocationPolicySchema));
+  const resource = useResource("/allocation-policy", policyEnvelope);
   const policy = resource.data?.data;
   return <section className="panel stack"><h2>Fair allocation rules</h2>
     <ResourceState {...resource} retry={resource.reload} />
@@ -124,7 +133,7 @@ export function AllocationPolicy({ editable = false }: { editable?: boolean }) {
 export function ActivityHistory({ entityType, entityId, admin = false }: { entityType?: "DONATION" | "CLAIM" | "TASK"; entityId?: string; admin?: boolean }) {
   const [opened, setOpened] = useState(false);
   const [cursor, setCursor] = useState<string>();
-  const resource = useResource(admin ? "/admin/audit-events" : "/activity", pageSchema(ActivitySchema), admin ? { cursor } : { cursor, entityType, entityId }, opened);
+  const resource = useResource(admin ? "/admin/audit-events" : "/activity", activityPage, admin ? { cursor } : { cursor, entityType, entityId }, opened);
   return <details className="panel stack" onToggle={(event) => setOpened(event.currentTarget.open)}><summary>{admin ? "Restricted audit history" : "Activity history"}</summary>
     {opened && <>
       <p className="muted">Most recent events first. Records describe actions and decisions; they do not certify food safety.</p>

@@ -410,6 +410,7 @@ export function CampaignDetail({ id }: { id: string }) {
     validId,
   );
   const [cursor, setCursor] = useState<string>();
+  const [rosterVersion, setRosterVersion] = useState(0);
   const contributions = useResource(
     `/campaigns/${encoded(validId ? id : "invalid")}/contributions`,
     communityPages.contributions,
@@ -461,7 +462,7 @@ export function CampaignDetail({ id }: { id: string }) {
               {value.synthetic && <Status>Synthetic demo</Status>}
             </div>
             <p>{value.participantCount} organizations participating</p>
-            <CampaignRoster campaignId={value.id} />
+            <CampaignRoster key={`${value.id}:${value.participantCount}:${rosterVersion}`} campaignId={value.id} />
             <Link href={`/partners/${encoded(value.organizerOrgId)}`}>
               View organizing partner
             </Link>
@@ -519,7 +520,7 @@ export function CampaignDetail({ id }: { id: string }) {
                 };
               }}
               label="Request campaign action"
-              onSaved={campaign.reload}
+              onSaved={() => { campaign.reload(); setRosterVersion((version) => version + 1); }}
             >
               <p>
                 The server validates your organization authority and
