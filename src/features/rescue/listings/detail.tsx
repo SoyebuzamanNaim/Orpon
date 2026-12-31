@@ -136,11 +136,10 @@ function ScopedDonationDetail({ id }: { id: string }) {
     } catch (error) {
       if (
         error instanceof ApiRequestError &&
-        error.code === "EXPIRED" &&
-        ["RECALLED", "QUARANTINED"].includes(item.status)
+        error.code === "EXPIRED"
       ) {
         setError(
-          "This batch has been recalled or quarantined and can no longer be claimed.",
+          "This listing is no longer available. It may have expired, been recalled or quarantined, or have no remaining quantity.",
         );
       } else if (
         error instanceof ApiRequestError &&
