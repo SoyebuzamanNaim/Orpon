@@ -19,12 +19,18 @@
 
 # production
 /build
+/dist/
 
 # misc
 .DS_Store
+Thumbs.db
 *.pem
+*.key
+*.p12
+*.pfx
 
 # debug
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -44,7 +50,20 @@ next-env.d.ts
 !.env.example
 supabase/.temp/
 supabase/.branches/
+demo-accounts-*.json
+*-demo-accounts.md
 playwright-report/
 test-results/
-coverage/
+blob-report/
+playwright/.cache/
+playwright/.auth/
 .agents/
+.cache/
+.idea/
+.vscode/
+/*.local-backup.json
+*.swp
+*.swo
+*~
+*.orig
+*.rej
