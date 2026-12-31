@@ -2,6 +2,8 @@
 
 Environment: https://orpon-mocha.vercel.app, approximately 16:15–16:41 UTC+06. Initial tests used account switching in the Codex in-app browser; the later message-refresh check used separate Codex in-app and Brave browser profiles. Records and messages created for this check are synthetic. No passwords or PINs are recorded here.
 
+Follow-up: the repository contains the photo/delete forward migration `20261231170000_photo_and_delete_access.sql` at `63684c5`. CI 52960775459 quick-checks passed, while the local-database job was still running when checked; hosted application of that migration has not been established by this check. The individual Batch 1/Batch 2 evidence is not recorded in the available QA notes and is not marked as passed here.
+
 ## Findings and fixes
 
 - [x] Pickup point selection: donor `/portal/donations/new` offered a native suggestion whose value is an opaque UUID. Selecting a named location was difficult to discover. Added a named selection control while retaining the reference fallback. Local mocked browser regression passes; not deployed.

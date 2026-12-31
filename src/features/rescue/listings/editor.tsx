@@ -639,7 +639,7 @@ function DonationForm({
                     ? (initial.editDetails?.organizationId ?? "")
                     : template
                       ? (template.organizationId ?? "")
-                      : activeOrganizationId
+                      : ""
                 }
               >
                 <option value="">Myself</option>

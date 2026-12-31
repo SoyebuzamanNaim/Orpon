@@ -4,6 +4,15 @@ import { individualSession, isolateApi, organizationId, publicOrganization, succ
 const firstPoint = "60000000-0000-4000-8000-000000000001";
 const otherReference = "60000000-0000-4000-8000-000000000099";
 
+test("new donations default to personal ownership even with an active organization", async ({ page }) => {
+  await isolateApi(page, { session: { ...individualSession, memberships: [{ organizationId, role: "OWNER", state: "ACTIVE" }] } });
+  await page.goto("/portal/donations/new");
+  const offerFor = page.getByLabel("Offer for", { exact: true });
+  await expect(offerFor).toHaveValue("");
+  await offerFor.selectOption(organizationId);
+  await expect(offerFor).toHaveValue(organizationId);
+});
+
 test("late pickup suggestions retain a typed reference outside the suggestion page", async ({ page }) => {
   let release!: () => void;
   const ready = new Promise<void>(resolve => { release = resolve; });
