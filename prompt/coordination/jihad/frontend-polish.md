@@ -2,6 +2,8 @@
 
 Base: `e7a4123` fetched and fast-forwarded from `origin/main` on 31 December 2026. Existing generated `AGENTS.md` additions and the untracked skills backup are preserved. The latest application already includes completed P2–P5 integration; this pass addresses presentation and browser usability within Jihad's frontend paths.
 
+Validated implementation: `95ccf39c85e04280f22e1a4304fb59566887b6b1` on `jihad/remaining-frontend`. The following handoff update changes documentation only.
+
 ## Design plan
 
 - Palette: forest `#174c38`, deep forest `#103c2d`, warm white `#fafbf8`, paper `#ffffff`, sage `#e9f0e5`, muted green-gray `#5b6a62`. Status warnings retain their existing accessible colors and text.
