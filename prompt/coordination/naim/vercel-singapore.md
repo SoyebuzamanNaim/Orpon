@@ -37,3 +37,7 @@ Ignored local evidence: `supabase/.temp/vercel-final-ci.log`, `vercel-final-plat
 ## Remaining release evidence
 
 Interactive browser access remains unavailable in this environment. Physical-device/camera QA, a matching video, official eligibility and submission receipt remain unverified. The later [Groq deployment](groq.md) is configured and live-verified. Auth throttling is per worker with provider limits; AI authorization additionally uses the shared database account limit. Shared production auth throttling and real-food operations require separate operational work. P6 `RELEASE_READY` therefore remains pending even though the requested synthetic web deployment is live.
+
+## Cloudinary sample-image follow-up
+
+The owner-requested banner removal and Cloudinary resource images are released from main implementation `59b2e83` in Singapore. Full CI 52932698104, the 26th hosted migration, all 12 external image deliveries, private-read protection, all ten persona sign-ins and 40 public route/viewport combinations pass. Manual production deployment `dpl_84m4rCV3AtYvwoafdpDm2FPeoLAq` has matching source/review metadata and `sin1`; see [the detailed evidence](cloudinary-sample-images.md). Original image credits and CC0 terms are in README; credentials remain private.

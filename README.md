@@ -27,7 +27,7 @@ npm run test:db
 
 `db:reset:local` destroys this project's **local disposable data** and reapplies the ordered migrations. The wrapper refuses extra arguments and remote targets. `npm run db:stop` stops only this project's stack and retains its data. Privately inspect `npx supabase status` to configure an interactive local app; do not publish its keys or startup log.
 
-The migrations create private application tables, explicit user-scoped RPC grants, audit records and a private resource-photo Storage bucket. Applied migrations are immutable; subsequent changes use forward migrations. The 31 December user-authorized hosted upgrade applied 18 pending migrations plus the new campaign-area migration; all 25 migration versions now match and the connected service checks pass. Separately authorized seeding added the three missing personas; existing accounts and passwords were preserved. See the [current spec review](prompt/coordination/naim/spec-review.md).
+The migrations create private application tables, explicit user-scoped RPC grants, audit records and a private resource-photo Storage bucket. Applied migrations are immutable; subsequent changes use forward migrations. The 31 December user-authorized hosted upgrade applied 18 pending migrations plus the new campaign-area migration; that pass matched all 25 migration versions. The later Cloudinary sample-image migration brings this hosted project to 26 matching versions and the connected service checks pass. Separately authorized seeding added the three missing personas; existing accounts and passwords were preserved. See the [current spec review](prompt/coordination/naim/spec-review.md).
 
 ## Implemented workflows
 
