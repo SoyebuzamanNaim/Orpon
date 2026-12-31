@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { CreatePartnershipSchema, CreateCampaignSchema, CreateContributionSchema, partnershipEndpoints } from "@/contracts/partnerships";
+import { CreatePartnershipSchema, CreateCampaignSchema, CreateContributionSchema, CampaignQuerySchema, partnershipEndpoints } from "@/contracts/partnerships";
 const id="80000000-0000-4000-8000-000000000001";
 describe("P3 wire boundaries",()=>{
+  it("bounds and retains organizer area alongside category and cursor",()=>{
+    expect(CampaignQuerySchema.parse({area:" Demo North ",category:"BOOKS",cursor:id})).toMatchObject({area:"Demo North",category:"BOOKS",cursor:id});
+    expect(CampaignQuerySchema.safeParse({area:null}).success).toBe(false);
+    expect(CampaignQuerySchema.safeParse({area:"x".repeat(121)}).success).toBe(false);
+  });
   it("requires two organizations and explicit responsibilities",()=>{
     expect(CreatePartnershipSchema.safeParse({requesterOrgId:id,recipientOrgId:id,purpose:"Synthetic",responsibilities:"Synthetic"}).success).toBe(false);
     expect(CreatePartnershipSchema.safeParse({requesterOrgId:id,recipientOrgId:"80000000-0000-4000-8000-000000000002",purpose:"Synthetic",responsibilities:"Synthetic"}).success).toBe(true);

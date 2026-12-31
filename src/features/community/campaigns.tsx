@@ -53,7 +53,8 @@ export function CampaignList({ workspace = false }: { workspace?: boolean }) {
   const [lookupError, setLookupError] = useState("");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
-  const [query, setQuery] = useState<{ search?: string; category?: string }>({});
+  const [area, setArea] = useState("");
+  const [query, setQuery] = useState<{ search?: string; category?: string; area?: string }>({});
   const [cursor, setCursor] = useState<string>();
   const resource = useResource(
     workspace ? "/me/campaigns" : "/campaigns",
@@ -123,6 +124,7 @@ export function CampaignList({ workspace = false }: { workspace?: boolean }) {
           setQuery({
             search: search.trim() || undefined,
             category: CategorySchema.safeParse(category).data,
+            area: area.trim() || undefined,
           });
         }}
       >
@@ -141,6 +143,9 @@ export function CampaignList({ workspace = false }: { workspace?: boolean }) {
               <option key={value} value={value}>{readable(value)}</option>
             ))}
           </select>
+        </Field>
+        <Field label="Organizer community area" hint="Match the area on the organizing partner’s profile.">
+          <input value={area} minLength={2} maxLength={120} onChange={(event) => setArea(event.target.value)} />
         </Field>
         <Button type="submit" variant="secondary">
           Search campaigns
