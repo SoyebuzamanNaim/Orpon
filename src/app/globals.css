@@ -1058,3 +1058,75 @@ th {
     display: none;
   }
 }
+
+/* Public story canvas. Task-oriented app screens retain their own surfaces. */
+body:has(.home-experience) {
+  background: #fbf8f2;
+}
+body:has(.home-experience) .site-main {
+  position: relative;
+  isolation: isolate;
+}
+body:has(.home-experience) .site-main::before {
+  content: "";
+  position: absolute;
+  inset: -120px 0 auto;
+  height: 1150px;
+  background:
+    radial-gradient(ellipse at 84% 27%, #efd8b76b, transparent 47%),
+    radial-gradient(ellipse at 11% 74%, #d8e5cd4f, transparent 46%);
+  pointer-events: none;
+  z-index: -1;
+}
+body:has(.home-experience) .demo-banner {
+  background: #e9eee2;
+  color: #53694e;
+  font-size: 0.7rem;
+  padding: 0.35rem 1rem;
+}
+body:has(.home-experience) .site-header {
+  margin-top: 12px;
+  border: 1px solid #e7e8da;
+  border-radius: 3rem;
+  padding: 1rem clamp(1.25rem, 3vw, 2rem);
+  background: #fffdf5d9;
+  box-shadow: 0 7px 25px -20px #47573b44;
+  max-width: 1164px;
+}
+body:has(.home-experience) .site-nav > .button {
+  border-radius: 2rem;
+  min-height: 42px;
+  padding: 0.65rem 1.1rem;
+  font-size: 0.8rem;
+}
+body:has(.home-experience) .site-nav {
+  font-size: 0.8rem;
+}
+body:has(.home-experience) .site-footer {
+  margin-top: 2rem;
+}
+@media (max-width: 1250px) {
+  body:has(.home-experience) .site-header {
+    margin-inline: clamp(1.25rem, 4vw, 3rem);
+  }
+}
+@media (max-width: 1050px) {
+  body:has(.home-experience) .site-header {
+    border-radius: 1.5rem;
+  }
+  body:has(.home-experience) .site-menu-toggle {
+    border: 0;
+    background: transparent;
+    min-height: 38px;
+  }
+}
+@media (max-width: 600px) {
+  body:has(.home-experience) .site-main::before {
+    inset: -100px 0 auto;
+    height: 1100px;
+  }
+  body:has(.home-experience) .site-header {
+    padding: 0.75rem 1rem;
+    margin-top: 10px;
+  }
+}

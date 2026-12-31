@@ -13,6 +13,14 @@ const cantarell = localFont({
   variable: "--font-orpon",
 });
 
+const displayFont = localFont({
+  src: "../../public/fonts/NotoSerif-Display.ttf",
+  display: "swap",
+  weight: "100 900",
+  variable: "--font-display",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: {
     default: "Orpon | Share resources. Build partnerships.",
@@ -30,7 +38,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={displayFont.variable}>
       <body className={cantarell.className}>
         <SessionProvider>
           <a href="#main-content" className="skip-link">

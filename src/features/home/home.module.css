@@ -1,775 +1,507 @@
 .home {
   color: var(--ink);
 }
-.hero {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(2rem, 5vw, 4.5rem);
-  align-items: center;
-  padding: 3.5rem 0 2.75rem;
-}
-.heroCopy {
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  gap: 1.5rem;
-}
-.context {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  color: var(--forest);
-  font-size: 0.83rem;
-  font-weight: 650;
-}
-.context > span {
-  width: 7px;
-  height: 7px;
-  flex: 0 0 7px;
-  border-radius: 50%;
-  background: var(--forest);
-}
-.hero h1 {
-  font-size: clamp(3rem, 5.3vw, 4.25rem);
-  line-height: 1.05;
-  letter-spacing: -0.05em;
-  font-weight: 750;
-}
-.heroDescription {
-  max-width: 45ch;
-  color: var(--muted);
-  font-size: 1.05rem;
-  line-height: 1.75;
-}
-.heroActions {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem 1.5rem;
-  flex-wrap: wrap;
-}
-.heroActions .button {
-  gap: 1rem;
-}
-.howLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 0.88rem;
-  font-weight: 600;
-  padding: 0.4rem 0;
-  text-decoration: none;
-}
-.howLink:hover {
-  text-decoration: underline;
-}
-.heroFigure {
-  margin: 0;
-  min-width: 0;
-}
-.heroImage {
-  position: relative;
-  aspect-ratio: 1.14;
-  background: var(--soft);
-  border-radius: 1rem 4rem 1rem 1rem;
-  overflow: hidden;
-}
-.heroImage > img {
-  object-fit: cover;
-  object-position: 51% center;
-}
-.photoNote {
-  position: absolute;
-  left: 1.2rem;
-  bottom: 1.2rem;
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  color: var(--forest-deep);
-  background: #fffdf4;
-  padding: 0.9rem 1.2rem;
-  border-radius: 0.6rem;
-  box-shadow: 0 3px 20px #102f2515;
-}
-.photoNote p {
-  font-size: 0.85rem;
-  line-height: 1.5;
-}
-.photoNote strong {
-  font-weight: 700;
-}
-.heroFigure figcaption {
-  color: var(--muted);
-  font-size: 0.68rem;
-  margin: 0.55rem 0.2rem 0;
-}
 .resourceStrip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  padding: 1.25rem 0;
-  gap: 1.25rem;
+  gap: 1.4rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid #e4e7d8;
+  border-bottom: 1px solid #e4e7d8;
 }
 .resourceStrip > a {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
-  padding: 0.5rem 1rem 0.5rem 0;
+  gap: 0.8rem;
+  padding: 0.3rem 1rem 0.3rem 0;
+  border-right: 1px solid #e0e5d3;
   text-decoration: none;
-  border-right: 1px solid var(--line);
 }
 .resourceStrip > a:last-child {
-  border-right: 0;
+  border: 0;
   padding-right: 0;
 }
 .resourceIcon {
   display: grid;
   place-items: center;
-  flex: 0 0 46px;
-  height: 46px;
-  background: var(--soft);
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
   border-radius: 50%;
+  background: #eef0e1;
+  color: #7b925e;
 }
 .resourceStrip strong {
   display: block;
-  font-size: 0.94rem;
-  font-weight: 700;
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: #546e49;
 }
 .resourceStrip a > span > span {
   display: block;
-  margin-top: 0.2rem;
-  color: var(--muted);
-  font-size: 0.75rem;
-  line-height: 1.5;
+  font-size: 0.68rem;
+  color: #66755c;
+  line-height: 1.6;
+  margin-top: 0.3rem;
 }
 .resourceStrip a > svg {
   margin-left: auto;
   flex-shrink: 0;
+  color: #81976b;
+  width: 16px;
 }
 .resourceStrip a:hover strong {
   text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.25em;
 }
 .participation {
-  padding: 4.5rem 0;
+  padding: 5rem 0 3rem;
   scroll-margin-top: 2rem;
 }
 .sectionHeading {
-  margin-bottom: 1.8rem;
+  margin-bottom: 2rem;
+  text-align: center;
 }
 .sectionHeading h2 {
-  font-size: clamp(1.75rem, 3vw, 2.3rem);
-  letter-spacing: -0.035em;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 450;
+  font-size: clamp(2.2rem, 4vw, 3.25rem);
+  letter-spacing: -0.045em;
+  line-height: 1.15;
 }
 .sectionHeading p {
-  color: var(--muted);
-  margin-top: 0.65rem;
-  font-size: 0.95rem;
+  color: #66755c;
+  font-size: 0.9rem;
+  margin: 1rem auto 0;
 }
 .roleButtons {
-  display: flex;
-  gap: 0.5rem;
-  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+  max-width: 960px;
+  margin: 0 auto 1.2rem;
 }
 .roleButtons button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.7rem;
-  padding: 1rem 1.2rem;
-  min-height: 56px;
-  flex: 1;
+  gap: 0.65rem;
+  min-height: 58px;
+  padding: 0.9rem 1rem;
   border: 1px solid transparent;
-  border-bottom: 3px solid transparent;
-  border-radius: 0.65rem 0.65rem 0 0;
-  color: var(--muted);
+  border-radius: 2rem;
   background: transparent;
-  font-size: 0.95rem;
-  font-weight: 650;
+  color: #66755c;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.roleButtons button svg {
+  flex-shrink: 0;
 }
 .roleButtons button[aria-pressed="true"] {
-  border-bottom-color: var(--forest);
-  color: var(--forest);
-  background: var(--soft);
+  border-color: #dce4ce;
+  color: #4d6d42;
+  background: #fffef8;
+  box-shadow: 0 10px 20px -15px #6a7e4655;
 }
 .roleButtons button:hover {
-  color: var(--forest);
-}
-.roleButtons svg {
-  flex-shrink: 0;
+  color: #4c7042;
 }
 .rolePanel {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
-  align-items: center;
   gap: 4rem;
-  padding: 2.5rem 0 0;
+  align-items: center;
+  padding: 2.5rem 3rem;
+  border-radius: 26px;
+  border: 1px solid #e8e7d9;
+  background: linear-gradient(120deg, #fffdf6, #fffdf9 55%, #f8f8ed);
+  box-shadow: 0 20px 60px -45px #78806055;
 }
 .roleCopy h3 {
-  max-width: 28ch;
-  font-size: 1.7rem;
-  line-height: 1.25;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 450;
+  font-size: 1.9rem;
+  line-height: 1.27;
+  letter-spacing: -0.035em;
+  max-width: 26ch;
+  color: #43573a;
 }
 .roleCopy > p {
+  color: #66755c;
+  font-size: 0.86rem;
+  line-height: 1.8;
   margin: 1rem 0 1.5rem;
-  color: var(--muted);
-  font-size: 0.95rem;
-  max-width: 55ch;
 }
 .roleActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 1rem 1.5rem;
-  font-size: 0.85rem;
 }
-.roleActions .button {
-  font-size: 0.88rem;
+.roleActions :global(.button) {
+  border-radius: 2rem;
+  font-size: 0.78rem;
+  padding: 0.75rem 1.1rem;
+  gap: 0.7rem;
+}
+.roleActions :global(.text-link) {
+  font-size: 0.72rem;
+  color: #71915b;
 }
 .roleSteps {
-  display: grid;
-  gap: 1.4rem;
   list-style: none;
-  padding: 1.5rem;
+  display: grid;
+  gap: 1.8rem;
+  padding: 0;
   margin: 0;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  position: relative;
+}
+.roleSteps::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 20px;
+  bottom: 20px;
+  width: 1px;
+  background: #e0e6d0;
 }
 .roleSteps li {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  font-size: 0.9rem;
-  color: var(--ink);
-}
-.roleSteps li span {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
-  border: 1px solid #c8d6c9;
-  border-radius: 50%;
-  color: var(--forest);
-  background: var(--soft);
-  font-size: 0.75rem;
-  font-weight: 650;
-}
-.journeySection {
-  padding: clamp(1.5rem, 4vw, 3rem);
-  background: var(--forest-deep);
-  border-radius: 1.25rem;
-  color: white;
-  scroll-margin-top: 1rem;
-}
-.journeyHeading {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 2rem;
-}
-.journeyHeading h2 {
-  font-size: clamp(2rem, 3.2vw, 2.7rem);
-  line-height: 1.15;
-  font-weight: 700;
-}
-.journeyHeading p {
-  font-size: 0.95rem;
-  color: #d2e2d7;
-  max-width: 43ch;
-}
-.journeyHeading > div > span {
-  display: block;
-  color: #aec8b8;
-  font-size: 0.73rem;
-  margin-top: 0.8rem;
-}
-.journeyButtons {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.6rem;
-  margin: 2.2rem 0 1.5rem;
-}
-.journeyButtons button {
-  display: flex;
-  gap: 0.65rem;
-  align-items: center;
-  justify-content: start;
-  min-height: 56px;
-  padding: 0.8rem;
-  background: transparent;
-  color: #d5e5d9;
-  border: 1px solid #577868;
-  border-radius: 0.45rem;
-  font-size: 0.85rem;
-  text-align: left;
-  font-weight: 600;
-}
-.journeyButtons button span {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  flex: 0 0 24px;
-  border: 1px solid #7a9987;
-  border-radius: 50%;
-  font-size: 0.72rem;
-}
-.journeyButtons button[aria-pressed="true"] {
-  background: #e8be68;
-  border-color: #e8be68;
-  color: #263a29;
-}
-.journeyButtons button[aria-pressed="true"] span {
-  border-color: #73805b;
-}
-.journeyPanel {
-  display: grid;
-  grid-template-columns: 0.7fr 1.8fr;
-  background: #fffef9;
-  color: var(--ink);
-  border-radius: 0.75rem;
-  padding: 2rem;
-  gap: 2rem;
-  min-height: 292px;
-}
-.journeyActor {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 0.6rem;
-  padding-right: 2rem;
-  border-right: 1px solid var(--line);
-  text-align: center;
-}
-.actorIcon {
-  display: grid;
-  place-items: center;
-  width: 88px;
-  height: 88px;
-  background: #e9f0e2;
-  color: var(--forest);
-  border-radius: 50%;
-  margin-bottom: 0.5rem;
-}
-.journeyActor p {
-  font-weight: 700;
-  font-size: 0.95rem;
-}
-.journeyActor > span:last-child {
-  font-size: 0.75rem;
-  color: var(--muted);
-}
-.journeyCopy h3 {
-  font-size: 1.55rem;
-  line-height: 1.2;
-}
-.journeyCopy > p {
-  font-size: 0.9rem;
-  color: var(--muted);
-  margin: 0.8rem 0 1rem;
-}
-.journeyCopy ul {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 1rem;
-  display: grid;
-  gap: 0.5rem;
-}
-.journeyCopy li {
-  display: flex;
-  gap: 0.5rem;
-  align-items: start;
+  gap: 0.9rem;
+  color: #66755c;
   font-size: 0.8rem;
+  position: relative;
 }
-.journeyCopy li svg {
-  flex-shrink: 0;
-  margin-top: 0.1rem;
-  color: var(--forest);
-}
-.journeyCopy > a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  font-size: 0.85rem;
-}
-.journeyFooter {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  align-items: center;
-  margin-top: 1.25rem;
-}
-.journeyFooter > a {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: #d2e2d7;
-  font-size: 0.78rem;
-}
-.journeyFooter > div {
-  display: flex;
-  gap: 1rem;
-}
-.journeyFooter button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.4rem 0.2rem;
-  background: transparent;
-  color: white;
-  border: 0;
-  font-size: 0.8rem;
-}
-.journeyFooter button:disabled {
-  opacity: 0.4;
-  cursor: default;
+.roleSteps li > span {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #d4ddc3;
+  border-radius: 50%;
+  background: #fafbf2;
+  color: #596b4d;
+  font-size: 0.66rem;
 }
 .partnership {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4rem;
+  grid-template-columns: 0.95fr 1fr;
   align-items: center;
-  padding: 4.5rem 0;
+  gap: clamp(2rem, 6vw, 5rem);
+  padding: 5.5rem 0 4.5rem;
+}
+.partnershipFigure {
+  margin: 0;
+  position: relative;
+}
+.partnershipImage {
+  position: relative;
+  aspect-ratio: 1.12;
+  border-radius: 9rem 9rem 24px 24px;
+  overflow: hidden;
+  background: #edf0e2;
+}
+.partnershipImage img {
+  object-fit: cover;
+  object-position: 50% center;
+}
+.partnershipFigure figcaption {
+  margin: 0.7rem 0.2rem 0;
+  color: #66755c;
+  font-size: 0.6rem;
+  text-align: center;
+}
+.photoNote {
+  position: absolute;
+  bottom: 2.8rem;
+  left: -1rem;
+  padding: 1.1rem 1.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  background: #fffef7;
+  border: 1px solid #e9e7d9;
+  box-shadow: 0 14px 40px -25px #3f573955;
+  border-radius: 16px;
+  transform: rotate(-3deg);
+}
+.photoNote > svg {
+  color: #8a9b68;
+}
+.photoNote p {
+  color: #66755c;
+  font-size: 0.7rem;
+  line-height: 1.7;
+}
+.photoNote strong {
+  color: #587445;
+  font-weight: 600;
+}
+.context {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  color: #66755c;
+  font-size: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.context > span {
+  color: #b3935e;
+  font-size: 1.4rem;
 }
 .partnership h2 {
-  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(2.1rem, 3.7vw, 3.15rem);
+  font-weight: 450;
   line-height: 1.15;
-  margin: 1rem 0;
+  letter-spacing: -0.045em;
+  text-wrap: initial;
 }
 .partnershipDescription {
-  color: var(--muted);
-  font-size: 0.95rem;
-  margin-bottom: 1.5rem;
+  color: #66755c;
+  font-size: 0.9rem;
+  line-height: 1.85;
+  margin: 1.4rem 0;
+  max-width: 47ch;
 }
-.partnership .heroActions .button {
-  font-size: 0.85rem;
+.partnershipRoles {
+  list-style: none;
+  padding: 0;
+  margin: 1.4rem 0 1.7rem;
+  display: grid;
+  gap: 0.8rem;
 }
-.partnership .heroActions > a:not(.button) {
-  font-size: 0.85rem;
-}
-.partnershipBoard {
-  padding: 1.8rem;
-  background: #eef3eb;
-  border-radius: 1rem;
-}
-.partnershipBoard > div {
+.partnershipRoles li {
   display: flex;
-  gap: 1rem;
-  padding: 1.1rem 0;
-  border-bottom: 1px solid #d1dece;
-}
-.partnershipBoard > div:first-child {
-  padding-top: 0;
-}
-.partnershipBoard > div > span {
-  color: var(--forest);
-  margin-top: 0.15rem;
-}
-.partnershipBoard h3 {
-  font-size: 1.05rem;
-}
-.partnershipBoard p {
-  font-size: 0.85rem;
-  margin-top: 0.5rem;
-  color: var(--muted);
-}
-.partnershipBoard > a {
-  display: flex;
-  gap: 0.65rem;
+  gap: 0.7rem;
   align-items: center;
-  font-size: 0.82rem;
-  font-weight: 650;
-  margin-top: 1.2rem;
+  color: #66755c;
+  font-size: 0.79rem;
+}
+.partnershipRoles li svg {
+  color: #97aa7c;
+  flex-shrink: 0;
+}
+.partnershipRoles strong {
+  font-weight: 600;
+  color: #657c50;
+}
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.4rem;
+}
+.heroActions :global(.button) {
+  border-radius: 2rem;
+  font-size: 0.77rem;
+  padding: 0.8rem 1.1rem;
+  gap: 0.8rem;
+}
+.heroActions :global(.text-link) {
+  color: #7b985f;
+  font-size: 0.77rem;
 }
 .join {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 2rem;
-  padding: 2.5rem;
-  border: 1px solid #d8e3d3;
-  border-radius: 1rem;
-  background: #edf3e9;
+  position: relative;
+  text-align: center;
+  padding: 5rem 1rem 4rem;
+  border-top: 1px solid #e4e7d8;
+  isolation: isolate;
+}
+.join::before {
+  content: "";
+  position: absolute;
+  width: min(100%, 700px);
+  left: 50%;
+  transform: translateX(-50%);
+  top: 0;
+  bottom: 0;
+  background: radial-gradient(ellipse, #f1dfbf55, transparent 69%);
+  z-index: -1;
+  pointer-events: none;
+}
+.joinMark {
+  display: block;
+  font-size: 2.6rem;
+  color: #bca16e;
+  line-height: 1;
+  margin-bottom: 1.7rem;
 }
 .join h2 {
-  font-size: 2rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 450;
+  font-size: clamp(2.4rem, 4.5vw, 3.7rem);
   line-height: 1.15;
+  letter-spacing: -0.045em;
 }
-.join p {
-  margin-top: 0.8rem;
-  color: var(--muted);
+.join > p {
+  color: #66755c;
   font-size: 0.9rem;
+  margin: 1.4rem auto 1.8rem;
 }
-.join > div:last-child {
-  display: flex;
-  align-items: center;
-  flex-direction: column;
+.join :global(.button) {
+  border-radius: 2rem;
+  font-size: 0.87rem;
+  padding: 0.85rem 1.35rem;
+  gap: 1rem;
 }
-.join > div:last-child p {
-  font-size: 0.72rem;
+.join > small {
+  display: block;
+  font-size: 0.65rem;
+  color: #66755c;
+  margin-top: 1rem;
 }
 @media (max-width: 1050px) {
-  .hero {
-    gap: 2rem;
-  }
-  .resourceStrip {
-    gap: 0.8rem;
-  }
-  .resourceStrip a {
-    gap: 0.6rem;
-  }
-  .resourceIcon {
-    flex-basis: 38px;
-    height: 38px;
-  }
-  .resourceStrip strong {
-    font-size: 0.85rem;
-  }
-  .resourceStrip a > span > span {
-    font-size: 0.7rem;
-  }
   .rolePanel {
     gap: 2rem;
+    padding: 2rem;
   }
-  .partnership {
-    gap: 2rem;
+  .roleCopy h3 {
+    font-size: 1.6rem;
   }
-  .journeyButtons button {
-    font-size: 0.78rem;
-    padding: 0.65rem;
-    gap: 0.45rem;
+  .roleButtons button {
+    font-size: 0.77rem;
+  }
+  .resourceStrip {
+    gap: 1rem;
+  }
+  .resourceStrip strong {
+    font-size: 0.75rem;
+  }
+  .resourceStrip a > span > span {
+    font-size: 0.62rem;
+  }
+  .resourceIcon {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+  .resourceIcon svg {
+    width: 23px;
   }
 }
 @media (max-width: 800px) {
-  .hero {
-    padding-top: 2rem;
-    grid-template-columns: 1fr;
-  }
-  .heroCopy {
-    max-width: 600px;
-  }
-  .hero h1 {
-    font-size: clamp(3rem, 8vw, 4.5rem);
-  }
-  .heroImage {
-    aspect-ratio: 1.6;
-    border-radius: 1rem 3rem 1rem 1rem;
-  }
   .resourceStrip {
     grid-template-columns: 1fr;
     gap: 0;
-    padding: 0.5rem 0;
+    padding: 0.4rem 0;
   }
   .resourceStrip > a {
     border-right: 0;
-    border-bottom: 1px solid var(--line);
-    padding: 1rem 0.25rem;
+    border-bottom: 1px solid #e1e7d6;
+    padding: 1rem 0.1rem;
     gap: 1rem;
   }
   .resourceStrip > a:last-child {
-    border-bottom: 0;
+    border: 0;
   }
   .resourceStrip strong {
-    font-size: 0.95rem;
+    font-size: 0.86rem;
   }
   .resourceStrip a > span > span {
-    font-size: 0.78rem;
+    font-size: 0.71rem;
   }
   .resourceIcon {
-    flex-basis: 46px;
-    height: 46px;
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
   }
   .participation {
-    padding: 3rem 0;
+    padding: 3.5rem 0 2rem;
   }
   .rolePanel {
     grid-template-columns: 1fr;
-    gap: 1.5rem;
-    padding-top: 1.5rem;
-  }
-  .roleButtons button {
-    padding: 0.8rem;
-    font-size: 0.82rem;
-    gap: 0.45rem;
+    gap: 2rem;
   }
   .roleCopy h3 {
     max-width: none;
-  }
-  .journeyHeading {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-  .journeyButtons {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: 1.5rem;
-  }
-  .journeyButtons button {
-    font-size: 0.82rem;
-    padding: 0.8rem;
-  }
-  .journeyPanel {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-    min-height: 0;
-    padding: 1.5rem;
-  }
-  .journeyActor {
-    flex-direction: row;
-    justify-content: start;
-    text-align: left;
-    padding: 0 0 1rem;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-  .actorIcon {
-    width: 44px;
-    height: 44px;
-    margin: 0;
-  }
-  .actorIcon svg {
-    width: 24px;
-    height: 24px;
-  }
-  .journeyActor > span:last-child {
-    margin-left: auto;
-  }
-  .partnership {
-    grid-template-columns: 1fr;
-    gap: 2rem;
-    padding: 3rem 0;
-  }
-  .join {
-    padding: 2rem;
-  }
-}
-@media (max-width: 480px) {
-  .hero {
-    gap: 1.5rem;
-  }
-  .heroCopy {
-    gap: 1.25rem;
-  }
-  .context {
-    font-size: 0.72rem;
-    line-height: 1.6;
-  }
-  .heroDescription {
-    font-size: 1rem;
-  }
-  .hero h1 {
-    font-size: clamp(2.6rem, 11vw, 3.4rem);
-  }
-  .heroActions {
-    gap: 0.65rem;
-  }
-  .heroActions .button {
-    font-size: 0.85rem;
-    padding: 0.8rem 1rem;
-    gap: 0.6rem;
-  }
-  .heroImage {
-    aspect-ratio: 1.15;
-  }
-  .photoNote {
-    left: 0.8rem;
-    bottom: 0.8rem;
-    padding: 0.75rem 0.9rem;
-  }
-  .photoNote p {
-    font-size: 0.8rem;
-  }
-  .heroFigure figcaption {
-    font-size: 0.62rem;
-  }
-  .roleButtons {
-    flex-direction: column;
-    border: 0;
-    gap: 0.5rem;
-  }
-  .roleButtons button {
-    flex: none;
-    justify-content: start;
-    font-size: 0.9rem;
-    min-height: 48px;
-    border: 1px solid var(--line);
-    border-radius: 0.5rem;
-    background: white;
-    gap: 0.8rem;
-    padding: 0.85rem 1rem;
-  }
-  .roleButtons button[aria-pressed="true"] {
-    border-color: var(--forest);
-  }
-  .roleCopy h3 {
-    font-size: 1.5rem;
+    font-size: 1.8rem;
   }
   .roleSteps {
-    padding: 1rem;
+    gap: 1.3rem;
+  }
+  .partnership {
+    gap: 2.5rem;
+    padding: 4rem 0;
+  }
+  .partnershipDescription {
+    font-size: 0.86rem;
+  }
+  .photoNote {
+    padding: 0.85rem 1rem;
+    left: -0.5rem;
+  }
+  .photoNote p {
+    font-size: 0.63rem;
+  }
+  .join {
+    padding-top: 3.5rem;
+  }
+}
+@media (max-width: 600px) {
+  .roleButtons {
+    gap: 0.35rem;
+  }
+  .roleButtons button {
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 0.8rem 0.35rem;
+    font-size: 0.7rem;
+    line-height: 1.4;
+    border-radius: 16px;
+    min-height: 80px;
+  }
+  .roleButtons button svg {
+    width: 20px;
+    height: 20px;
+  }
+  .rolePanel {
+    padding: 1.5rem;
+    border-radius: 20px;
+  }
+  .roleCopy h3 {
+    font-size: 1.6rem;
+  }
+  .roleCopy > p {
+    font-size: 0.84rem;
+  }
+  .roleActions {
     gap: 1rem;
   }
   .roleSteps li {
-    font-size: 0.83rem;
-    gap: 0.8rem;
-  }
-  .journeySection {
-    padding: 1.3rem;
-    border-radius: 0.8rem;
-  }
-  .journeyButtons {
-    gap: 0.45rem;
-  }
-  .journeyButtons button {
     font-size: 0.75rem;
-    padding: 0.6rem;
-    gap: 0.5rem;
   }
-  .journeyButtons button span {
-    width: 20px;
-    height: 20px;
-    flex-basis: 20px;
+  .partnership {
+    grid-template-columns: 1fr;
   }
-  .journeyPanel {
-    padding: 1.2rem;
-  }
-  .journeyCopy h3 {
-    font-size: 1.35rem;
-  }
-  .journeyCopy > p {
-    font-size: 0.85rem;
-  }
-  .journeyCopy li {
-    font-size: 0.76rem;
-  }
-  .journeyFooter {
-    flex-direction: column;
-    align-items: start;
-    gap: 0.5rem;
-  }
-  .journeyFooter > div {
+  .partnershipFigure {
+    max-width: 440px;
     width: 100%;
-    justify-content: space-between;
+    margin: 0 auto;
   }
-  .journeyFooter > a {
-    font-size: 0.72rem;
+  .partnershipImage {
+    aspect-ratio: 1.18;
   }
-  .partnershipBoard {
-    padding: 1.4rem;
+  .partnership h2 {
+    font-size: 2.4rem;
   }
-  .join {
-    flex-direction: column;
-    align-items: start;
-    padding: 1.5rem;
+  .context {
+    font-size: 0.7rem;
+  }
+  .partnershipDescription {
+    max-width: none;
   }
   .join h2 {
-    font-size: 1.7rem;
+    font-size: 2.5rem;
   }
-  .join > div:last-child {
-    align-items: start;
+  .join > p {
+    font-size: 0.82rem;
+  }
+  .joinMark {
+    margin-bottom: 1.3rem;
   }
 }

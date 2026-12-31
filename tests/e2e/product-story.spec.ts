@@ -6,13 +6,9 @@ test("home participation choices lead to the appropriate real workflow", async (
 }) => {
   await isolateApi(page);
   await page.goto("/");
-  await expect
-    .poll(() =>
-      page
-        .locator("main img")
-        .evaluate((image) => (image as HTMLImageElement).naturalWidth),
-    )
-    .toBeGreaterThan(0);
+  await expect(
+    page.getByRole("img", { name: "Illustrative connection:", exact: false }),
+  ).toBeVisible();
   const roles = page.getByRole("group", { name: "Choose how to participate" });
   const panel = page.getByRole("region", { name: "What brings you to Orpon?" });
   await expect(

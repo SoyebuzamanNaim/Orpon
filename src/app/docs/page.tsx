@@ -113,9 +113,11 @@ export default function DocsPage() {
       <section className="panel stack">
         <h2>Current visual assets</h2>
         <p>
-          The product-story redesign uses the self-hosted Cantarell variable
-          font, licensed under the{" "}
-          <a href="/fonts/Cantarell-LICENSE.txt">SIL Open Font License 1.1</a>.
+          The interface uses self-hosted Cantarell for body text and controls,
+          with Noto Serif for the editorial display headings. Both fonts use the
+          SIL Open Font License 1.1:{" "}
+          <a href="/fonts/Cantarell-LICENSE.txt">Cantarell license</a> and{" "}
+          <a href="/fonts/NotoSerif-LICENSE.txt">Noto Serif license</a>.
           Browsers do not contact an external font service.
         </p>
         <p>
@@ -125,6 +127,19 @@ export default function DocsPage() {
           illustrates cooperation and does not document an actual distribution
           or beneficiary. The interactive rescue story is an illustrative
           workflow, not a live listing or delivery result.
+        </p>
+        <p>
+          The editorial and motion refinement uses{" "}
+          <a
+            href="https://not-wasted-hacktn.netlify.app/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Not Wasted
+          </a>{" "}
+          as a visual reference supplied by the user. Orpon’s components,
+          resource illustrations, copy and application flows were authored for
+          this project.
         </p>
         <p className="muted">
           Contribution entries below also preserve the tools and visual choices

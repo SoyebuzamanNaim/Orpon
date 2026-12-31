@@ -14,7 +14,7 @@ test.describe("P1 isolated browser UI with explicit test response overrides", ()
     await isolateApi(page);
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "Surplus",
+      "waste",
     );
     await expect(
       page.getByText("Synthetic demonstration", { exact: false }).first(),
@@ -49,9 +49,7 @@ test.describe("P1 isolated browser UI with explicit test response overrides", ()
       page.getByText("npm run test:e2e", { exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText(
-        /The local seed creates private throwaway accounts/,
-      ),
+      page.getByText(/The local seed creates private throwaway accounts/),
     ).toBeVisible();
   });
 

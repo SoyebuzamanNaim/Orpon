@@ -439,3 +439,12 @@
     font-size: 0.8rem;
   }
 }
+/* Carry the public editorial identity into the resource directory. */
+.rescue-introduction h1 {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+.rescue-explore > .rescue-introduction .button {
+  border-radius: 2rem;
+}
