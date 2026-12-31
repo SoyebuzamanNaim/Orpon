@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SessionProvider } from "@/lib/client/session";
-import { AccountNavigation } from "@/features/foundation/workspace";
+import { SiteHeader } from "@/components/site-header";
 import { PwaControls } from "@/components/pwa-controls";
 import "./globals.css";
 
@@ -31,19 +31,7 @@ export default function RootLayout({
           <div className="demo-banner">
             Synthetic demonstration · No real food distribution
           </div>
-          <header className="site-header">
-            <Link href="/" className="wordmark" aria-label="Orpon home">
-              orpon<span aria-hidden="true">✳</span>
-            </Link>
-            <nav aria-label="Main navigation" className="site-nav">
-              <Link href="/explore">Explore</Link>
-              <Link href="/needs">Needs</Link>
-              <Link href="/partners">Partners</Link>
-              <Link href="/campaigns">Campaigns</Link>
-              <Link href="/docs">Docs</Link>
-              <AccountNavigation />
-            </nav>
-          </header>
+          <SiteHeader />
           <main id="main-content" className="site-main" tabIndex={-1}>
             {children}
           </main>

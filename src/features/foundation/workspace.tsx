@@ -23,11 +23,38 @@ function subscribeWideLayout(notify: () => void) {
   return () => media.removeEventListener("change", notify);
 }
 
-export function AccountNavigation() {
+export function AccountNavigation({ path = "" }: { path?: string }) {
   const { session } = useSession();
+  const href = session ? "/portal" : "/login";
   return (
-    <Link href={session ? "/portal" : "/login"} className="button secondary">
+    <Link
+      href={href}
+      className="button secondary"
+      aria-current={
+        path === href || path.startsWith(`${href}/`) ? "page" : undefined
+      }
+    >
       {session ? "Your workspace" : "Sign in"}
+    </Link>
+  );
+}
+
+function WorkspaceLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: React.ReactNode;
+}) {
+  const path = usePathname();
+  return (
+    <Link
+      href={href}
+      aria-current={
+        path === href || path.startsWith(`${href}/`) ? "page" : undefined
+      }
+    >
+      {children}
     </Link>
   );
 }
@@ -225,9 +252,11 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               }
             >
               <summary>Partnerships & campaigns</summary>
-              <Link href="/portal/partnerships">Partnerships</Link>
-              <Link href="/portal/campaigns">Campaigns</Link>
-              <Link href="/impact">Shared impact</Link>
+              <WorkspaceLink href="/portal/partnerships">
+                Partnerships
+              </WorkspaceLink>
+              <WorkspaceLink href="/portal/campaigns">Campaigns</WorkspaceLink>
+              <WorkspaceLink href="/impact">Shared impact</WorkspaceLink>
             </details>
             <details
               className="workspace-nav-group"
@@ -241,35 +270,56 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
             >
               <summary>Coordination tools</summary>
               {session.roles.includes("VOLUNTEER") && (
-                <Link href="/portal/availability">Volunteer availability</Link>
+                <WorkspaceLink href="/portal/availability">
+                  Volunteer availability
+                </WorkspaceLink>
               )}
               {activeOrganizationId && (
-                <Link href="/portal/capacity">Receiving capacity</Link>
+                <WorkspaceLink href="/portal/capacity">
+                  Receiving capacity
+                </WorkspaceLink>
               )}
-              <Link href="/portal/pickup-points">Public pickup points</Link>
-              <Link href="/portal/recurrences">Recurring commitments</Link>
+              <WorkspaceLink href="/portal/pickup-points">
+                Public pickup points
+              </WorkspaceLink>
+              <WorkspaceLink href="/portal/recurrences">
+                Recurring commitments
+              </WorkspaceLink>
               {(session.roles.includes("ADMIN") ||
                 session.capabilities.includes("FOOD_REVIEW")) && (
-                <Link href="/portal/moderation">Safety & moderation</Link>
+                <WorkspaceLink href="/portal/moderation">
+                  Safety & moderation
+                </WorkspaceLink>
               )}
             </details>
             <details
               className="workspace-nav-group"
               open={[
                 "/portal/analytics",
+                "/portal/receipts",
                 "/portal/sponsor",
                 "/portal/templates",
                 "/portal/team",
               ].some((href) => path.startsWith(href))}
             >
               <summary>Reports & organization tools</summary>
-              <Link href="/portal/analytics">Analytics & reports</Link>
-              <Link href="/portal/receipts">Handover receipts</Link>
+              <WorkspaceLink href="/portal/analytics">
+                Analytics & reports
+              </WorkspaceLink>
+              <WorkspaceLink href="/portal/receipts">
+                Handover receipts
+              </WorkspaceLink>
               {(activeOrganizationId || session.roles.includes("SPONSOR")) && (
-                <Link href="/portal/sponsor">In-kind support</Link>
+                <WorkspaceLink href="/portal/sponsor">
+                  In-kind support
+                </WorkspaceLink>
               )}
-              <Link href="/portal/templates">Listing templates</Link>
-              <Link href="/portal/team">Team members & invitations</Link>
+              <WorkspaceLink href="/portal/templates">
+                Listing templates
+              </WorkspaceLink>
+              <WorkspaceLink href="/portal/team">
+                Team members & invitations
+              </WorkspaceLink>
             </details>
           </nav>
           {logoutError && <Notice tone="error">{logoutError}</Notice>}
