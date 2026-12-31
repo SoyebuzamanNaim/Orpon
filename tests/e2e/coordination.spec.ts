@@ -50,6 +50,7 @@ const recurrence = {
   state: "ACTIVE",
 };
 const donation: DonationDTO = {
+  photos: [],
   id: listingId,
   kind: "ITEM",
   title: "Synthetic books",

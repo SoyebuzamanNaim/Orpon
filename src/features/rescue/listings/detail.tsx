@@ -19,6 +19,7 @@ import {
   ReportListing,
   serviceError,
 } from "./shared";
+import { DonationPhotos } from "./photos";
 import { DonationLifecycle } from "./editor";
 
 export function DonationDetail({ id }: { id: string }) {
@@ -185,6 +186,7 @@ function ScopedDonationDetail({ id }: { id: string }) {
           or redistribute it. Follow the authorized incident instructions.
         </Notice>
       )}
+      <DonationPhotos listing={item} reload={() => setRevision((value) => value + 1)} />
       <div className="rescue-details">
         <div className="stack">
           <article className="panel stack">

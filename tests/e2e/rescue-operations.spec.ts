@@ -40,6 +40,7 @@ const need: NeedDTO = {
   synthetic: true,
 };
 const donation: DonationDTO = {
+  photos: [],
   id: listingId,
   kind: "ITEM",
   title: "Synthetic books",

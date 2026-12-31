@@ -1,0 +1,24 @@
+begin;
+select plan(10);
+insert into auth.users(id,email,raw_user_meta_data) select ('c4000000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid,'photos-'||n||'@demo.orpon.test','{}'::jsonb from generate_series(1,2) n;
+insert into public.listings(id,donor_user_id,kind,title,description,category,unit,quantity,status,area,latitude,longitude,pickup_point_id,pickup_start,pickup_end,cutoff,condition)
+ values('c5000000-0000-4000-8000-000000000001','c4000000-0000-4000-8000-000000000001','ITEM','Synthetic photo books','Fictional only','BOOKS','UNIT',1,'DRAFT','Demo North',23.81,90.41,'60000000-0000-4000-8000-000000000001',now()-interval '1 minute',now()+interval '2 hours',now()+interval '2 hours','GOOD');
+select is((select public from storage.buckets where id='orpon-resource-photos'),false,'Photo bucket is private');
+set local role authenticated;
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"c4000000-0000-4000-8000-000000000001"}',true);
+select set_config('orpon_test.photo',public.orpon_photos('reservePhoto',jsonb_build_object('listingId','c5000000-0000-4000-8000-000000000001','photoId','c6000000-0000-4000-8000-000000000001','digest',repeat('a',64),'byteLength',1,'width',1,'height',1))::text,true);
+select is(current_setting('orpon_test.photo')::jsonb->>'state','PENDING','Owner reserves a bounded upload slot');
+select ok(public.orpon_photo_storage_write(current_setting('orpon_test.photo')::jsonb->>'path',false),'Storage write is scoped to an authorized reserved path');
+select ok(not public.orpon_photo_storage_write('arbitrary/path.webp',false),'Arbitrary storage path cannot be uploaded');
+select throws_ok($$select public.orpon_photos('completePhoto','{"listingId":"c5000000-0000-4000-8000-000000000001","photoId":"c6000000-0000-4000-8000-000000000001"}')$$,'P0001','CONFLICT','Missing Storage object is never reported as a completed photo');
+select is(public.orpon_rescue('getDonation','{"id":"c5000000-0000-4000-8000-000000000001"}')->'photos'->0->>'state','PENDING','Owner can discover and remove interrupted uploads');
+select throws_ok($$select * from public.listing_photos$$,'42501',null,'Photo metadata has no direct client table grant');
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"c4000000-0000-4000-8000-000000000002"}',true);
+select ok(not public.orpon_photo_storage_read(current_setting('orpon_test.photo')::jsonb->>'path'),'Unrelated user cannot read draft image storage');
+select throws_ok($$select public.orpon_photos('removePhoto','{"listingId":"c5000000-0000-4000-8000-000000000001","photoId":"c6000000-0000-4000-8000-000000000001"}')$$,'P0001','NOT_FOUND','Unrelated user cannot remove a photo');
+set local role anon;
+select set_config('request.jwt.claims','{"role":"anon"}',true);
+select ok(not public.orpon_photo_storage_read(current_setting('orpon_test.photo')::jsonb->>'path'),'Anonymous user cannot read pending images');
+reset role;
+select * from finish();
+rollback;

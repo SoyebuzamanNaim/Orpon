@@ -55,7 +55,7 @@ async function awaitReady() {
 try {
   await awaitReady();
   let code = 0;
-  for (const file of ["foundation", "rescue", "partnership", "coordination", "enhancement"]) {
+  for (const file of ["foundation", "rescue", "partnership", "coordination", "enhancement", "photos"]) {
     const tests = spawn(process.execPath, ["--test", `tests/backend/${file}-api.integration.mjs`], {
       env: { ...env, ORPON_LOCAL_API_TESTS: "true", ORPON_TEST_BASE_URL: appUrl, ORPON_TEST_ACCOUNT_FILE: manifestFile }, stdio: "inherit",
     });

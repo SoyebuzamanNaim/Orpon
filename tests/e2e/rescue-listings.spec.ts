@@ -20,6 +20,7 @@ const local = (hours: number) => {
 };
 function donation(overrides: Partial<DonationDTO> = {}): DonationDTO {
   return {
+    photos: [],
     id: listingId,
     kind: "ITEM",
     title: "Synthetic school books",

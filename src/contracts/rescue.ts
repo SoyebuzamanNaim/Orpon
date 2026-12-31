@@ -31,7 +31,9 @@ export const CreateDonationInputSchema = z.strictObject({
 export const UpdateDonationInputSchema = CreateDonationInputSchema;
 export const DonationActionInputSchema = z.strictObject({ action: z.enum(["SUBMIT", "PUBLISH", "CANCEL", "REJECT"]), reason: Reason });
 export const FoodReviewInputSchema = z.strictObject({ decision: z.enum(["APPROVE", "REJECT"]), reason: Reason });
+export const DonationPhotoSchema = z.strictObject({ id: IdSchema, width: z.number().int().min(1).max(1200), height: z.number().int().min(1).max(1200), byteLength: z.number().int().positive().max(800_000), contentType: z.literal("image/webp"), state: z.enum(["PENDING", "READY", "DELETING"]).default("READY"), canDelete: z.boolean().default(false) });
 export const DonationSchema = z.strictObject({
+  photos: z.array(DonationPhotoSchema).max(3).default([]),
   id: IdSchema, kind: z.enum(["FOOD", "ITEM"]), title: z.string(), description: z.string(), category: CategorySchema,
   unit: UnitSchema, offeredQuantity: z.number(), availableQuantity: z.number(), reservedQuantity: z.number(),
   inCustodyQuantity: z.number(), deliveredQuantity: z.number(), quarantinedQuantity: z.number(), withdrawnQuantity: z.number(),
@@ -121,3 +123,6 @@ export type DonationDTO = z.infer<typeof DonationSchema>;
 export type NeedDTO = z.infer<typeof NeedSchema>;
 export type ClaimDTO = z.infer<typeof ClaimSchema>;
 export type TaskDTO = z.infer<typeof TaskSchema>;
+
+// Multipart uploads use the same cookie/origin boundary; the idempotency key is a UUID.
+export const donationPhotoUploadEndpoint = { method: "POST", path: `${API_BASE}/donations/{id}/photos`, mediaType: "multipart/form-data", field: "file", maxBytes: 5 * 1024 * 1024, output: successSchema(DonationPhotoSchema) } as const;
