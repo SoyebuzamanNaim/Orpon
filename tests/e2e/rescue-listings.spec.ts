@@ -175,7 +175,6 @@ test.describe("P2 listing UI with explicit isolated response overrides", () => {
     await expect(
       page.getByRole("heading", { name: "Synthetic second-page books" }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Show map" }).click();
     await expect(
       page.getByText("Map tiles are unavailable.", { exact: false }),
     ).toBeVisible();
