@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useCallback, useState, type FormEvent } from "react";
 import { TaskActionInputSchema, type TaskDTO } from "@/contracts";
 import { Button, EmptyState, Field, Notice, Status } from "@/components/ui";
+import { ApiRequestError } from "@/lib/client/api";
 import { rescueApi } from "@/lib/client/rescue-api";
 import { useSession } from "@/lib/client/session";
 import {
@@ -151,6 +152,7 @@ export function TaskDetail({ id }: { id: string }) {
             key={`${id}-${resource.data.data.stage}-${session?.userId}`}
             task={resource.data.data}
             reload={resource.reload}
+            revalidate={resource.revalidate}
           />
         )}
       </FetchState>
@@ -158,7 +160,15 @@ export function TaskDetail({ id }: { id: string }) {
   );
 }
 
-function TaskRecord({ task, reload }: { task: TaskDTO; reload: () => void }) {
+function TaskRecord({
+  task,
+  reload,
+  revalidate,
+}: {
+  task: TaskDTO;
+  reload: () => void;
+  revalidate: () => void;
+}) {
   const operation = useOperation();
   // The implementation deliberately rejects direct confirmation actions:
   // custody confirmation goes through the actor-bound PIN endpoint instead.
@@ -238,12 +248,25 @@ function TaskRecord({ task, reload }: { task: TaskDTO; reload: () => void }) {
     }
     if (
       await operation.run(
-        () => rescueApi.taskAction(task.id, parsed.data),
+        () =>
+          rescueApi.taskAction(task.id, parsed.data).catch((cause: unknown) => {
+            if (cause instanceof ApiRequestError && cause.status === 410) {
+              throw new ApiRequestError(
+                action === "SCHEDULE"
+                  ? "The selected time is outside the allowed collection or reservation window. Choose a future window within the donation's pickup hours and before reservation expiry."
+                  : "This task or reservation window has expired. Refresh the task to see the latest status.",
+                cause.code,
+                cause.fieldErrors,
+                cause.status,
+              );
+            }
+            throw cause;
+          }),
         "Task updated from the server.",
-        reload,
+        revalidate,
       )
     )
-      reload();
+      revalidate();
   }
   return (
     <>
@@ -331,13 +354,19 @@ function TaskRecord({ task, reload }: { task: TaskDTO; reload: () => void }) {
             </select>
           </Field>
           {action === "SCHEDULE" && (
-            <div className="form-grid">
-              <Field label="Collection starts">
-                <input name="start" type="datetime-local" required />
-              </Field>
-              <Field label="Collection ends">
-                <input name="end" type="datetime-local" required />
-              </Field>
+            <div className="stack">
+              <div className="form-grid">
+                <Field label="Collection starts">
+                  <input name="start" type="datetime-local" required />
+                </Field>
+                <Field label="Collection ends">
+                  <input name="end" type="datetime-local" required />
+                </Field>
+              </div>
+              <p className="muted">
+                Choose a future window inside the donation&rsquo;s pickup hours
+                and before the claim reservation expires.
+              </p>
             </div>
           )}
           <Field

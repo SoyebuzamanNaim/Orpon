@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { PageHeading } from "@/components/page-heading";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ProductIcon } from "@/components/product-icon";
 import {
   useEffect,
@@ -67,6 +67,7 @@ function DonationDiscovery({
   mine: boolean;
   initialQuery: Query;
 }) {
+  const router = useRouter();
   const [query, setQuery] = useState<Query>(initialQuery);
   const wideFilters = useSyncExternalStore(
     subscribeFilterLayout,
@@ -122,7 +123,25 @@ function DonationDiscovery({
     setLoading(true);
     setError("");
     setQuery(result.data);
+    if (!mine) {
+      const next = new URLSearchParams();
+      if (result.data.search) next.set("search", result.data.search);
+      if (result.data.kind) next.set("kind", result.data.kind);
+      if (result.data.category) next.set("category", result.data.category);
+      if (result.data.area) next.set("area", result.data.area);
+      const qs = next.toString();
+      router.replace(qs ? `/explore?${qs}` : "/explore", { scroll: false });
+    }
   }
+  function clearFilters() {
+    setLoading(true);
+    setError("");
+    setQuery({ limit: 20 });
+    if (!mine) router.replace("/explore", { scroll: false });
+  }
+  const hasFilters = Boolean(
+    query.search || query.kind || query.category || query.area,
+  );
   function bounds(value: ResourceBounds) {
     setLoading(true);
     setQuery((current) => ({ ...current, ...value, cursor: undefined }));
@@ -201,6 +220,16 @@ function DonationDiscovery({
         <Button type="submit" disabled={loading}>
           Search
         </Button>
+        {hasFilters && (
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={loading}
+            onClick={clearFilters}
+          >
+            Clear filters
+          </Button>
+        )}
         <Button
           className="rescue-filter-toggle"
           variant="secondary"

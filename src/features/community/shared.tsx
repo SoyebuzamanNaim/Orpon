@@ -296,10 +296,16 @@ function ScopedEntityForm<T extends z.ZodType>({
       const body = build(values);
       const parsed = input.safeParse(body);
       if (!parsed.success) {
-        setFieldErrors(
-          z.flattenError(parsed.error).fieldErrors as Record<string, string[]>,
-        );
-        setError(parsed.error.issues[0]?.message ?? "Check the form.");
+        const nextFieldErrors = z.flattenError(parsed.error).fieldErrors as Record<
+          string,
+          string[]
+        >;
+        setFieldErrors(nextFieldErrors);
+        const firstIssue = parsed.error.issues[0];
+        const fieldName = String(firstIssue?.path?.[0] ?? "");
+        const matchedLabel = fields.find((f) => f.name === fieldName)?.label;
+        const message = firstIssue?.message ?? "Check the form.";
+        setError(matchedLabel ? `${matchedLabel}: ${message}` : message);
         return;
       }
       const result = await communityWrite(

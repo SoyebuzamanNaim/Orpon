@@ -134,7 +134,17 @@ function ScopedDonationDetail({ id }: { id: string }) {
       setClaim({ id: result.data.id, state: result.data.state });
       setRevision((value) => value + 1);
     } catch (error) {
-      setError(serviceError(error));
+      if (
+        error instanceof ApiRequestError &&
+        error.code === "INELIGIBLE" &&
+        effectiveScope
+      ) {
+        setError(
+          `Eligibility requirements were not met for this organization claim. Check that your organization has declared receiving capacity for ${label(item.category)} at Receiving capacity (/portal/capacity) and matches any linked need.`,
+        );
+      } else {
+        setError(serviceError(error));
+      }
       if (
         error instanceof ApiRequestError &&
         [409, 410, 422].includes(error.status)
