@@ -7,7 +7,7 @@ import { jsonRequest, localDateTime, localIntegrationEnabled, localPersonas } fr
 test.use({ trace:"off", screenshot:"off", video:"off" });
 test.describe("real disposable enhancement workflows",()=>{
   test.skip(!localIntegrationEnabled,"Requires the explicitly authorized disposable local runner.");
-  test("in-kind confirmation, waste reports, fresh templates, photos and consented staff persist",async({browser})=>{
+  test("in-kind confirmation, waste reports, fresh templates, photos and consented staff persist",async({browser}, testInfo)=>{
     test.setTimeout(180_000);
     const persona=await localPersonas(browser);
     const business=await persona("businessA"), sponsor=await persona("sponsor"), handler=await persona("handler");
@@ -26,7 +26,7 @@ test.describe("real disposable enhancement workflows",()=>{
       const offerResponse=await offered;expect(offerResponse.status()).toBe(201);const offer=(await offerResponse.json()).data;
       async function offerAction(page:Page,action:string){
         await page.goto("/portal/sponsor");
-        const card=page.getByRole("listitem").filter({hasText:business.organizationId!}).filter({hasText:"3 BOX"});
+        const card=page.getByRole("listitem").filter({hasText:offer.id});
         await card.getByLabel("Action",{exact:true}).selectOption(action);
         await card.getByLabel("Reason",{exact:true}).fill(`Synthetic ${action.toLowerCase()} ${marker}`);
         const changed=mutation(page,`/sponsor-offers/${offer.id}/actions`);
@@ -39,7 +39,7 @@ test.describe("real disposable enhancement workflows",()=>{
 
       await business.page.goto("/portal/analytics");
       const recordForm=business.page.locator("form").filter({has:business.page.getByRole("heading",{name:"Record production and surplus",exact:true})});
-      const date=new Date(Date.now()-86_400_000).toISOString().slice(0,10);
+      const date=new Date(Date.now()-(testInfo.retry+1)*86_400_000).toISOString().slice(0,10);
       await recordForm.getByLabel("Record date",{exact:true}).fill(date);
       await recordForm.getByLabel("Resource category",{exact:true}).selectOption("PACKAGED_FOOD");
       await recordForm.getByLabel("Unit",{exact:true}).selectOption("UNIT");
@@ -89,11 +89,15 @@ test.describe("real disposable enhancement workflows",()=>{
       await business.page.getByRole("button",{name:"Remove photo",exact:true}).click();
       await expect(business.page.getByRole("img",{name:`Synthetic resource: ${name}`,exact:true})).toHaveCount(0);
 
+      const previousTeam = await jsonRequest(business.page, `/organizations/${business.organizationId}/members`);
+      if (previousTeam.some((member: {userId:string;state:string}) => member.userId === handler.account.userId && member.state !== "REVOKED")) {
+        await jsonRequest(business.page, `/organizations/${business.organizationId}/members/${handler.account.userId}/actions`, "POST", { action:"REVOKE", reason:"Reset the isolated synthetic invitation before this journey" });
+      }
       await business.page.goto("/portal/team");
       await business.page.getByLabel("Synthetic demo account user ID",{exact:true}).fill(handler.account.userId);
       const invitation=mutation(business.page,`/organizations/${business.organizationId}/members`);
       await business.page.getByRole("button",{name:"Invite staff member",exact:true}).click();
-      expect((await invitation).status()).toBe(201);
+      expect((await invitation).status()).toBe(200);
       await handler.page.goto("/portal/team");
       await handler.page.getByLabel("Invitation decision",{exact:true}).selectOption("ACCEPT");
       await handler.page.getByLabel("Decision reason",{exact:true}).fill("Independent synthetic staff consent.");

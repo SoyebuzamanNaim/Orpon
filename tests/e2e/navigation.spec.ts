@@ -117,3 +117,18 @@ test.describe("integrated navigation and unavailable-service presentation", () =
     }
   });
 });
+
+for (const width of [768, 1440]) {
+  test(`tablet and desktop layouts stay within the viewport at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1024 });
+    await isolateApi(page, { session: operationalSession, handle: async (route, url) => {
+      if (url.pathname === `/api/v1/organizations/${organization}`) { await success(route, publicOrganization); return true; }
+      return false;
+    } });
+    for (const path of ["/explore", "/campaigns", "/portal/donations/new", "/portal/analytics", "/portal/sponsor", "/portal/pickup-points", "/portal/team"]) {
+      await page.goto(path);
+      await expect(page.locator("#main-content h1")).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path).toBe(true);
+    }
+  });
+}

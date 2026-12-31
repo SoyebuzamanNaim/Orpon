@@ -387,6 +387,7 @@ export function Sponsor() {
               <h2>{readable(offer.category)}</h2>
               <Status>{readable(offer.state)}</Status>
             </div>
+            <p className="muted">Offer reference: <code>{offer.id}</code></p>
             <p>Recipient organization: <code>{offer.targetOrganizationId}</code></p>
             <p>
               {offer.quantity} {offer.unit}

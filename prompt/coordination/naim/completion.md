@@ -12,3 +12,14 @@ Completion checklist:
 - [ ] Verify negative authorization, inventory/custody, privacy, expiry and concurrency cases.
 - [ ] Check blank and incremental migration paths, seed reruns and required tests.
 - [ ] Update docs, acceptance mapping and gate ledger with actual evidence and remaining external release actions.
+
+## Implementation and review evidence
+
+- `44660be`: exact P5 client contracts, required report filters, fresh template editor, consented member invitation, real rescue availability fixture. CI 52864628845 passed 78 unit tests, 188 SQL assertions on each blank/incremental path, 33 HTTP tests and 66 browser tests.
+- `fa621f0`: qualified food-review queue, private draft discovery, public organization reliability, reported-conversation moderation, saved profile read and owner-only edit projections; configured-provider rejection tests. CI 52865522487 passed 84 unit, 203 SQL on each migration path, 34 HTTP and 66 browser tests.
+- `f1c37c6`: bounded re-encoded WebP photos in private Supabase Storage, retries/removal, synthetic image tests; matching/pickup/fairness/reminder improvements from `1cc8258`, with forward SQL name-scope correction. CI 52867304413 passed. Exact expanded counts to be captured with the final integration result.
+- `f1fc899` onward: synthetic sponsor/community/qualified-handler personas, restricted history, global campaign filtering, stronger browser journeys, source authorization fixes. A run exposed setup logins accumulating against the real 30/minute application limiter; the runner now restarts the app between independent HTTP suites while keeping persistent data and every production check enabled. It does not weaken application limits.
+- Source review found SQL NULL ownership could expose personal drafts to anonymous reads and an unassigned volunteer could reach a cancellation branch. Forward migration `20261231080000_explicit_authorization.sql` and nine SQL regressions close these paths.
+- Recurring drafts now load reusable fields through a participant-scoped read. Fresh operational fields stay empty; action eligibility and recent schedule history come from the server. Final combined validation is pending, not inferred from earlier green runs.
+
+No hosted DDL, reset, public deployment, credential publication, video upload, or competition submission has been performed by this completion session.

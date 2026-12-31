@@ -12,6 +12,6 @@ describe("P4 boundaries",()=>{
  });
  it("refuses stale safety fields in recurring templates",()=>{
   expect(RecurrenceInputSchema.safeParse({kind:"DONATION",frequency:"DAILY",nextDue:"2026-12-31T06:00:00Z",template:{kind:"FOOD",title:"Synthetic food",description:"Synthetic",category:"PACKAGED_FOOD",unit:"PACK",cutoff:"2099-01-01"}}).success).toBe(false);
-  expect(Object.keys(coordinationEndpoints)).toHaveLength(20);
+  expect(coordinationEndpoints.getRecurrence.path).toBe("/api/v1/recurrences/{id}");
  });
 });

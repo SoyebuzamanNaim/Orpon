@@ -2,7 +2,7 @@ import { z } from "zod";
 import { API_BASE, AreaSchema, IdSchema, PaginationQuerySchema, TimestampSchema, pageSchema, successSchema } from "./common";
 import { DonorClassSchema } from "./foundation";
 
-export const RESCUE_CONTRACT_REVISION = "1.0.0-p2" as const;
+export const RESCUE_CONTRACT_REVISION = "1.1.0-completion" as const;
 export const QuantitySchema = z.number().positive().max(1_000_000).multipleOf(0.001);
 export const UnitSchema = z.enum(["KG", "L", "UNIT", "PACK", "PORTION"]);
 export const CategorySchema = z.enum(["PACKAGED_FOOD", "PRODUCE", "PREPARED_FOOD", "CLOTHING", "BOOKS", "FURNITURE", "HOUSEHOLD", "WORKING_ELECTRONICS"]);

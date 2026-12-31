@@ -416,16 +416,19 @@ test("recurrence safe template links to a fresh form instead of copying quantity
 }) => {
   let body: Record<string, unknown> | undefined;
   let draftMutations = 0;
+  let due = false;
+  const currentRecurrence = () => ({ ...recurrence, nextDue: due ? timestamp : future, eligibleActions: due ? ["PAUSE", "END", "CREATE_DRAFT"] : ["PAUSE", "END"] });
   await isolateApi(page, {
     session: individualSession,
     handle: async (route, url) => {
       if (url.pathname === "/api/v1/recurrences") {
         if (route.request().method() === "POST") {
           body = route.request().postDataJSON();
-          await success(route, recurrence);
-        } else await success(route, body ? [recurrence] : [], null);
+          await success(route, currentRecurrence());
+        } else await success(route, body ? [currentRecurrence()] : [], null);
         return true;
       }
+      if (url.pathname === `/api/v1/recurrences/${recordId}`) { await success(route, currentRecurrence()); return true; }
       if (url.pathname === `/api/v1/recurrences/${recordId}/actions`) {
         draftMutations++;
         await failure(
@@ -456,9 +459,13 @@ test("recurrence safe template links to a fresh form instead of copying quantity
   await page
     .getByRole("button", { name: "Request recurring schedule", exact: true })
     .click();
-  await expect(
-    page.getByRole("link", { name: "Prepare a fresh donation occurrence" }),
-  ).toHaveAttribute("href", `/portal/donations/new?recurrenceId=${recordId}`);
+  await expect(page.getByRole("link", { name: "Prepare a fresh donation occurrence" })).toHaveCount(0);
+  due = true;
+  await page.reload();
+  await page.getByRole("link", { name: "Prepare a fresh donation occurrence" }).click();
+  await expect(page.getByLabel("Title", { exact: true })).toHaveValue(recurrence.template.title);
+  await expect(page.getByLabel("Quantity", { exact: true })).toHaveValue("");
+  await expect(page.getByLabel("Pickup opens", { exact: true })).toHaveValue("");
   expect(body?.template).toEqual(recurrence.template);
   expect(body).not.toHaveProperty("quantity");
   expect(body).not.toHaveProperty("donation");
@@ -475,6 +482,7 @@ test("proposed partnership recurrence consent uses frozen result envelope", asyn
     organizationId,
     partnershipId: contextId,
     state: "PROPOSED",
+    eligibleActions: ["RESUME", "END"],
   };
   await isolateApi(page, {
     session: orgSession,

@@ -457,6 +457,7 @@ function ProfileEditor({ initial }: { initial: z.output<typeof ProfileSchema> })
         <h1>Your profile</h1>
         <p>A simple introduction for your community.</p>
       </div>
+      <p>Your member reference: <code>{initial.userId}</code>. Share this only with an organization you want to join. Invitations require your consent.</p>
       <form className="panel stack" onSubmit={save} aria-busy={busy}>
         {error && <Notice tone="error">{error}</Notice>}
         {success && <Notice tone="success">{success}</Notice>}

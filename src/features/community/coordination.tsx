@@ -846,13 +846,15 @@ export function Recurrences() {
               {readable(item.kind)} · {readable(item.frequency)}
             </p>
             <p>Next due: {dateText(item.nextDue)}</p>
+            {item.overduePeriods > 0 && <Notice>{item.overduePeriods} complete calendar periods have elapsed since the due time. Review this schedule with your partner; this is not a failed-delivery score.</Notice>}
+            {item.history.length > 0 && <details><summary>Recent schedule history</summary><ol>{item.history.map((event, index) => <li key={`${event.at}:${index}`}>{readable(event.event)} · {dateText(event.at)}{event.reason ? `: ${event.reason}` : ""}</li>)}</ol></details>}
             <p>{item.template.description}</p>
             <p className="muted">
               {readable(item.template.category)} · {item.template.unit}.
               Quantity, food history, pickup windows and safety checks are
               entered again for each occurrence.
             </p>
-            {item.state === "ACTIVE" && (
+            {item.eligibleActions.includes("CREATE_DRAFT") && (
               <Link
                 className="button secondary"
                 href={`/portal/donations/new?recurrenceId=${encoded(item.id)}`}
@@ -872,10 +874,7 @@ export function Recurrences() {
                     label: "Recurring commitment action",
                     type: "select",
                     required: true,
-                    options:
-                      item.state === "ACTIVE"
-                        ? ["PAUSE", "END"]
-                        : ["RESUME", "END"],
+                    options: item.eligibleActions.filter((action) => ["PAUSE", "END", "RESUME"].includes(action)),
                   },
                   {
                     name: "reason",

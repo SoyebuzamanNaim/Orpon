@@ -44,9 +44,10 @@ function iso(value: FormDataEntryValue | null) {
 export function DonationEditor({ id }: { id?: string }) {
   const params = useSearchParams();
   const templateId = params.get("templateId");
+  const recurrenceId = params.get("recurrenceId");
   const [template, setTemplate] = useState<z.output<typeof ListingTemplateSchema> | null>(null);
   const [initial, setInitial] = useState<DonationDTO | null>(null);
-  const [loading, setLoading] = useState(Boolean(id || templateId));
+  const [loading, setLoading] = useState(Boolean(id || templateId || recurrenceId));
   const [error, setError] = useState("");
   useEffect(() => {
     let alive = true;
@@ -69,10 +70,14 @@ export function DonationEditor({ id }: { id?: string }) {
       void requestEndpoint(enhancementEndpoints.getListingTemplate, { id: templateId }).then((result) => {
         if (alive) { setTemplate(result.data); setLoading(false); }
       }).catch((failure) => { if (alive) { setError(serviceError(failure)); setLoading(false); } });
+    else if (recurrenceId)
+      void requestEndpoint(coordinationEndpoints.getRecurrence, { id: recurrenceId }).then((result) => {
+        if (alive) { setTemplate({ id: result.data.id, name: result.data.template.title, organizationId: result.data.organizationId, template: result.data.template }); setLoading(false); }
+      }).catch((failure) => { if (alive) { setError(serviceError(failure)); setLoading(false); } });
     return () => { alive = false; };
-  }, [id, templateId]);
+  }, [id, templateId, recurrenceId]);
   if (loading) return <LoadingState />;
-  if ((id && !initial) || (templateId && !template))
+  if ((id && !initial) || ((templateId || recurrenceId) && !template))
     return (
       <section className="stack">
         <h1>Donation unavailable</h1>
@@ -94,7 +99,7 @@ export function DonationEditor({ id }: { id?: string }) {
         <Link href={`/donations/${initial.id}`}>View donation</Link>
       </section>
     );
-  return <DonationForm key={id ?? templateId ?? "new"} initial={initial} template={template} />;
+  return <DonationForm key={id ?? templateId ?? recurrenceId ?? "new"} initial={initial} template={template} />;
 }
 
 function DonationForm({ initial, template }: { initial: DonationDTO | null; template: z.output<typeof ListingTemplateSchema> | null }) {
@@ -157,7 +162,7 @@ function DonationForm({ initial, template }: { initial: DonationDTO | null; temp
             },
           }),
     };
-    const parsed = CreateDonationInputSchema.safeParse(candidate);
+    const parsed = CreateDonationInputSchema.safeParse(template ? { ...candidate, ...template.template, ...(template.organizationId ? { organizationId: template.organizationId } : {}) } : candidate);
     if (!parsed.success) {
       const errors: Record<string, string[]> = {};
       parsed.error.issues.forEach((issue) => {
@@ -233,7 +238,7 @@ function DonationForm({ initial, template }: { initial: DonationDTO | null; temp
     setBusy(true);
     setError("");
     try {
-      if (!initial && template) {
+      if (!initial && template && !recurrenceReference) {
         const result = await requestEndpoint(enhancementEndpoints.createTemplateDraft, { id: template.id, body: review });
         setSaved(result.data);
       } else if (!initial && recurrenceReference) {
@@ -318,6 +323,7 @@ function DonationForm({ initial, template }: { initial: DonationDTO | null; temp
           safety approval is copied.
         </Notice>
       )}
+      {template && <Notice>The reusable fields below come from your saved template. Enter fresh operational details; you can edit other fields after saving the new draft.</Notice>}
       {error && <Notice tone="error">{error}</Notice>}
       {Object.keys(fields).length > 0 && (
         <ul className="rescue-muted-list" aria-label="Details to correct">
@@ -338,6 +344,7 @@ function DonationForm({ initial, template }: { initial: DonationDTO | null; temp
             <Field label="Resource type">
               <select
                 value={kind}
+                disabled={Boolean(template)}
                 onChange={(event) =>
                   setKind(event.target.value as "FOOD" | "ITEM")
                 }
@@ -349,6 +356,7 @@ function DonationForm({ initial, template }: { initial: DonationDTO | null; temp
             <Field label="Offer for">
               <select
                 name="organizationId"
+                disabled={Boolean(template)}
                 defaultValue={initial ? initial.editDetails?.organizationId ?? "" : template ? template.organizationId ?? "" : activeOrganizationId}
               >
                 <option value="">Myself</option>
@@ -370,6 +378,7 @@ function DonationForm({ initial, template }: { initial: DonationDTO | null; temp
           <Field label="Title" error={fieldError("title")}>
             <input
               name="title"
+              readOnly={Boolean(template)}
               minLength={3}
               maxLength={160}
               defaultValue={initial?.title ?? template?.template.title}
@@ -384,6 +393,7 @@ function DonationForm({ initial, template }: { initial: DonationDTO | null; temp
           >
             <textarea
               name="description"
+              readOnly={Boolean(template)}
               minLength={3}
               maxLength={3000}
               defaultValue={initial?.description ?? template?.template.description}
@@ -394,6 +404,7 @@ function DonationForm({ initial, template }: { initial: DonationDTO | null; temp
             <Field label="Category" error={fieldError("category")}>
               <select
                 name="category"
+                disabled={Boolean(template)}
                 key={kind}
                 defaultValue={
                   initial?.kind === kind
@@ -416,6 +427,7 @@ function DonationForm({ initial, template }: { initial: DonationDTO | null; temp
             <Field label="Unit">
               <select
                 value={unit}
+                disabled={Boolean(template)}
                 onChange={(event) => setUnit(event.target.value as typeof unit)}
               >
                 {units.map((value) => (
@@ -448,6 +460,7 @@ function DonationForm({ initial, template }: { initial: DonationDTO | null; temp
               <Field label="Condition">
                 <select
                   name="condition"
+                  disabled={Boolean(template)}
                   defaultValue={initial?.condition ?? template?.template.condition ?? "GOOD"}
                 >
                   <option value="NEW">New</option>

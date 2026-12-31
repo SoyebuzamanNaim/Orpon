@@ -12,6 +12,10 @@ test.describe("real disposable partnership, campaigns and coordination", () => {
     const marker = randomUUID().slice(0,8);
     try {
       const purpose = `Synthetic shared books ${marker}`;
+      const previousAgreements = await jsonRequest(business.page, "/partnerships?limit=100");
+      for (const previous of previousAgreements.filter((record:{recipientOrgId:string;requesterOrgId:string;state:string}) => record.requesterOrgId === business.organizationId && record.recipientOrgId === community.organizationId && ["REQUESTED","ACCEPTED","PAUSED"].includes(record.state))) {
+        await jsonRequest(business.page, `/partnerships/${previous.id}/actions`, "POST", { action:previous.state === "REQUESTED" ? "WITHDRAW" : "END", reason:"Reset the isolated synthetic agreement before this journey" });
+      }
       await business.page.goto("/portal/partnerships");
       await business.page.getByLabel("Partner organization",{exact:true}).selectOption(community.organizationId!);
       await business.page.getByLabel("What will you achieve together?",{exact:true}).fill(purpose);

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { API_BASE, AreaSchema, IdSchema, PaginationQuerySchema, TimestampSchema, pageSchema, successSchema } from "./common";
 import { CategorySchema, ClaimSchema, CreateDonationInputSchema, DonationSchema, QuantitySchema, UnitSchema } from "./rescue";
-export const COORDINATION_CONTRACT_REVISION = "1.0.0-p4" as const;
+export const COORDINATION_CONTRACT_REVISION = "1.1.0-completion" as const;
 const Reason=z.string().trim().min(3).max(1000);
 const Context=z.enum(["CLAIM","TASK","PARTNERSHIP","CAMPAIGN"]);
 export const NotificationSchema=z.strictObject({id:IdSchema,eventType:z.string(),entityId:IdSchema,critical:z.boolean(),readAt:TimestampSchema.nullable(),resolvedAt:TimestampSchema.nullable(),createdAt:TimestampSchema});
@@ -21,7 +21,7 @@ export const PickupPointInputSchema=z.strictObject({name:z.string().trim().min(3
 export const PickupPointSchema=z.strictObject({id:IdSchema,name:z.string(),area:AreaSchema,latitude:z.number(),longitude:z.number(),foodAllowed:z.boolean(),approved:z.boolean(),synthetic:z.literal(true),...PickupDetails,reviewState:z.enum(["PENDING","APPROVED","REJECTED"]).optional()});
 export const SafeTemplateSchema=z.strictObject({kind:z.enum(["FOOD","ITEM"]),title:z.string().trim().min(3).max(160),description:z.string().trim().min(3).max(3000),category:CategorySchema,unit:UnitSchema,condition:z.enum(["NEW","GOOD","FAIR"]).optional()});
 export const RecurrenceInputSchema=z.strictObject({kind:z.enum(["DONATION","PARTNERSHIP"]),organizationId:IdSchema.optional(),partnershipId:IdSchema.optional(),frequency:z.enum(["DAILY","WEEKLY"]),nextDue:TimestampSchema,template:SafeTemplateSchema}).refine(v=>(v.kind==="PARTNERSHIP")===!!v.partnershipId,"Partnership schedules require an agreement.");
-export const RecurrenceSchema=z.strictObject({id:IdSchema,kind:z.enum(["DONATION","PARTNERSHIP"]),organizationId:IdSchema.nullable(),partnershipId:IdSchema.nullable(),frequency:z.enum(["DAILY","WEEKLY"]),nextDue:TimestampSchema,template:SafeTemplateSchema,state:z.enum(["PROPOSED","ACTIVE","PAUSED","ENDED"])});
+export const RecurrenceSchema=z.strictObject({id:IdSchema,kind:z.enum(["DONATION","PARTNERSHIP"]),organizationId:IdSchema.nullable(),partnershipId:IdSchema.nullable(),frequency:z.enum(["DAILY","WEEKLY"]),nextDue:TimestampSchema,template:SafeTemplateSchema,eligibleActions:z.array(z.string()).default([]),overduePeriods:z.number().int().nonnegative().default(0),history:z.array(z.strictObject({event:z.string(),reason:z.string().nullable(),at:TimestampSchema})).default([]),state:z.enum(["PROPOSED","ACTIVE","PAUSED","ENDED"])});
 export const RecurrenceActionSchema=z.strictObject({action:z.enum(["PAUSE","RESUME","END","CREATE_DRAFT"]),reason:Reason,donation:CreateDonationInputSchema.optional()});
 export const RecurrenceResultSchema=z.strictObject({recurrence:RecurrenceSchema,donation:DonationSchema.nullable()});
 export const ReassignSchema=z.discriminatedUnion("action",[z.strictObject({action:z.literal("REASSIGN"),candidateClaimId:IdSchema,reason:Reason}),z.strictObject({action:z.literal("DISPOSITION"),disposition:z.enum(["DISPOSE","RETURN_TO_DONOR","RETAIN_QUARANTINE"]),reason:Reason})]);
@@ -41,6 +41,7 @@ export const coordinationEndpoints={
  listPickupPoints:{method:"GET",path:`${API_BASE}/pickup-points`,query:PaginationQuerySchema,output:pageSchema(PickupPointSchema)},
  createPickupPoint:{method:"POST",path:`${API_BASE}/pickup-points`,input:PickupPointInputSchema,output:successSchema(PickupPointSchema)},
  decidePickupPoint:{method:"POST",path:`${API_BASE}/pickup-points/{id}/decision`,input:z.strictObject({approve:z.boolean(),reason:Reason}),output:successSchema(PickupPointSchema)},
+ getRecurrence:{method:"GET",path:`${API_BASE}/recurrences/{id}`,output:successSchema(RecurrenceSchema)},
  listRecurrences:{method:"GET",path:`${API_BASE}/recurrences`,query:PaginationQuerySchema,output:pageSchema(RecurrenceSchema)},
  createRecurrence:{method:"POST",path:`${API_BASE}/recurrences`,input:RecurrenceInputSchema,output:successSchema(RecurrenceSchema)},
  recurrenceAction:{method:"POST",path:`${API_BASE}/recurrences/{id}/actions`,input:RecurrenceActionSchema,output:successSchema(RecurrenceResultSchema)},
