@@ -76,7 +76,7 @@ export function DonationCard({
         {photo ? (
           <Image
             src={`/api/v1/donations/${item.id}/photos/${photo.id}`}
-            alt={`${item.synthetic ? "Synthetic resource: " : ""}${item.title}`}
+            alt={`Resource: ${item.title}`}
             width={photo.width}
             height={photo.height}
             unoptimized
@@ -90,7 +90,6 @@ export function DonationCard({
           />
         )}
         <span className="rescue-resource-type">{label(item.category)}</span>
-        {item.synthetic && <span className="rescue-synthetic">Synthetic</span>}
       </div>
       <div className="rescue-resource-body">
         <div className="rescue-card-state">

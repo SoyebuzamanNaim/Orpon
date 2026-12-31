@@ -309,7 +309,7 @@ function DonationForm({
       !session?.demoMode
     ) {
       setError(
-        "Household prepared-food offers are restricted to the synthetic demonstration.",
+        "Household prepared-food offers are unavailable for real distribution.",
       );
       return;
     }
@@ -435,8 +435,7 @@ function DonationForm({
         title={<> {initial ? "Edit your donation" : "Offer a donation"} </>}
       >
         <p>
-          Share usable resources with your community. Use fictional information
-          for this synthetic demonstration.
+          Share usable resources with your community.
         </p>
       </PageHeading>
       <Link href="/portal/donations">Back to your donations</Link>
@@ -646,7 +645,7 @@ function DonationForm({
                   >
                     {label(value)}
                     {value === "HOUSEHOLD_PREPARED"
-                      ? " (synthetic demo only)"
+                      ? " (restricted)"
                       : ""}
                   </option>
                 ))}
@@ -654,8 +653,7 @@ function DonationForm({
             </Field>
             {source === "HOUSEHOLD_PREPARED" && (
               <Notice>
-                Home-prepared food is demonstrated with synthetic records only.
-                Real-world operation is disabled pending validated safety
+                Home-prepared food operations are disabled pending validated safety
                 procedures and permissions.
               </Notice>
             )}

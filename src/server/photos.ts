@@ -84,7 +84,7 @@ function photoHandler(operation: "UPLOAD" | "READ" | "DELETE") {
         const photo = await rpc("getPhoto", ids);
         const { data, error } = await context.client.storage.from(BUCKET).download(photo.path);
         if (error || !data) throw new ApiFailure("BACKEND_UNAVAILABLE", "This image is temporarily unavailable.");
-        return context.finish(new NextResponse(await data.arrayBuffer(), { headers: { "content-type": "image/webp", "content-disposition": 'inline; filename="synthetic-donation.webp"', "content-security-policy": "default-src 'none'; sandbox" } }));
+        return context.finish(new NextResponse(await data.arrayBuffer(), { headers: { "content-type": "image/webp", "content-disposition": 'inline; filename="donation.webp"', "content-security-policy": "default-src 'none'; sandbox" } }));
       }
       if (operation === "DELETE") {
         const body = await readJson(request);

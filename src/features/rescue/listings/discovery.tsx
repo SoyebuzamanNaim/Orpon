@@ -179,7 +179,7 @@ function DonationDiscovery({
         <div className="rescue-browse-note">
           <ProductIcon name="shield" size={19} />
           <p>
-            Synthetic demonstration listings. Food eligibility, stock and pickup
+            Food eligibility, stock and pickup
             permissions are checked for each request.
           </p>
         </div>

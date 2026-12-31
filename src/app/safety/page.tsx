@@ -21,7 +21,7 @@ export default function SafetyPage() {
         and respect for people’s privacy.
       </PageHeading>
       <Notice>
-        Synthetic demonstration only. Real food distribution is disabled. Real
+        Real food distribution is disabled. Real
         prepared-food operations require validated local policy and
         authorization.
       </Notice>
@@ -46,10 +46,10 @@ export default function SafetyPage() {
       <section id="privacy" className="panel stack">
         <h2>Privacy and verification</h2>
         <p>
-          Use synthetic details in this demonstration. Verification applications
+          Verification applications
           should contain the minimum supporting information. Keep real identity
           documents, private messages, addresses and personal contact details
-          out of demo evidence.
+          out of supporting evidence.
         </p>
         <p>
           Public profiles show organization capabilities and service areas.

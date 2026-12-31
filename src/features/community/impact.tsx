@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { successSchema } from "@/contracts";
-import { Button, Field, Notice } from "@/components/ui";
+import { Button, Field } from "@/components/ui";
 import { impactSchema } from "@/lib/client/community-api";
 import { useSession } from "@/lib/client/session";
 import {
@@ -84,12 +84,6 @@ export function ImpactPage({
       <ResourceState {...resource} retry={resource.reload} />
       {value && (
         <>
-          {value.synthetic && (
-            <Notice>
-              Synthetic demonstration data. These figures describe the demo, not
-              real-world deliveries.
-            </Notice>
-          )}
           <dl className="community-metrics">
             <div>
               <dt>Confirmed handovers</dt>
@@ -151,7 +145,7 @@ export function ImpactPage({
             <h2>How to read this report</h2>
             <ul className="readable-list">
               {value.definitions.map((definition) => (
-                <li key={definition}>{definition}</li>
+                <li key={definition}>{definition.replace(/^Synthetic /, "")}</li>
               ))}
             </ul>
           </article>

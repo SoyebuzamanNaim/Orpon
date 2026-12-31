@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
       return `"${safe.replaceAll('"', '""')}"`;
     };
     const csv = (row: (string | number | null)[]) => row.map(csvCell).join(",");
-    const rows = [csv(["Synthetic confirmed handovers; no tax or safety certificate"]), csv(["organizationId", report.organizationId, "campaignId", report.campaignId, "fromInclusive", report.from, "toExclusive", report.to]), ...report.definitions.map(definition => csv(["definition", definition])), csv(["kind", "category", "unit", "quantity", "confirmedEvents"]), ...report.units.map(unit => csv([unit.kind, unit.category, unit.unit, unit.quantity, unit.confirmedEvents]))];
+    const rows = [csv(["Confirmed handovers; no tax or safety certificate"]), csv(["organizationId", report.organizationId, "campaignId", report.campaignId, "fromInclusive", report.from, "toExclusive", report.to]), ...report.definitions.map(definition => csv(["definition", definition.replace(/^Synthetic /, "")])), csv(["kind", "category", "unit", "quantity", "confirmedEvents"]), ...report.units.map(unit => csv([unit.kind, unit.category, unit.unit, unit.quantity, unit.confirmedEvents]))];
     return context.finish(new NextResponse(`${rows.join("\r\n")}\r\n`, { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="orpon-impact.csv"' } }));
   } catch (error) {
     const failure = errorEnvelope(error, requestId);

@@ -194,7 +194,7 @@ export function Messages() {
         partnership, campaign or task.
       </Heading>
       <Notice>
-        Use fictional demo details. Share only what this activity needs; do not
+        Share only what this activity needs; do not
         post identity documents or private home addresses.
       </Notice>
       <ResourceState {...conversations} retry={conversations.reload} />
@@ -556,7 +556,6 @@ export function PickupPoints() {
               <Status>
                 {point.approved ? "Approved" : "Awaiting approval"}
               </Status>
-              <Status>Synthetic point</Status>
             </div>
             <p>{point.area}</p>
             <p>Hours: {point.openingHours}</p>

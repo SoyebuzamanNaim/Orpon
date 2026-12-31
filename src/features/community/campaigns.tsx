@@ -176,9 +176,6 @@ export function CampaignList({ workspace = false }: { workspace?: boolean }) {
               {dateText(campaign.deadline)}
             </p>
             <CampaignTargets campaign={campaign} />
-            {campaign.synthetic && (
-              <p className="demo-label">Synthetic demonstration</p>
-            )}
           </article>
         ))}
       </div>
@@ -489,7 +486,6 @@ export function CampaignDetail({ id }: { id: string }) {
             <div className="actions">
               <Status>{readable(value.status)}</Status>
               <span>Due {dateText(value.deadline)}</span>
-              {value.synthetic && <Status>Synthetic demo</Status>}
             </div>
             <p>{value.participantCount} organizations participating</p>
             <CampaignRoster

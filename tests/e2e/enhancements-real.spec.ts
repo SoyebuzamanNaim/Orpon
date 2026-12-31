@@ -53,7 +53,7 @@ test.describe("real disposable enhancement workflows",()=>{
       const download=business.page.waitForEvent("download");
       await business.page.getByRole("button",{name:"Download CSV export",exact:true}).click();
       const file=await download;expect(file.suggestedFilename()).toBe("orpon-confirmed-impact.csv");
-      expect(await readFile((await file.path())!,"utf8")).toContain("Synthetic confirmed handovers");
+      expect(await readFile((await file.path())!,"utf8")).toContain("Confirmed handovers");
 
       await business.page.goto("/portal/templates");
       const name=`Synthetic reusable books ${marker}`;
@@ -81,20 +81,20 @@ test.describe("real disposable enhancement workflows",()=>{
       const draftResponse=await created;expect(draftResponse.status()).toBe(201);const draft=(await draftResponse.json()).data;expect(draft.status).toBe("DRAFT");
       await business.page.getByRole("link",{name:"View saved donation",exact:true}).click();
       const bytes=await sharp({create:{width:16,height:16,channels:3,background:"#ff00ff"}}).png().toBuffer();
-      await business.page.getByLabel("Synthetic resource photo",{exact:true}).setInputFiles({name:"synthetic.png",mimeType:"image/png",buffer:bytes});
+      await business.page.getByLabel("Resource photo",{exact:true}).setInputFiles({name:"synthetic.png",mimeType:"image/png",buffer:bytes});
       const image=mutation(business.page,`/donations/${draft.id}/photos`);
       await business.page.getByRole("button",{name:"Upload resource photo",exact:true}).click();
       expect((await image).status()).toBe(201);
-      await expect(business.page.getByRole("img",{name:`Synthetic resource: ${name}`,exact:true})).toBeVisible();
+      await expect(business.page.getByRole("img",{name:`Resource: ${name}`,exact:true})).toBeVisible();
       await business.page.getByRole("button",{name:"Remove photo",exact:true}).click();
-      await expect(business.page.getByRole("img",{name:`Synthetic resource: ${name}`,exact:true})).toHaveCount(0);
+      await expect(business.page.getByRole("img",{name:`Resource: ${name}`,exact:true})).toHaveCount(0);
 
       const previousTeam = await jsonRequest(business.page, `/organizations/${business.organizationId}/members`);
       if (previousTeam.some((member: {userId:string;state:string}) => member.userId === handler.account.userId && member.state !== "REVOKED")) {
         await jsonRequest(business.page, `/organizations/${business.organizationId}/members/${handler.account.userId}/actions`, "POST", { action:"REVOKE", reason:"Reset the isolated synthetic invitation before this journey" });
       }
       await business.page.goto("/portal/team");
-      await business.page.getByLabel("Synthetic demo account user ID",{exact:true}).fill(handler.account.userId);
+      await business.page.getByLabel("Account user ID",{exact:true}).fill(handler.account.userId);
       const invitation=mutation(business.page,`/organizations/${business.organizationId}/members`);
       await business.page.getByRole("button",{name:"Invite staff member",exact:true}).click();
       expect((await invitation).status()).toBe(200);

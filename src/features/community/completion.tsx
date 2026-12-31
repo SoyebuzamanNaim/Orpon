@@ -27,7 +27,6 @@ export function Reliability({ organizationId }: { organizationId: string }) {
     <h2>Recorded fulfillment history</h2>
     <ResourceState {...resource} retry={resource.reload} />
     {history && <>
-      <p className="demo-label">Synthetic demonstration history</p>
       <dl className="operation-meta">
         <div><dt>Confirmed handovers</dt><dd>{history.confirmed}</dd></div>
         <div><dt>Failed deliveries</dt><dd>{history.failed}</dd></div>
@@ -35,7 +34,7 @@ export function Reliability({ organizationId }: { organizationId: string }) {
         <div><dt>On-time scheduled pickups</dt><dd>{history.onTimePickups} of {history.scheduledPickups}</dd></div>
       </dl>
       {history.confirmed + history.failed === 0 && <p>No completed delivery history yet. New partners start without a rating.</p>}
-      {history.definitions.map((text) => <p className="muted" key={text}>{text}</p>)}
+      {history.definitions.map((text) => <p className="muted" key={text}>{text.replace(/^Synthetic /, "")}</p>)}
     </>}
   </section>;
 }

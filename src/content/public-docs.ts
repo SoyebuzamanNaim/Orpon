@@ -17,9 +17,9 @@ export const PublicDocsSchema = z.strictObject({
 // Jihad renders this adapter at /docs; no real account or secret belongs here.
 export const publicDocs = PublicDocsSchema.parse({
   project: "Orpon",
-  phase: "Integrated synthetic workflows; hosted schema verified",
+  phase: "Integrated workflows; hosted schema verified",
   overview: "A cross-sector platform for safe food rescue and non-food redistribution, aligned with SDG 17 target 17.17.",
-  syntheticDataNotice: "Synthetic demonstration only. No real food distribution or real personal data is permitted.",
+  syntheticDataNotice: "Real food distribution is disabled. Keep identity documents and private personal details out of the platform.",
   features: [
     "Accounts, approved roles, organizations, verification and consented staff invitations.",
     "Food and item listings, bounded photos, needs, receiving capacity and explainable matching.",
@@ -34,12 +34,12 @@ export const publicDocs = PublicDocsSchema.parse({
   testCommands: ["npm run lint", "npm run typecheck", "npm test", "npm run test:db", "npm run build", "npm run test:api", "npm run test:e2e"],
   demoAccounts: [],
   limitations: [
-    "The configured hosted schema and all ten synthetic account roles were verified after the authorized migration upgrade. Demo credentials are shared privately with the owner and are not published. Video, physical-device QA and submission remain pending verification. Deployment evidence is recorded in the repository gate ledger.",
-    "Real food distribution is disabled. Prepared-food qualifications, handling and results are synthetic; no software review is a food-safety certificate.",
+    "The configured hosted schema and all ten account roles were verified after the authorized migration upgrade. Demo credentials are shared privately with the owner and are not published. Video, physical-device QA and submission remain pending verification. Deployment evidence is recorded in the repository gate ledger.",
+    "Real food distribution is disabled. Prepared-food operations require validated handling procedures; no software review is a food-safety certificate.",
     "Recurring drafts and recipient-scoped reminders run through authorized user activity. No unattended scheduler publishes food or confirms delivery.",
     "Optional AI requires a configured Groq key and model. Manual listing creation remains available without the provider.",
     "Browser tests emulate mobile and tablet sizes. Physical camera scanning, physical devices and a public hosted build require separate checks.",
-    "Private verification-document uploads are not accepted; applications use minimal fictional text details.",
+    "Private verification-document uploads are not accepted; applications use minimal supporting text details.",
     "Application sign-in throttling is per worker, alongside provider limits. A real multi-instance service needs a shared application limiter.",
   ],
   disclosures: [
@@ -49,7 +49,7 @@ export const publicDocs = PublicDocsSchema.parse({
     { name: "OpenAI image generation", contribution: "Jihad directed the generated community-handover illustration used on the homepage. It depicts fictional cooperation, not an actual distribution or beneficiary.", license: "Provider terms" },
     { name: "Next.js / React / Tailwind CSS", contribution: "Standard framework scaffold, rendering and styling.", license: "MIT" },
     { name: "TypeScript", contribution: "Static type checking.", license: "Apache-2.0" },
-    { name: "Supabase SDK / SSR / CLI", contribution: "User-scoped cookie auth, database RPCs and isolated synthetic test tooling.", license: "MIT" },
+    { name: "Supabase SDK / SSR / CLI", contribution: "User-scoped cookie auth, database RPCs and isolated test tooling.", license: "MIT" },
     { name: "Zod / Vitest / ESLint / server-only", contribution: "Contract validation, unit tests, lint and server import boundary.", license: "MIT" },
     { name: "Playwright", contribution: "Isolated browser checks and real cross-role partnership, rescue, coordination and enhancement journeys.", license: "Apache-2.0" },
     { name: "Sharp / libvips", contribution: "Bounded image decoding, resizing and WebP re-encoding with metadata removal.", license: "Apache-2.0 / LGPL-2.1-or-later; bundled notices apply" },

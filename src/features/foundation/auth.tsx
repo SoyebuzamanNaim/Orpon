@@ -96,11 +96,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
             <small>A handover</small>
           </span>
         </div>
-        <p className="muted">
-          Synthetic demonstration only. Use fictional details and an isolated
-          demo account.
-        </p>
-        <Link href="/docs">Read the demo guide</Link>
+        <Link href="/docs">Read the project guide</Link>
       </section>
       <section className="panel stack auth-card" aria-labelledby="auth-title">
         <h2 id="auth-title">
@@ -123,7 +119,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
             error={fields.email?.[0]}
             hint={
               register
-                ? "Use a fictional .test email, such as neighbor@demo.orpon.test."
+                ? "Use a .test email address, such as neighbor@example.test."
                 : undefined
             }
           >

@@ -2,7 +2,7 @@
 
 Orpon coordinates safe food rescue, non-food sharing and in-kind support across individuals, businesses, NGOs, community organizations and volunteers. Partnerships and shared campaigns are the core workflow, aligned with SDG 17, target 17.17.
 
-**Synthetic demonstration only.** No real food distribution, beneficiary data or regulatory qualification is permitted. The implementation includes the selected Must and Should workflows; exact automated evidence and external release status are recorded in the [gate ledger](prompt/coordination/GATES.md) and [completion handoff](prompt/coordination/naim/completion.md). A local test pass does not establish a public deployment or submission.
+**Data disclosure: the hosted database contains synthetic sample data.** Organization names, profiles, listings, needs, partnerships, campaigns, messages, sponsorships and recorded handovers are fictional examples for evaluation; they do not represent real partners, people, deliveries or impact. At the owner’s request, this disclosure is kept in the repository while website copy uses ordinary labels. No real food distribution, beneficiary data or regulatory qualification is permitted. The implementation includes the selected Must and Should workflows; exact automated evidence and external release status are recorded in the [gate ledger](prompt/coordination/GATES.md) and [completion handoff](prompt/coordination/naim/completion.md). A local test pass does not establish a public deployment or submission.
 
 ## Run locally
 
@@ -46,6 +46,8 @@ The migrations create private application tables, explicit user-scoped RPC grant
 Photos accept at most three still JPEG/PNG/WebP files per draft, up to 4 MiB and 16 megapixels each. This leaves multipart headroom below Vercel's default request-body limit. The server limits decoding, applies orientation, removes metadata, resizes and stores bounded WebP output. Only completed photos are public; donors can remove interrupted uploads. Images are synthetic and do not prove condition or food safety.
 
 ## Synthetic accounts
+
+The owner-authorized hosted sample dataset contains 13 donations (10 item offers and 3 food batches), 7 needs, 3 campaigns, 3 accepted partnerships, 3 in-kind sponsor offers, 12 resource illustrations, 2 conversations with 4 messages, 2 availability slots, 2 listing templates, 2 weekly recurrences and 8 declared waste records. It includes a private draft, a food batch awaiting review, a pending claim, a volunteer collection and a completed campaign. The completed campaign was exercised through separate donor/recipient sessions and independent pickup/receipt confirmations; no aggregate impact counters were inserted or edited. Every record remains fictional, including recorded confirmations and business declarations.
 
 An explicitly authorized isolated database can be seeded using its server-only maintenance key:
 

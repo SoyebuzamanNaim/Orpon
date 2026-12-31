@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Orpon — Share resources. Build partnerships.",
     short_name: "Orpon",
     description:
-      "Coordinate resources and community partnerships. Synthetic demonstration only.",
+      "Coordinate resources and community partnerships.",
     start_url: "/explore",
     scope: "/",
     display: "standalone",

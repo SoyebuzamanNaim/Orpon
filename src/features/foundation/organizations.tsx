@@ -503,7 +503,7 @@ export function OrganizationEditor({ id }: { id?: string }) {
         title={<> {id ? "Organization profile" : "Create an organization"} </>}
       >
         <p>
-          Use a community area and synthetic demo details. Creating or editing
+          Use a community area. Creating or editing
           an organization requires a fresh verification review.
         </p>
       </PageHeading>

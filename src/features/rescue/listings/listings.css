@@ -227,8 +227,7 @@
   height: 100%;
   object-fit: cover;
 }
-.rescue-resource-type,
-.rescue-synthetic {
+.rescue-resource-type {
   position: absolute;
   bottom: 0.75rem;
   font-size: 0.68rem;
@@ -240,10 +239,6 @@
 .rescue-resource-type {
   left: 0.8rem;
   font-weight: 650;
-}
-.rescue-synthetic {
-  right: 0.8rem;
-  color: var(--muted);
 }
 .rescue-resource-body {
   display: flex;

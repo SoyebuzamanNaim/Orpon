@@ -30,7 +30,7 @@ export function DonationPhotos({ listing, reload }: { listing: DonationDTO; relo
     try {
       await uploadPhoto(listing.id, file, uploadKey);
       setFile(null); form.current?.reset(); setUploadKey("");
-      setMessage("Photo saved. Only fictional resources may be pictured.");
+      setMessage("Photo saved.");
     } catch (failure) { setError(serviceError(failure)); }
     finally { lock.current = false; setBusy(false); reload(); }
   }
@@ -47,14 +47,14 @@ export function DonationPhotos({ listing, reload }: { listing: DonationDTO; relo
   return <section className="panel stack"><h2>Resource photos</h2>
     <div className="card-grid">{listing.photos.map((photo) => <figure className="stack" key={photo.id}>
       {photo.state === "READY" && !failed.includes(photo.id)
-        ? <Image src={`/api/v1/donations/${listing.id}/photos/${photo.id}`} width={photo.width} height={photo.height} unoptimized alt={`Synthetic resource: ${listing.title}`} style={{ maxWidth: "100%", height: "auto", borderRadius: "0.5rem" }} onError={() => setFailed((current) => [...current, photo.id])} />
+        ? <Image src={`/api/v1/donations/${listing.id}/photos/${photo.id}`} width={photo.width} height={photo.height} unoptimized alt={`Resource: ${listing.title}`} style={{ maxWidth: "100%", height: "auto", borderRadius: "0.5rem" }} onError={() => setFailed((current) => [...current, photo.id])} />
         : <p>{photo.state === "READY" ? "Photo temporarily unavailable." : "Upload or removal is unfinished. Retry the upload or remove this entry."}</p>}
       {photo.canDelete && <Button disabled={busy} variant="secondary" onClick={() => void remove(photo.id)}>Remove photo</Button>}
     </figure>)}</div>
     {failed.length > 0 && <Button variant="secondary" onClick={() => setFailed([])}>Retry photo loading</Button>}
     {error && <Notice tone="error">{error}</Notice>}{message && <Notice tone="success">{message}</Notice>}
     {editable && <form ref={form} className="stack" onSubmit={upload}>
-      <Field label="Synthetic resource photo" hint="Up to three still JPEG, PNG or WebP photos, 4 MiB and 16 megapixels each. Do not include people, identity documents or private locations. Location metadata is removed.">
+      <Field label="Resource photo" hint="Up to three still JPEG, PNG or WebP photos, 4 MiB and 16 megapixels each. Do not include people, identity documents or private locations. Location metadata is removed.">
         <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy || full} required onChange={(event) => {
           const selected = event.target.files?.[0]; setMessage(""); setError("");
           if (selected && (selected.size > donationPhotoUploadEndpoint.maxBytes || !["image/jpeg", "image/png", "image/webp"].includes(selected.type))) { setFile(null); setError("Choose a JPEG, PNG or WebP image up to 4 MiB."); return; }

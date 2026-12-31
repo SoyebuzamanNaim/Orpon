@@ -1,0 +1,17 @@
+# Owner-authorized sample content and presentation
+
+On 31 December 2026 the owner requested usable dummy content in the existing hosted database, then explicitly requested ordinary website labels with the synthetic-data disclosure kept in README. This supersedes the kit's repeated visible synthetic-badge requirement. Technical `synthetic: true` contracts, environment restrictions, food review, server-time expiry and authorization rules remain in force.
+
+## Data preparation
+
+The current hosted project received 13 donations (10 item offers, 3 food batches), 7 needs, 3 campaigns, 3 accepted partnerships, 3 sponsor offers, 12 authored resource-card illustrations, 2 conversations/4 messages, 2 availability slots, 2 templates, 2 weekly recurrences and 8 declared waste records. Five existing organization profiles and ten account display names were given ordinary fictional names. Organization profile changes used the normal owner update, new review request and independent administrator approval. Existing user IDs and passwords were retained. Two public pickup points were proposed and independently approved; the original seed point's name/area was updated as a narrowly scoped maintenance label change.
+
+Records cover a private draft, a pending batch review, a pending claim, a scheduled volunteer collection, offered/accepted/fulfilled sponsorship and a completed campaign. The completed campaign used authenticated donor/recipient sessions and separate one-use pickup/receipt confirmations. Impact derives from those fictional operational records, never from inserted aggregate counters. All sample records, claims, confirmations and declared waste figures are fictional; no real goods or people are represented.
+
+The append/resume script and credential-free operation journal are ignored under `supabase/.temp/`. The script validates the expected hosted project and ten existing `.test` personas, checkpoints each operation, uses idempotency keys and omits credentials/PINs from logs. It never resets the database, creates new accounts, changes passwords or modifies schema. Food availability still follows the short server cutoff; non-food offers, needs and campaigns have forward dates. No timer extends expired food.
+
+## Presentation changes
+
+README contains the explicit disclosure. Website badges, banners, forms, photo alternative text, metadata, public documentation and report headings use ordinary wording. Safety/privacy guidance and real-food restrictions remain. Server-authored report definitions omit their presentation-only `Synthetic` prefix when rendered; executable API flags remain unchanged. The offline cache advances to v2 so updated public wording replaces the old cached page.
+
+Existing browser tests follow the renamed accessible photo/account fields and assert the homepage/docs have no synthetic label. The worker regression checks removal of v0/v1 while retaining v2 and unrelated caches. Lint ignores the private generated `supabase/.temp` directory. Final CI, deployment revision and live content checks are recorded after verification.

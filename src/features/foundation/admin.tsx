@@ -465,7 +465,7 @@ export function AdminPage() {
     <div className="stack">
       <PageHeading icon="shield" title={<> Review and moderation </>}>
         <p>
-          Review synthetic applications and record the reason for every
+          Review applications and record the reason for every
           decision.
         </p>
       </PageHeading>

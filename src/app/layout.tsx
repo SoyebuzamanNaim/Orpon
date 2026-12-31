@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     template: "%s | Orpon",
   },
   description:
-    "A community platform for cross-sector partnerships, safe food rescue and resource sharing. Synthetic demonstration only.",
+    "A community platform for cross-sector partnerships, safe food rescue and resource sharing.",
   appleWebApp: { capable: true, title: "Orpon", statusBarStyle: "default" },
   icons: { icon: "/icons/orpon-192.png", apple: "/icons/orpon-192.png" },
 };
@@ -45,7 +45,7 @@ export default function RootLayout({
             Skip to content
           </a>
           <div className="demo-banner">
-            Synthetic demonstration · No real food distribution
+            No real food distribution
           </div>
           <SiteHeader />
           <main id="main-content" className="site-main" tabIndex={-1}>
@@ -65,7 +65,7 @@ export default function RootLayout({
               <Link href="/impact">Shared impact</Link>
             </nav>
             <p className="footer-note">
-              Built around SDG 17, target 17.17. Synthetic demonstration only.
+              Built around SDG 17, target 17.17.
             </p>
           </footer>
         </SessionProvider>

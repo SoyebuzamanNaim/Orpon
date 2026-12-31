@@ -218,7 +218,6 @@ export function NeedDetail({ id }: { id: string }) {
               <div className="actions">
                 <Status>{label(need.status)}</Status>
                 <Status>{label(need.urgency)}</Status>
-                <Status>Synthetic need</Status>
               </div>
             </PageHeading>
             <dl className="panel operation-meta">
@@ -340,8 +339,7 @@ export function NeedEditor({ id }: { id?: string }) {
     <section className="stack">
       <PageHeading icon="need" title={id ? "Manage need" : "Post a need"}>
         <p>
-          Use a general community area and fictional details for this synthetic
-          demonstration.
+          Use a general community area and describe the resources needed.
         </p>
       </PageHeading>
       <Link href="/portal/needs">Back to your needs</Link>

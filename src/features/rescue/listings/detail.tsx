@@ -188,7 +188,7 @@ function ScopedDonationDetail({ id }: { id: string }) {
         icon={item.kind === "FOOD" ? "food" : "items"}
         title={item.title}
       >
-        <p>Synthetic donation · {item.area} · Approximate public location</p>
+        <p>{item.area} · Approximate public location</p>
         <div className="actions record-heading-status">
           <Status>{label(item.category)}</Status>
           <Status>{label(item.status)}</Status>
@@ -264,8 +264,7 @@ function ScopedDonationDetail({ id }: { id: string }) {
             <article className="panel stack">
               <h2>Food information</h2>
               <Notice>
-                Review and donor approval do not certify food safety. This is a
-                synthetic demonstration.
+                Review and donor approval do not certify food safety.
               </Notice>
               <dl className="rescue-facts">
                 <div>

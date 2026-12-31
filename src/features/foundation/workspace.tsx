@@ -410,11 +410,6 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
             </>
           )}
         </nav>
-        {session.demoMode && (
-          <p className="demo-label">
-            Synthetic demo workspace. Use fictional details only.
-          </p>
-        )}
         {children}
       </div>
     </div>

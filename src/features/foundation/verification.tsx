@@ -159,7 +159,7 @@ export function VerificationPage() {
         </p>
       </PageHeading>
       <Notice>
-        Use synthetic demo details. Keep identity documents and personal
+        Keep identity documents and personal
         information out of this form.
       </Notice>
       {error && (
@@ -244,7 +244,7 @@ export function VerificationPage() {
           <Field
             label="Review details"
             error={fieldErrors.details?.join(". ")}
-            hint="Describe this synthetic application in at least 3 characters."
+            hint="Describe this application in at least 3 characters."
           >
             <textarea
               name="details"

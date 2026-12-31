@@ -1,5 +1,5 @@
 /* Orpon caches only these public, identity-free assets. No runtime data cache. */
-const CACHE = "orpon-public-v1";
+const CACHE = "orpon-public-v2";
 const PUBLIC_ASSETS = [
   "/offline.html",
   "/icons/orpon-192.png",

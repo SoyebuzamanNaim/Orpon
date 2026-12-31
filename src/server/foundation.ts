@@ -63,7 +63,7 @@ export function createFoundationHandler(operation: Operation) {
       if (operation === "register") {
         const registration = input as RegisterInput;
         if (policy.demoMode && !/@[^@]+\.test$/i.test(registration.email)) {
-          throw new ApiFailure("INELIGIBLE", "Use a synthetic .test email address in the demo.");
+          throw new ApiFailure("INELIGIBLE", "Use a .test email address for registration.");
         }
         const { data, error } = await client.auth.signUp({ email: registration.email, password: registration.password, options: { data: { displayName: registration.displayName } } });
         if (error) {

@@ -54,7 +54,7 @@ test("an uncertain third photo can retry the same reservation at the photo limit
     return false;
   } });
   await page.goto(`/donations/${listingId}`);
-  await page.getByLabel("Synthetic resource photo").setInputFiles({ name: "synthetic.png", mimeType: "image/png", buffer: Buffer.from("synthetic test fixture") });
+  await page.getByLabel("Resource photo").setInputFiles({ name: "synthetic.png", mimeType: "image/png", buffer: Buffer.from("synthetic test fixture") });
   const upload = page.getByRole("button", { name: "Upload resource photo" });
   await upload.click();
   await expect(page.getByText("Upload or removal is unfinished.", { exact: false })).toBeVisible();

@@ -132,9 +132,6 @@ export function Analytics() {
               <h2>
                 {analytics.data.data.from} – {analytics.data.data.to}
               </h2>
-              {analytics.data.data.synthetic && (
-                <p className="demo-label">Synthetic demonstration data</p>
-              )}
               <WasteTable
                 rows={analytics.data.data.weeks.map((week) => ({
                   ...week,
@@ -930,7 +927,7 @@ export function Team() {
           <ResourceState {...resource} retry={resource.reload} />
           {resource.data && !resource.data.data.length && (
             <NoRecords title="No team records available">
-              The organization owner can invite a synthetic demo account.
+              The organization owner can invite another account.
             </NoRecords>
           )}
           <ul className="record-list">
@@ -982,7 +979,7 @@ export function Team() {
             fields={[
               {
                 name: "userId",
-                label: "Synthetic demo account user ID",
+                label: "Account user ID",
                 required: true,
               },
             ]}
@@ -1093,11 +1090,6 @@ function ReceiptLookup({
             <dt>Confirmed at</dt>
             <dd>{dateText(resource.data.data.confirmedAt)}</dd>
           </dl>
-          {resource.data.data.synthetic && (
-            <Notice>
-              Synthetic demonstration receipt. No real goods were delivered.
-            </Notice>
-          )}
           <p>This is not a financial or tax certificate.</p>
           <div>
             <Button variant="secondary" onClick={() => window.print()}>

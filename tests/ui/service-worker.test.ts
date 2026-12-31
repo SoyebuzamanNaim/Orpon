@@ -17,6 +17,7 @@ function worker() {
       "orpon-public-v0",
       "unrelated-cache",
       "orpon-public-v1",
+      "orpon-public-v2",
     ]),
     delete: vi.fn(async () => true),
   };
@@ -113,7 +114,7 @@ describe("public-only offline shell", () => {
       },
     });
     await work;
-    expect(w.caches.delete.mock.calls).toEqual([["orpon-public-v0"]]);
+    expect(w.caches.delete.mock.calls).toEqual([["orpon-public-v0"], ["orpon-public-v1"]]);
     expect(w.self.skipWaiting).not.toHaveBeenCalled();
     w.handlers.message({ data: { type: "ACTIVATE_UPDATE" } });
     expect(w.self.skipWaiting).toHaveBeenCalledOnce();

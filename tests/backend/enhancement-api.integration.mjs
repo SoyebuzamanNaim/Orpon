@@ -30,7 +30,7 @@ test("P5 private analytics and safe AI fallback", async () => {
   const query = `organizationId=${org}&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
   assert.equal((await outsider(`/reports/impact-export?${query}`)).status, 404);
   const report = await business(`/reports/impact-export?${query}`);
-  assert.equal(report.status, 200); assert.match(report.headers.get("content-type"), /text\/csv/); assert.match(report.body, /Synthetic confirmed handovers/);
+  assert.equal(report.status, 200); assert.match(report.headers.get("content-type"), /text\/csv/); assert.match(report.body, /Confirmed handovers/);
   assert.equal((await business("/ai/listing-draft", "POST", { kind: "ITEM", category: "BOOKS", unit: "UNIT", condition: "GOOD" })).status, 503);
   assert.equal((await business("/ai/listing-draft", "POST", { kind: "ITEM", category: "BOOKS", unit: "UNIT", condition: "GOOD", email: "private@example.test" })).status, 400);
 });
