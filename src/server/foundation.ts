@@ -46,7 +46,7 @@ export function createFoundationHandler(operation: Operation) {
         checkAuthRate(`${operation}:${address}`);
       }
       context = createRequestClient(request);
-      const { client } = context;
+      let { client } = context;
       const rpc = async (command: string, payload: Record<string, unknown> = input) => {
         const { data, error } = await client.rpc("orpon_foundation", { p_command: command, p_payload: payload, p_idempotency_key: idempotentOperations.has(command) ? key : null });
         if (error) throw providerFailure(error);
@@ -86,10 +86,11 @@ export function createFoundationHandler(operation: Operation) {
             throw new ApiFailure("UNAUTHENTICATED", "Sign in to continue.");
           }
         } else if (request.cookies.getAll().some(({ name }) => name.startsWith("orpon-auth"))) {
-          const { error } = await client.auth.getUser();
+          const { data, error } = await client.auth.getUser();
           if (error?.status && error.status >= 500) throw providerFailure(error);
-          if (error) {
-            throw new ApiFailure("UNAUTHENTICATED", "Your session expired. Sign in again.");
+          if (error || !data.user) {
+            context = createRequestClient(request, { anonymous: true });
+            client = context.client;
           }
         }
         result = operation === "me" ? await session() : await rpc(operation);

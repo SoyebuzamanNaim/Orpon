@@ -8,9 +8,9 @@ vi.mock("@/server/config/env", () => ({
   policy: { appUrl: "http://127.0.0.1:3000" },
 }));
 vi.mock("@supabase/ssr", () => ({
-  createServerClient: (_url: string, _key: string, options: { cookies: { setAll: (cookies: { name: string; value: string; options: CookieOptions }[], headers: Record<string, string>) => void } }) => {
+  createServerClient: (_url: string, _key: string, options: { cookies: { getAll: () => { name: string; value: string }[]; setAll: (cookies: { name: string; value: string; options: CookieOptions }[], headers: Record<string, string>) => void } }) => {
     options.cookies.setAll([{ name: "orpon-auth.0", value: "", options: { maxAge: 0, path: "/" } }], {});
-    return {};
+    return { receivedCookies: options.cookies.getAll() };
   },
 }));
 import { createRequestClient } from "@/server/auth/client";
@@ -27,6 +27,10 @@ describe("authentication response cookie lifecycle", () => {
     const response = createRequestClient(request()).finish(NextResponse.json({ sessionCleared: true }), true);
     expect(response.cookies.get("orpon-auth.0")?.value).toBe("");
     expect(response.headers.get("set-cookie")).toContain("Max-Age=0");
+  });
+  it("does not forward stale cookies into an anonymous public fallback", () => {
+    // The SDK receives no actor cookie; it must use only the publishable key.
+    expect(createRequestClient(request(), { anonymous: true }).client).toMatchObject({ receivedCookies: [] });
   });
   it("preserves normal provider cookie updates on successful requests", () => {
     const response = createRequestClient(request()).finish(NextResponse.json({}));

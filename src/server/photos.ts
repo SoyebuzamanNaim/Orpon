@@ -67,10 +67,13 @@ function photoHandler(operation: "UPLOAD" | "READ" | "DELETE") {
       const ids = photoIds(request);
       if (operation !== "READ") checkOrigin(request, policy.appUrl);
       context = createRequestClient(request);
-      if (operation !== "READ") {
+      if (operation !== "READ" || request.cookies.getAll().some(({ name }) => name.startsWith("orpon-auth"))) {
         const { data, error } = await context.client.auth.getUser();
         if (error?.status && error.status >= 500) throw providerFailure(error);
-        if (error || !data.user) throw new ApiFailure("UNAUTHENTICATED", "Sign in to manage donation photos.");
+        if (error || !data.user) {
+          if (operation !== "READ") throw new ApiFailure("UNAUTHENTICATED", "Sign in to manage donation photos.");
+          context = createRequestClient(request, { anonymous: true });
+        }
       }
       const rpc = async (command: string, payload: Record<string, unknown>) => {
         const { data, error } = await context!.client.rpc("orpon_photos", { p_command: command, p_payload: payload });

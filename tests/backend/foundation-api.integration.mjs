@@ -58,6 +58,11 @@ test("P1 uses persisted auth, authorization and verification across independent 
     const response=await guest.request("/me","GET",undefined,{cookie:"orpon-auth=synthetic-stale-session"});
     assert.equal(response.status,401);
     assert.deepEqual(response.headers.getSetCookie(),[],"Automatic authentication failures must not overwrite browser cookies");
+    for (const path of ["/organizations", "/donations", "/pickup-points", "/campaigns", "/allocation-policy"]) {
+      const publicRead=await guest.request(path,"GET",undefined,{cookie:"orpon-auth=synthetic-stale-session"});
+      assert.equal(publicRead.status,200,`${path} stays publicly readable with stale cookies`);
+      assert.deepEqual(publicRead.headers.getSetCookie(),[],"Public fallback does not overwrite a newer session");
+    }
   });
   await t.test("every seeded role logs in using real Auth sessions",async()=>{
     donor=await login("donor"); other=await login("receiver"); admin=await login("admin");

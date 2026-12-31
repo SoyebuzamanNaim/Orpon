@@ -5,14 +5,14 @@ import { getSupabaseConfig, policy } from "@/server/config/env";
 
 export const AUTH_COOKIE_NAME = "orpon-auth";
 
-export function createRequestClient(request: NextRequest) {
+export function createRequestClient(request: NextRequest, { anonymous = false }: { anonymous?: boolean } = {}) {
   const config = getSupabaseConfig();
   const pending = new Map<string, { value: string; options: CookieOptions }>();
   const headers = new Headers();
   const client = createServerClient(config.url, config.publishableKey, {
     cookieOptions: { name: AUTH_COOKIE_NAME, httpOnly: true, sameSite: "lax", path: "/", secure: new URL(policy.appUrl).protocol === "https:" },
     cookies: {
-      getAll: () => request.cookies.getAll(),
+      getAll: () => anonymous ? [] : request.cookies.getAll(),
       setAll: (cookies, responseHeaders) => {
         for (const { name, value, options } of cookies) pending.set(name, { value, options });
         for (const [name, value] of Object.entries(responseHeaders)) headers.set(name, value);

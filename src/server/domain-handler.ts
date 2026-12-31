@@ -44,7 +44,10 @@ export function createDomainHandlers<const E extends Record<string, Endpoint>>(r
       if (!publicOperations.has(operation) || request.cookies.getAll().some(({ name }) => name.startsWith("orpon-auth"))) {
         const { data, error } = await context.client.auth.getUser();
         if (error?.status && error.status >= 500) throw providerFailure(error);
-        if (error || !data.user) throw new ApiFailure("UNAUTHENTICATED", "Sign in to continue.");
+        if (error || !data.user) {
+          if (!publicOperations.has(operation)) throw new ApiFailure("UNAUTHENTICATED", "Sign in to continue.");
+          context = createRequestClient(request, { anonymous: true });
+        }
       }
       const tokenOperation = noRetry.has(operation);
       const { data, error } = await context.client.rpc(rpc, {

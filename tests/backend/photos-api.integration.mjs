@@ -37,6 +37,8 @@ test("private draft photo upload, replay, public projection and deletion use rea
   assert.equal((await sharp(Buffer.from(await own.arrayBuffer())).metadata()).exif,undefined);
   assert.equal((await outsider(path)).status,404);
   assert.equal((await fetch(`${base}/api/v1${path}`)).status,404);
+  const stalePrivate = await fetch(`${base}/api/v1${path}`, { headers: { cookie: "orpon-auth=synthetic-stale-session" } });
+  assert.equal(stalePrivate.status,404); assert.deepEqual(stalePrivate.headers.getSetCookie(),[]);
   assert.equal((await outsider(`/donations/${listing.id}/photos`, "POST", form(), { "idempotency-key": randomUUID() })).status,404);
   const bad = new FormData(); bad.set("file",new File(["<svg/>"],"bad.png",{type:"image/png"}));
   assert.equal((await donor(`/donations/${listing.id}/photos`,"POST",bad,{"idempotency-key":randomUUID()})).status,400);
@@ -46,6 +48,8 @@ test("private draft photo upload, replay, public projection and deletion use rea
   const secondPhoto = (await second.json()).data;
   assert.equal((await donor(`/donations/${listing.id}/actions`,"POST",{action:"PUBLISH",reason:"Synthetic publication"})).status,200);
   const publicImage = await fetch(`${base}/api/v1/donations/${listing.id}/photos/${secondPhoto.id}`); assert.equal(publicImage.status,200);
+  const stalePublic = await fetch(`${base}/api/v1/donations/${listing.id}/photos/${secondPhoto.id}`, { headers: { cookie: "orpon-auth=synthetic-stale-session" } });
+  assert.equal(stalePublic.status,200); assert.deepEqual(stalePublic.headers.getSetCookie(),[]);
   assert.equal((await donor(`/donations/${listing.id}/photos/${secondPhoto.id}`,"DELETE",{})).status,409);
   assert.equal((await donor(`/donations/${listing.id}/photos`,"POST",form(),{"idempotency-key":randomUUID()})).status,409);
 });
