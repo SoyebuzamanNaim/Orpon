@@ -102,7 +102,7 @@ export function WorkspaceActivity() {
           data.map((v) => ({
             id: v.id,
             label: `${v.method === "SELF_PICKUP" ? "Self-pickup" : "Volunteer delivery"} · ${v.pickupPoint.area}`,
-            state: v.stage,
+            state: v.stage === "ASSIGNED" && v.schedule ? "SCHEDULED" : v.stage,
             href: `/portal/tasks/${v.id}`,
           })),
         ),
