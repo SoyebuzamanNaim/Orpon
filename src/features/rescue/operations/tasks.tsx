@@ -278,10 +278,10 @@ function TaskRecord({
         <h1>{task.pickupPoint.name}</h1>
         <div className="actions">
           <Status>
-                    {task.stage === "ASSIGNED" && task.schedule
-                      ? "Scheduled"
-                      : label(task.stage)}
-                  </Status>
+            {task.stage === "ASSIGNED" && task.schedule
+              ? "Scheduled"
+              : label(task.stage)}
+          </Status>
           <Status>{label(task.method)}</Status>
         </div>
       </header>

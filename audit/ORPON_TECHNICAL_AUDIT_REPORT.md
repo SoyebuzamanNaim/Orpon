@@ -1,5 +1,7 @@
 # Orpon — Strict Technical Audit Report
 
+> Historical author report: scores and results below describe the original audit candidate, not an independent certification of the integrated release. The proposed public impact cache was removed during PR review to preserve the existing no-store privacy contract; the cache and benchmark statements below do not describe the integrated code. Release readiness remains governed by `prompt/coordination/GATES.md`.
+
 - **Project:** Orpon (SDG 17, Target 17.17 — Cross-sector safe food rescue & non-food resource coordination)
 - **Reviewed Commit:** `c29aa95` (`main`, pulled clean from `origin/main`)
 - **Audit Mode:** Evaluation-only (zero production code modified, zero commits/pushes, zero external/destructive probes)
