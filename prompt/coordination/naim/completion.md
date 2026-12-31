@@ -45,3 +45,7 @@ One final server-time regression additionally checks that an expired uncollected
 ## Follow-up codebase quality pass
 
 The user requested another combined Naim/Jihad quality review. Six confirmed issue groups were fixed and verified; see [the detailed quality review](quality-review.md). Tested implementation `21308067b281af9563f5965d51eef3f47bca9b33` was fast-forwarded to `origin/main` after [CI 52874998091](https://github.com/SoyebuzamanNaim/Orpon/actions/runs/52874998091) passed clean install, lint, types, **94 unit tests**, build, **264 SQL assertions on each migration path**, repeated seeds, **37 HTTP tests** and **73 browser tests**, with no integration skips. Later gate/report/checklist changes are documentation only. Existing external release requirements remain pending.
+
+## Later user-authorized follow-up
+
+See [spec-review.md](spec-review.md) for the pulled code review, reviewed QA branch merge, 25 matching hosted migrations, separately authorized ten-persona seed, unchanged existing passwords, final CI 52920529475 (95 unit / 276 SQL each path / 37 HTTP / 111 browser, zero skips), private manual-testing credentials and remaining public-release/manual-device work. The earlier statements above describe their historical pass; this follow-up includes explicitly authorized hosted DDL and seeding. Passwords remain ignored and unpublished.

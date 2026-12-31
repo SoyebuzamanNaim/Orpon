@@ -1,3 +1,7 @@
+## Current follow-up evidence
+
+Implementation `045641269a3045fa45564ab7f6b1db2b6c11bbec` is integrated on main. [CI 52920529475](https://github.com/SoyebuzamanNaim/Orpon/actions/runs/52920529475) passed 95 unit, 276 SQL assertions on each path, 37 HTTP and 111 browser tests, without skips. All 25 hosted migrations match after user-authorized forward upgrades; all ten hosted demo role accounts have private working credentials and verified role/login/logout. The manual guide and detailed follow-up report supersede earlier environment statements below. Interactive browser host and physical-device QA remain unavailable/unverified.
+
 # Orpon final release checklist
 
 Application implementation `21308067b281af9563f5965d51eef3f47bca9b33` is integrated on public `origin/main`. [Final application CI](https://github.com/SoyebuzamanNaim/Orpon/actions/runs/52874998091) passed 94 unit, 264 SQL assertions on each migration path, 37 HTTP and 73 browser tests. Gate/checklist/disclosure updates after that implementation are documentation only. Unchecked external items are not implied by source integration.
@@ -13,7 +17,7 @@ Application implementation `21308067b281af9563f5965d51eef3f47bca9b33` is integra
 - [x] README and public `/docs` include setup, test commands, synthetic labels, third-party/AI disclosures and limitations.
 - [x] Production dependency and configured-secret comparison results recorded; private seed manifests remain ignored.
 - [x] Public source repository includes tested application and release-status documentation. No code history was force-pushed.
-- [ ] Current migrations applied to the authorized hosted synthetic database and seed rerun safely.
+- [x] Current migrations applied to the authorized hosted synthetic database and seed rerun safely.
 - [ ] Public HTTPS from the exact reviewed revision, private environment configured and live incognito/responsive/device/camera checks captured.
 - [ ] Working hosted throwaway demo credentials verified and safely published for every applicable role; private maintenance keys remain secret.
 - [ ] Exact final source, hosted build, demo accounts and video identify the same version.

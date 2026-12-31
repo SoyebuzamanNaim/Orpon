@@ -22,9 +22,13 @@ Recorded for integrated implementation `2176bedb1f1c567339c4b4da849444ebd384c7de
 | PostgreSQL / pgTAP | Disposable Supabase stack; actual images managed by CLI | Persistent atomic state transitions and SQL assertions | Upstream bundled licenses |
 | GitHub / GitHub Actions | Repository and disposable CI | Source history, clean installation/build and real isolated integration checks | Provider terms |
 | Node / npm | 22.23.1 / 12.2.2 | Pinned runtime/package tooling | Upstream bundled licenses |
+| Cantarell / Noto Serif | Self-hosted font files | Current body and display typography; original notices preserved under public/fonts | SIL Open Font License 1.1 |
+| OpenAI image generation | Later frontend redesign directed by Jihad | Generated community-handover image; illustrative fictional cooperation, not real distribution evidence | Provider terms |
 
-The team/user supplied scope, authorization and final release decisions. Original UI, icons, QR logic, application contracts, policies and tests are repository work with disclosed AI assistance. No external product source was copied. System fonts are used; no generated image, music or external stock asset was added by this completion session. Synthetic photo fixtures exist only for tests.
+The team/user supplied scope, authorization and final release decisions. Original UI, icons, QR logic, application contracts, policies and tests are repository work with disclosed AI assistance. No external product source was copied. The later editorial frontend uses the self-hosted fonts and generated image listed above; their provenance is recorded in the frontend handoffs. Synthetic uploaded-photo fixtures exist only for tests. No music is included.
 
 All demonstration people, qualifications, listings and deliveries are fictional. Confirmed metrics refer to persisted synthetic confirmations, not measured real-world beneficiary outcomes or food-safety certification. Recurrence/reminders are user-triggered; elapsed schedule periods are informational. Real prepared-food operations remain disabled. Optional AI and maps may be unavailable and have usable manual/list fallbacks.
 
 Cloudinary/Mapbox placeholders are not current integrations. Current photos use private Supabase Storage and server re-encoding. No public hosting deployment, hosted schema mutation, public credential publication, video upload or competition submission was performed by this completion session. Public release remains pending the release checklist.
+
+Later authorized follow-up: hosted forward migrations and missing synthetic-persona seeding were explicitly approved and completed; see `../coordination/naim/spec-review.md`. Existing account passwords were preserved. No credentials were committed, publicly published or included in the GitHub integration. Public hosting/video/submission and interactive physical-device QA remain pending.

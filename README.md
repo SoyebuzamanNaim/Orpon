@@ -27,7 +27,7 @@ npm run test:db
 
 `db:reset:local` destroys this project's **local disposable data** and reapplies the ordered migrations. The wrapper refuses extra arguments and remote targets. `npm run db:stop` stops only this project's stack and retains its data. Privately inspect `npx supabase status` to configure an interactive local app; do not publish its keys or startup log.
 
-The migrations create private application tables, explicit user-scoped RPC grants, audit records and a private resource-photo Storage bucket. Applied migrations are immutable; subsequent changes use forward migrations. Hosted schema changes and seeding require separate authorization. Older hosted foundation checks are historical evidence and do not validate the current schema.
+The migrations create private application tables, explicit user-scoped RPC grants, audit records and a private resource-photo Storage bucket. Applied migrations are immutable; subsequent changes use forward migrations. The 31 December user-authorized hosted upgrade applied 18 pending migrations plus the new campaign-area migration; all 25 migration versions now match and the connected service checks pass. Separately authorized seeding added the three missing personas; existing accounts and passwords were preserved. See the [current spec review](prompt/coordination/naim/spec-review.md).
 
 ## Implemented workflows
 
@@ -59,6 +59,8 @@ Random throwaway passwords and account references are stored under ignored `supa
 
 Public demo passwords remain unpublished until the exact hosted release is authorized and verified. `/docs` deliberately shows that status instead of invalid or unverified credentials.
 
+For hands-on QA, follow the [বাংলা manual testing guide](prompt/checklists/MANUAL_TESTING_BN.md). This workspace's private hosted guide is `supabase/.temp/hosted-demo-accounts.md`; it is ignored and must not be published. The user's separate seed approval added the three missing personas while preserving the existing seven accounts/passwords; all ten sign-ins and roles were checked.
+
 ## Verification
 
 ```sh
@@ -84,7 +86,7 @@ CI runs clean installation, lint, types, unit tests, production build, blank and
 - Optional Groq assistance needs `GROQ_API_KEY` and `GROQ_MODEL`; ordinary listing forms work without either. Requests send categorical facts, and provider errors never fabricate a suggestion.
 - Maps use attributed OpenStreetMap tiles and retain a list/area fallback. No map tiles, API results, authenticated pages or private records are stored in the PWA cache.
 - Application sign-in throttling is per worker, alongside provider limits. A real multi-instance service needs shared application throttling and an operational privacy/retention policy.
-- Browser viewport and scanner lifecycle tests do not replace physical camera/device checks. Current hosted migrations, public HTTPS, public throwaway credentials, live QA, a matching demo video and submission require separate evidence and authorization.
+- Browser viewport and scanner lifecycle tests do not replace physical camera/device checks. Hosted migration/service and existing-account checks are recorded separately; public HTTPS, all-role public throwaway credentials, live manual QA, a matching demo video and submission still require release evidence.
 
 The original competition cutoff supplied with this repository is 31 December 2026, 6:00 PM Bangladesh time. Official notices remain authoritative. Release artifacts must identify the exact tested commit; do not alter the submitted build after the cutoff.
 
@@ -102,5 +104,7 @@ Naim and Jihad directed OpenAI Codex during the original implementation. The use
 | Leaflet / OpenStreetMap | Optional interactive map and attributed tiles | BSD-2-Clause / OpenStreetMap terms and attribution |
 | Groq, when configured | Bounded description-style choice from categorical facts | Provider terms |
 | PostgreSQL / pgTAP | Persistent transactions and SQL assertions | PostgreSQL License |
+| Cantarell / Noto Serif | Self-hosted body and display fonts, with notices in `public/fonts` | SIL Open Font License 1.1 |
+| OpenAI image generation | Homepage community-handover image directed by Jihad; fictional illustrative scene | Provider terms |
 
 Versions are pinned in `package.json` and `package-lock.json`. Earlier frontend assistance also used specialist agents, a local frontend-design skill and cached Prettier, as recorded in the historical handoffs. No additional agent was delegated work in this completion session.
