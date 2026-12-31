@@ -1,16 +1,24 @@
 # Orpon final release checklist
-- [ ] Official portal notices, current time and eligibility confirmed; both developers registered.
-- [ ] Repository new within allowed round; actual progressive authorship, no old code, no prohibited human help.
-- [ ] Product title Orpon everywhere, Domain C, UN Target 17.17.
-- [ ] Core backend and browser journeys actually pass; test evidence and limitations recorded.
-- [ ] Food safety hard gates, expiry, recall, custody, no race/overclaim, privacy and restricted household demo verified.
-- [ ] All applicable roles (individual, business, NGO, volunteer, admin, sponsor if implemented) have working throwaway demo account.
-- [ ] Real synthetic persisted demo, no real personal data, no public secrets; no fake results; synthetic and simulated features labeled.
-- [ ] Lint, typecheck, unit, database, e2e, build results captured; no unreported skip.
-- [ ] Public HTTPS deployment from exact reviewed commit; private env configured; live app incognito responsive tested.
-- [ ] Map attribution/fallback, AI manual fallback; PWA offline no state writes.
-- [ ] README and public /docs setup, test commands, demo credentials, third-party/AI detailed disclosures, limitations.
-- [ ] Public repository, exact final SHA, all deliverables same version.
-- [ ] One playable public demo video <=3:00, labels synthetic and actual working features.
-- [ ] Team leader submit complete portal form before official 6 PM Bangladesh time cutoff (or official updated cutoff); retain receipt.
-- [ ] Freeze code/deployment after cutoff; maintain existing links/availability until results; no post-deadline edits.
+
+Application implementation `2176bedb1f1c567339c4b4da849444ebd384c7de` is integrated on public `origin/main`. [Final application CI](https://github.com/SoyebuzamanNaim/Orpon/actions/runs/52872095755) passed 86 unit, 255 SQL assertions on each migration path, 36 HTTP and 70 browser tests. Gate/checklist/disclosure updates after that implementation are documentation only. Unchecked external items are not implied by source integration.
+
+- [ ] Official portal notices, current eligibility and both developers' registration confirmed by the team.
+- [ ] Competition repository-age/authorship/human-help eligibility confirmed against official rules. Progressive Git history and AI disclosures are preserved; eligibility has not been adjudicated by this session.
+- [x] Product title Orpon, Domain C and UN Target 17.17 represented in application/specification/docs.
+- [x] Core backend and browser journeys pass; actual test evidence and limitations recorded.
+- [x] Synthetic food safety hard gates, expiry, recall, custody, concurrent allocation, privacy and restricted household demo tested.
+- [x] Ten synthetic personas work in disposable persisted integration sessions; no real personal records used in fixtures.
+- [x] Clean install, lint, typecheck, unit, both database migration paths, HTTP, browser and build results captured; no CI integration skips. Local database skips disclosed.
+- [x] Map attribution/list fallback, AI manual fallback and PWA offline no-state-write behavior checked.
+- [x] README and public `/docs` include setup, test commands, synthetic labels, third-party/AI disclosures and limitations.
+- [x] Production dependency and configured-secret comparison results recorded; private seed manifests remain ignored.
+- [x] Public source repository includes tested application and release-status documentation. No code history was force-pushed.
+- [ ] Current migrations applied to the authorized hosted synthetic database and seed rerun safely.
+- [ ] Public HTTPS from the exact reviewed revision, private environment configured and live incognito/responsive/device/camera checks captured.
+- [ ] Working hosted throwaway demo credentials verified and safely published for every applicable role; private maintenance keys remain secret.
+- [ ] Exact final source, hosted build, demo accounts and video identify the same version.
+- [ ] One playable public demo video <=3:00 labels synthetic data and demonstrates actual working features.
+- [ ] Team leader completes portal submission before the official 6 PM Bangladesh cutoff (or officially updated cutoff) and retains receipt.
+- [ ] Submitted code/deployment frozen after cutoff; existing links/availability maintained until results.
+
+Public RELEASE_READY remains PENDING. No hosted DDL/reset, hosting deployment, credential publication, video upload or competition submission was performed by this completion session. See `../coordination/naim/p06.md` for the handoff and operational limits.
