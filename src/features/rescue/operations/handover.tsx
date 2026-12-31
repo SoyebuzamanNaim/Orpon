@@ -161,11 +161,10 @@ function HandoverForm({
         <Status>{label(task.method)}</Status>
       </div>
       <OperationFeedback {...operation} />
-      <Notice>
-        Only authorized issuers and redeemers can use a handover PIN. Pickup and
-        receipt require the correct independent participants. A PIN must never
-        override expiry, recall or a failed safety check.
-      </Notice>
+      <p className="field-hint">
+        Single-use PINs are checked per participant and stage. They never
+        override expiry, recall or failed safety checks.
+      </p>
       <Field label="Handover stage">
         <select
           value={stage}
