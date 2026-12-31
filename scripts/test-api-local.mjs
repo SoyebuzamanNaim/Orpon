@@ -67,7 +67,7 @@ async function restartServer() {
 try {
   await awaitReady();
   let code = 0;
-  for (const file of ["foundation", "rescue", "partnership", "coordination", "enhancement", "photos"]) {
+  for (const file of ["foundation", "rescue", "partnership", "coordination", "enhancement", "photos", "food"]) {
     // Isolate each suite's sign-in setup from unrelated suites' per-worker auth budget.
     // Persistent database state and all production checks remain enabled.
     if (file !== "foundation") await restartServer();
