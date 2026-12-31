@@ -136,7 +136,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
             error={fields.password?.[0]}
             hint={
               register
-                ? "Use 12–128 characters for this demo account."
+                ? "Use 12–128 characters for your password."
                 : undefined
             }
           >

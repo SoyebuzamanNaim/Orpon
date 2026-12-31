@@ -240,7 +240,7 @@ export function Analytics() {
             )}
             <p className="muted">
               This record does not create a handover or increase verified
-              impact. Enter actual demo measurements or label them declared.
+              impact. Enter measured values or label them declared.
             </p>
           </EntityForm>
         </>

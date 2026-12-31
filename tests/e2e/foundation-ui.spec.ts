@@ -16,7 +16,7 @@ test.describe("P1 isolated browser UI with explicit test response overrides", ()
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
       "waste",
     );
-    await expect(page.locator("body")).not.toContainText(/synthetic/i);
+    await expect(page.locator("body")).not.toContainText(/\b(synthetic|demo)\b/i);
     await expect(page.getByText("No real food distribution", { exact: true })).toBeVisible();
     await page.keyboard.press("Tab");
     await expect(
@@ -38,7 +38,7 @@ test.describe("P1 isolated browser UI with explicit test response overrides", ()
   }) => {
     await isolateApi(page);
     await page.goto("/docs");
-    await expect(page.locator("body")).not.toContainText(/\bsynthetic\b/i);
+    await expect(page.locator("body")).not.toContainText(/\b(synthetic|demo)\b/i);
     await expect(
       page.getByRole("heading", { name: "Project documentation" }),
     ).toBeVisible();

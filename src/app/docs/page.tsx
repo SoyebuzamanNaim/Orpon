@@ -16,7 +16,7 @@ export default function DocsPage() {
         { id: "offline-support", title: "Offline and device support" },
         { id: "setup", title: "Setup" },
         { id: "tests", title: "Test commands" },
-        { id: "accounts", title: "Demo accounts" },
+        { id: "accounts", title: "Account access" },
         { id: "limitations", title: "Limitations" },
         { id: "assets", title: "Current visual assets" },
         { id: "contributions", title: "Tools and contributions" },
@@ -93,11 +93,11 @@ export default function DocsPage() {
         </p>
       </section>
       <section id="accounts" className="panel stack">
-        <h2>Demo accounts</h2>
+        <h2>Account access</h2>
         {publicDocs.demoAccounts.length === 0 ? (
           <p className="muted">
             The local seed creates private throwaway accounts. Hosted
-            credentials are published after the exact public build is verified.
+            credentials are provided privately by the project owner.
           </p>
         ) : (
           <ul className="readable-list">
