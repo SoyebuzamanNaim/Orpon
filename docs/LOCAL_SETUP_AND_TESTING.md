@@ -24,7 +24,7 @@ This starts **7 local Docker containers** on loopback only (no hosted Supabase c
 - Local PostgreSQL 17: `127.0.0.1:54322`
 - Local Mailpit: `http://127.0.0.1:54324`
 
-Stop the stack without deleting data: `npm run db:stop`.  
+Stop the stack without deleting data: `npm run db:stop`.
 Reset and reapply all migrations from scratch: `npm run db:reset:local`.
 
 ## 3. Configure `.env.local`
