@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import type { SessionDTO } from "@/contracts";
-import { api, ApiRequestError, describeError } from "./api";
+import { api, ApiRequestError, describeError, resetBrowserSession } from "./api";
 
 type SessionState = {
   session: SessionDTO | null;
@@ -31,13 +31,17 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   });
   const [selectedOrganization, setSelectedOrganization] = useState("");
   const generation = useRef(0);
+  const actor = useRef<string | null>(null);
   const refresh = useCallback(() => {
     const current = ++generation.current;
     return api
       .me()
       .then(({ data }) => {
-        if (current === generation.current)
+        if (current === generation.current) {
+          if (actor.current !== data.userId) resetBrowserSession();
+          actor.current = data.userId;
           setState({ session: data, status: "authenticated", error: null });
+        }
       })
       .catch((error: unknown) => {
         if (current !== generation.current) return;
@@ -52,6 +56,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const clear = () => {
       ++generation.current;
+      actor.current = null;
       setState({ session: null, status: "guest", error: null });
       setSelectedOrganization("");
     };

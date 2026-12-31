@@ -1,0 +1,26 @@
+# Unified codebase quality review
+
+The user requested a further codebase-wide quality pass after both developers' implementation was integrated. Base: `d762f945bd4e93cab5ae1d4ac0df21d0f918b32d`. This review covers the combined application, without the retired path split. Expected load remains a persisted synthetic demonstration; real food dispatch and unrestricted multi-instance production operation are not enabled.
+
+## Review scope
+
+Reviewed application boundaries and shared callers: cookie authentication/session refresh and expiry, JSON/CSV/photo transports and retry semantics, role/organization scoping, listing and need editing, discovery/maps, inventory and independent custody transitions, partnerships/campaigns, conversations, notifications, volunteer scheduling, reusable templates, photos, reporting, runtime configuration and service-worker caching. Read the ordered migration definitions and forward overrides for the affected paths, alongside existing SQL, HTTP, UI and real cross-role browser coverage. Existing exact-phase acceptance is mapped in `acceptance.md`.
+
+Used Ponytail/Ponytail Audit guidance for concrete defects and minimal fixes, Vercel React guidance for component state, and focused defensive source review guidance. The user's request to fix issues supersedes the audit skill's report-only default. No sub-agent, dependency or new service was added. No hosted service was probed or modified by this review.
+
+## Confirmed fixes
+
+1. **Editor retained another template's data.** Changing only the query from one template to an inaccessible template left the old form usable; removing the template query kept its old locked fields. The editor's loading state is now scoped to listing/template/recurrence identifiers. Both browser reproductions failed before the fix and pass afterward.
+2. **Third-photo retry was disabled.** An interrupted final upload reserved the third slot; refreshing the record then disabled the same file's retry button. Retrying that existing reservation is now allowed while the three-photo limit still prevents new uploads. The browser regression failed before the fix and passes afterward with the identical idempotency key.
+3. **Late errors invalidated a newer browser login.** A request sent before a successful login could deliver a delayed 401 and clear the new UI session. A session revision now guards expiry across JSON, CSV and photo requests. Account changes also isolate pending mutation keys, so an old definitive failure cannot retire a new account's uncertain retry. The delayed JSON reproduction failed before the fix; all three transports and retry isolation have unit regressions. These are browser-state checks, not a claim that every possible server Set-Cookie race was tested.
+4. **SQL accepted unreadable reusable templates.** Required JSON keys can contain null. The direct authenticated RPC could save a template with null kind/category or unit and later break strict response parsing. Forward validation rejects these values in reusable and recurring templates. Seven SQL assertions cover valid input, rejection and the unchanged saved collection. Previously applied migrations are preserved.
+
+## Verification
+
+- Baseline reproductions: three browser tests and one delayed-session unit test failed on the integrated base for the expected reasons.
+- After fixes: the three focused browser regressions and all request-transport unit checks pass. Local production build, lint and typecheck pass.
+- Final clean-install, unit, incremental/blank SQL, HTTP and full browser CI: pending for this candidate; do not infer it from the base's green checks.
+
+## Limits
+
+This is a source-led quality pass with risk-focused depth and repository-wide automated acceptance, not a proof that every line or operational edge case is defect-free. Local Docker remains inaccessible, so database and persisted browser evidence comes from disposable CI. Hosted migrations/HTTPS, public demo credentials, physical devices/cameras, live optional AI, video and competition submission were not exercised. Public RELEASE_READY remains pending its existing external checklist.

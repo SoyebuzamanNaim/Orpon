@@ -45,6 +45,10 @@ export function DonationEditor({ id }: { id?: string }) {
   const params = useSearchParams();
   const templateId = params.get("templateId");
   const recurrenceId = params.get("recurrenceId");
+  return <ScopedDonationEditor key={`${id ?? ""}:${templateId ?? ""}:${recurrenceId ?? ""}`} id={id} templateId={templateId} recurrenceId={recurrenceId} />;
+}
+
+function ScopedDonationEditor({ id, templateId, recurrenceId }: { id?: string; templateId: string | null; recurrenceId: string | null }) {
   const [template, setTemplate] = useState<z.output<typeof ListingTemplateSchema> | null>(null);
   const [initial, setInitial] = useState<DonationDTO | null>(null);
   const [loading, setLoading] = useState(Boolean(id || templateId || recurrenceId));

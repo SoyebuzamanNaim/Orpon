@@ -1,0 +1,17 @@
+begin;
+select plan(7);
+insert into auth.users(id,email,raw_user_meta_data) values('e4000000-0000-4000-8000-000000000001','quality-validation@demo.orpon.test','{}');
+set local role authenticated;
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"e4000000-0000-4000-8000-000000000001"}',true);
+select set_config('orpon_test.template','{"name":"Synthetic reusable books","template":{"kind":"ITEM","title":"Synthetic books","description":"Fictional reusable details","category":"BOOKS","unit":"UNIT","condition":"GOOD"}}',true);
+select lives_ok($$select public.orpon_enhancements('createListingTemplate',current_setting('orpon_test.template')::jsonb)$$,'Valid reusable item template stays supported');
+select throws_ok($$select public.orpon_enhancements('createListingTemplate',jsonb_set(current_setting('orpon_test.template')::jsonb,'{template,unit}','null'))$$,'P0001','VALIDATION_ERROR','Null unit cannot poison saved templates');
+select throws_ok($$select public.orpon_enhancements('createListingTemplate',jsonb_set(jsonb_set(current_setting('orpon_test.template')::jsonb,'{template,kind}','null'),'{template,category}','null'))$$,'P0001','VALIDATION_ERROR','Null kind and category cannot bypass SQL conditions');
+select throws_ok($$select public.orpon_enhancements('createListingTemplate',jsonb_set(current_setting('orpon_test.template')::jsonb,'{template,condition}','null'))$$,'P0001','VALIDATION_ERROR','Item condition must be supplied');
+select set_config('orpon_test.recurrence',jsonb_build_object('kind','DONATION','frequency','DAILY','nextDue',to_char((now()+interval '1 day') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),'template',current_setting('orpon_test.template')::jsonb->'template')::text,true);
+select throws_ok($$select public.orpon_coordination('createRecurrence',jsonb_set(current_setting('orpon_test.recurrence')::jsonb,'{template,unit}','null'))$$,'P0001','VALIDATION_ERROR','Recurring drafts reject null template units');
+select throws_ok($$select public.orpon_coordination('createRecurrence',jsonb_set(jsonb_set(current_setting('orpon_test.recurrence')::jsonb,'{template,kind}','null'),'{template,category}','null'))$$,'P0001','VALIDATION_ERROR','Recurring drafts reject null kind and category');
+select is(jsonb_array_length(public.orpon_enhancements('listListingTemplates')->'data'),1,'Rejected payloads leave the authorized template collection intact');
+reset role;
+select * from finish();
+rollback;

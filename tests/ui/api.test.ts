@@ -6,6 +6,7 @@ import {
   fetchImpactCsv,
 } from "../../src/lib/client/api";
 import { rescueApi } from "../../src/lib/client/rescue-api";
+import { uploadPhoto } from "../../src/lib/client/photos";
 
 const id = "10000000-0000-4000-8000-000000000001";
 const output = z.object({ data: z.object({ recorded: z.literal(true) }) });
@@ -162,6 +163,42 @@ describe("browser request transport and frozen rescue input", () => {
     expect(dispatchEvent).toHaveBeenCalledOnce();
     expect(dispatchEvent.mock.calls[0][0].type).toBe("orpon:unauthenticated");
   });
+
+  it.each(["json", "csv", "photo"])("does not expire a new login after a delayed %s 401", async (transport) => {
+    const dispatchEvent = vi.fn();
+    vi.stubGlobal("window", { dispatchEvent });
+    let finishOld!: (response: Response) => void;
+    const fetcher = vi.fn()
+      .mockImplementationOnce(() => new Promise<Response>((resolve) => { finishOld = resolve; }))
+      .mockImplementation(async () => successful());
+    vi.stubGlobal("fetch", fetcher);
+    vi.stubGlobal("navigator", { onLine: true });
+    const old = (transport === "csv" ? fetchImpactCsv(report) : transport === "photo" ? uploadPhoto(id, new File(["synthetic"], "test.png", { type: "image/png" }), id) : requestEndpoint(action, { body: { reason: "old-session-pending" } })).catch((error: unknown) => error);
+    await requestEndpoint({ ...action, path: "/api/v1/auth/login" }, { body: { reason: "new-session-login" } });
+    finishOld(new Response(JSON.stringify({ error: { code: "UNAUTHENTICATED", message: "Old session expired.", requestId: id } }), { status: 401 }));
+    expect(await old).toMatchObject({ status: 401 });
+    expect(dispatchEvent).not.toHaveBeenCalled();
+  });
+
+
+  it("preserves a new account's uncertain retry key after an old request fails", async () => {
+    let finishOld!: (response: Response) => void;
+    const fetcher = vi.fn()
+      .mockImplementationOnce(() => new Promise<Response>((resolve) => { finishOld = resolve; }))
+      .mockImplementationOnce(async () => successful())
+      .mockRejectedValueOnce(new TypeError("connection lost"))
+      .mockImplementation(async () => successful());
+    vi.stubGlobal("fetch", fetcher);
+    const body = { reason: "same-action-different-account" };
+    const old = requestEndpoint(action, { body }).catch((error: unknown) => error);
+    await requestEndpoint({ ...action, path: "/api/v1/auth/login" }, { body: { reason: "switch-account" } });
+    await expect(requestEndpoint(action, { body })).rejects.toMatchObject({ code: "NETWORK_ERROR" });
+    finishOld(new Response(JSON.stringify({ error: { code: "FORBIDDEN", message: "Old account denied.", requestId: id } }), { status: 403 }));
+    await old;
+    await requestEndpoint(action, { body });
+    expect(fetcher.mock.calls[2][1].headers["Idempotency-Key"]).toBe(fetcher.mock.calls[3][1].headers["Idempotency-Key"]);
+  });
+
 });
 
 const report = { organizationId: id, from: "2026-12-01T00:00:00.000Z", to: "2027-01-01T00:00:00.000Z" };

@@ -16,17 +16,19 @@ export function DonationPhotos({ listing, reload }: { listing: DonationDTO; relo
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState<string[]>([]);
-  const uploadKey = useRef("");
+  const [uploadKey, setUploadKey] = useState("");
   const lock = useRef(false);
   const form = useRef<HTMLFormElement>(null);
+  const retrying = listing.photos.some((photo) => photo.id === uploadKey && photo.state !== "DELETING");
+  const full = listing.photos.length >= 3;
   const editable = listing.status === "DRAFT" && listing.eligibleActions.includes("EDIT");
   async function upload(event: FormEvent) {
     event.preventDefault();
     if (!file || lock.current) return;
     lock.current = true; setBusy(true); setError(""); setMessage("");
     try {
-      await uploadPhoto(listing.id, file, uploadKey.current);
-      setFile(null); form.current?.reset(); uploadKey.current = "";
+      await uploadPhoto(listing.id, file, uploadKey);
+      setFile(null); form.current?.reset(); setUploadKey("");
       setMessage("Photo saved. Only fictional resources may be pictured.");
     } catch (failure) { setError(serviceError(failure)); }
     finally { lock.current = false; setBusy(false); reload(); }
@@ -52,13 +54,13 @@ export function DonationPhotos({ listing, reload }: { listing: DonationDTO; relo
     {error && <Notice tone="error">{error}</Notice>}{message && <Notice tone="success">{message}</Notice>}
     {editable && <form ref={form} className="stack" onSubmit={upload}>
       <Field label="Synthetic resource photo" hint="Up to three still JPEG, PNG or WebP photos, 5 MiB and 16 megapixels each. Do not include people, identity documents or private locations. Location metadata is removed.">
-        <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy || listing.photos.length >= 3} required onChange={(event) => {
+        <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy || full} required onChange={(event) => {
           const selected = event.target.files?.[0]; setMessage(""); setError("");
           if (selected && (selected.size > 5 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(selected.type))) { setFile(null); setError("Choose a JPEG, PNG or WebP image up to 5 MiB."); return; }
-          setFile(selected ?? null); uploadKey.current = crypto.randomUUID();
+          setFile(selected ?? null); setUploadKey(crypto.randomUUID());
         }} />
       </Field>
-      <Button type="submit" disabled={busy || !file || listing.photos.length >= 3}>{busy ? "Saving photo…" : "Upload resource photo"}</Button>
+      <Button type="submit" disabled={busy || !file || (full && !retrying)}>{busy ? "Saving photo…" : "Upload resource photo"}</Button>
       <p className="muted">Photos can be managed while the listing is a draft. Images do not establish condition or food safety.</p>
     </form>}
   </section>;

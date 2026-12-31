@@ -34,6 +34,23 @@ type Endpoint<T extends z.ZodType> = {
 // A transport failure can happen after the server commits. Preserve the key for
 // an identical retry until a definitive response arrives. Auth bodies stay out.
 const pendingMutations = new Map<string, { key: string; createdAt: number }>();
+let sessionRevision = 0;
+
+export function resetBrowserSession() {
+  sessionRevision++;
+  pendingMutations.clear();
+}
+
+// Requests from a previous login must not clear a newer authenticated session.
+export function sessionExpiryGuard() {
+  const revision = sessionRevision;
+  return () => {
+    if (revision !== sessionRevision) return;
+    pendingMutations.clear();
+    if (typeof window !== "undefined")
+      window.dispatchEvent(new Event("orpon:unauthenticated"));
+  };
+}
 
 async function request<T extends z.ZodType>(
   endpoint: Endpoint<T>,
@@ -49,6 +66,7 @@ async function request<T extends z.ZodType>(
       "OFFLINE",
     );
   }
+  const expireSession = sessionExpiryGuard();
   const path = endpoint.path.replace(
     "{id}",
     encodeURIComponent(options.id ?? ""),
@@ -86,7 +104,7 @@ async function request<T extends z.ZodType>(
   const serializedBody = body?.success ? JSON.stringify(body.data) : undefined;
   const mutation =
     endpoint.method !== "GET" && !path.includes("/auth/")
-      ? `${endpoint.method}:${path}:${serializedBody}`
+      ? `${sessionRevision}:${endpoint.method}:${path}:${serializedBody}`
       : undefined;
   if (endpoint.method !== "GET") {
     headers["Content-Type"] = "application/json";
@@ -131,11 +149,7 @@ async function request<T extends z.ZodType>(
   if (!response.ok) {
     const result = ErrorEnvelopeSchema.safeParse(payload);
     if (response.status < 500 && mutation) pendingMutations.delete(mutation);
-    if (response.status === 401) {
-      pendingMutations.clear();
-      if (typeof window !== "undefined")
-        window.dispatchEvent(new Event("orpon:unauthenticated"));
-    }
+    if (response.status === 401) expireSession();
     if (result.success) {
       throw new ApiRequestError(
         result.data.error.message,
@@ -160,7 +174,7 @@ async function request<T extends z.ZodType>(
       response.status,
     );
   if (mutation) pendingMutations.delete(mutation);
-  if (path.includes("/auth/")) pendingMutations.clear();
+  if (path.includes("/auth/")) resetBrowserSession();
   return parsed.data;
 }
 
@@ -198,6 +212,7 @@ export async function fetchImpactCsv(
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(filters.data))
     if (value) params.set(key, value);
+  const expireSession = sessionExpiryGuard();
   let response: Response;
   try {
     response = await fetch(`/api/v1/reports/impact-export?${params}`, {
@@ -215,11 +230,7 @@ export async function fetchImpactCsv(
     );
   }
   if (!response.ok) {
-    if (response.status === 401) {
-      pendingMutations.clear();
-      if (typeof window !== "undefined")
-        window.dispatchEvent(new Event("orpon:unauthenticated"));
-    }
+    if (response.status === 401) expireSession();
     const error = ErrorEnvelopeSchema.safeParse(
       await response.json().catch(() => null),
     );
