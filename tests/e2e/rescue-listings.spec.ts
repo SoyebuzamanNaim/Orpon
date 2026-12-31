@@ -120,7 +120,6 @@ test.describe("P2 listing UI with explicit isolated response overrides", () => {
     });
     await page.goto("/explore");
     await expect(page.getByRole("link", { name: "First books" })).toBeVisible();
-    await page.getByRole("button", { name: "Show map" }).click();
     const map = page.getByRole("region", { name: /Approximate resource locations/ });
     await expect(map.locator(".leaflet-interactive")).toHaveCount(2);
     await map.locator(".leaflet-interactive").first().click();
@@ -239,6 +238,12 @@ test.describe("P2 listing UI with explicit isolated response overrides", () => {
       },
     });
     await page.goto(`/donations/${listingId}`);
+    await expect(
+      page.getByRole("heading", { name: "Approximate pickup area", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: /Approximate resource locations/ }),
+    ).toBeVisible();
     await page.getByLabel("Quantity (Unit)", { exact: true }).fill("2");
     await page
       .getByRole("button", { name: "Request quantity", exact: true })
@@ -253,7 +258,7 @@ test.describe("P2 listing UI with explicit isolated response overrides", () => {
       .getByRole("button", { name: "Request quantity", exact: true })
       .click();
     await expect(
-      page.getByText("A request is not a confirmed reservation.", {
+      page.getByText("A request is not a confirmed reservation", {
         exact: false,
       }),
     ).toBeVisible();
@@ -291,6 +296,12 @@ test.describe("P2 listing UI with explicit isolated response overrides", () => {
       },
     });
     await page.goto(`/donations/${listingId}`);
+    await expect(
+      page.getByRole("heading", { name: "Approximate pickup area", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: /Approximate resource locations/ }),
+    ).toBeVisible();
     await page.getByLabel("Quantity (Unit)", { exact: true }).fill("2");
     await page.getByRole("button", { name: "Request quantity", exact: true }).click();
     await expect.poll(() => unavailableReads).toBeGreaterThan(0);

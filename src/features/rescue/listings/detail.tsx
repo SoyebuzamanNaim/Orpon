@@ -58,7 +58,17 @@ function ScopedDonationDetail({ id }: { id: string }) {
   const [needId, setNeedId] = useState(params.get("needId") ?? "");
   const effectiveScope = scope === activeOrganizationId ? scope : "";
   const [quantityError, setQuantityError] = useState("");
-  const mapItems = useMemo(() => (item ? [item] : []), [item]);
+  const pinId = item?.id;
+  const pinTitle = item?.title;
+  const pinLat = item?.publicPin.latitude;
+  const pinLng = item?.publicPin.longitude;
+  const mapItems = useMemo(
+    () =>
+      pinId && pinTitle !== undefined && pinLat !== undefined && pinLng !== undefined
+        ? [{ id: pinId, title: pinTitle, publicPin: { latitude: pinLat, longitude: pinLng } }]
+        : [],
+    [pinId, pinTitle, pinLat, pinLng],
+  );
   const noopSelect = useCallback(() => {}, []);
   useEffect(() => {
     let alive = true;

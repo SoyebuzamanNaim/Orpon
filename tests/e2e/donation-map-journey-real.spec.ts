@@ -43,7 +43,6 @@ test("independent donor and recipient complete a donation found at a shared map 
     await receiver.page.goto(`/explore?search=${encodeURIComponent(marker)}`);
     await expect(receiver.page.getByRole("link", { name: title, exact: true })).toBeVisible();
     await expect(receiver.page.getByRole("link", { name: secondTitle, exact: true })).toBeVisible();
-    await receiver.page.getByRole("button", { name: "Show map" }).click();
     const map = receiver.page.getByRole("region", { name: /Approximate resource locations/ });
     await expect(map.locator(".leaflet-interactive")).toHaveCount(1);
     await map.locator(".leaflet-interactive").click();
