@@ -9,7 +9,7 @@ The user authorized Vercel deployment in Singapore and required a pull before ev
 - Node 22.x, compatible with the tested 22.23.1 minimum; npm 12.2.2 installs the unchanged dependency graph from the lockfile.
 - Function region `sin1` in both `vercel.json` and the verified project default. Static assets remain CDN-delivered.
 - Production configuration contains the exact canonical `APP_URL`, hosted Supabase URL/public publishable key, demo mode enabled, real prepared food/fixtures/seeding disabled. No maintenance database URL, service-role key, Cloudinary credential or demo password was uploaded.
-- Optional Groq is unconfigured; manual listing creation remains available.
+- Groq listing assistance now uses a production Secret key and `openai/gpt-oss-20b`; manual listing creation remains available. See [Groq deployment verification](groq.md) for the later exact source and live checks.
 - Photo uploads are bounded to 4 MiB with multipart headroom; client and server share the executable contract limit. Re-encoding and private Storage policies remain enabled.
 - `.vercelignore` excludes local credentials, private account manifests, maintenance scripts and development material. The actual upload dry run was checked; the generated platform artifact was scanned against 13 private values with zero matches.
 
@@ -34,4 +34,4 @@ Ignored local evidence: `supabase/.temp/vercel-final-ci.log`, `vercel-final-plat
 
 ## Remaining release evidence
 
-Interactive browser access remains unavailable in this environment. Physical-device/camera QA, a matching video, official eligibility and submission receipt remain unverified. Optional Groq is unconfigured. Application throttling is per worker with provider limits; shared production throttling and real-food operations require separate operational work. P6 `RELEASE_READY` therefore remains pending even though the requested synthetic web deployment is live.
+Interactive browser access remains unavailable in this environment. Physical-device/camera QA, a matching video, official eligibility and submission receipt remain unverified. The later [Groq deployment](groq.md) is configured and live-verified. Auth throttling is per worker with provider limits; AI authorization additionally uses the shared database account limit. Shared production auth throttling and real-food operations require separate operational work. P6 `RELEASE_READY` therefore remains pending even though the requested synthetic web deployment is live.
