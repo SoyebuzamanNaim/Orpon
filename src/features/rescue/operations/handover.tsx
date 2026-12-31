@@ -131,7 +131,18 @@ function HandoverForm({
       return;
     }
     const result = await operation.run(
-      () => rescueApi.redeemHandover(task.id, parsed.data),
+      () =>
+        rescueApi.redeemHandover(task.id, parsed.data).catch((cause: unknown) => {
+          if (cause instanceof ApiRequestError && cause.status === 410) {
+            throw new ApiRequestError(
+              "Handover PIN cannot be redeemed yet or has expired. Check that the scheduled collection window is open and the reservation has not expired.",
+              cause.code,
+              cause.fieldErrors,
+              cause.status,
+            );
+          }
+          throw cause;
+        }),
       "Handover confirmed by the server.",
       () => {
         setToken(null);

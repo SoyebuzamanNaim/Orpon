@@ -50,6 +50,14 @@ test("private draft photo upload, replay, public projection and deletion use rea
   const publicImage = await fetch(`${base}/api/v1/donations/${listing.id}/photos/${secondPhoto.id}`); assert.equal(publicImage.status,200);
   const stalePublic = await fetch(`${base}/api/v1/donations/${listing.id}/photos/${secondPhoto.id}`, { headers: { cookie: "orpon-auth=synthetic-stale-session" } });
   assert.equal(stalePublic.status,200); assert.deepEqual(stalePublic.headers.getSetCookie(),[]);
-  assert.equal((await donor(`/donations/${listing.id}/photos/${secondPhoto.id}`,"DELETE",{})).status,409);
-  assert.equal((await donor(`/donations/${listing.id}/photos`,"POST",form(),{"idempotency-key":randomUUID()})).status,409);
+  // Published non-food items allow the owner to add/remove photos; outsiders remain denied.
+  const third = await donor(`/donations/${listing.id}/photos`,"POST",form(),{"idempotency-key":randomUUID()}); assert.equal(third.status,201);
+  const thirdPhoto = (await third.json()).data;
+  assert.equal((await outsider(`/donations/${listing.id}/photos/${thirdPhoto.id}`,"DELETE",{})).status,404);
+  assert.equal((await donor(`/donations/${listing.id}/photos/${thirdPhoto.id}`,"DELETE",{})).status,200);
+  const admin = await actor("admin");
+  assert.equal((await admin(`/donations/${listing.id}/photos/${secondPhoto.id}`,"DELETE",{})).status,200);
+  assert.equal((await outsider(`/donations/${listing.id}`,"DELETE",{reason:"Unauthorized delete attempt"})).status,404);
+  assert.equal((await admin(`/donations/${listing.id}`,"DELETE",{reason:"Admin cleanup of unclaimed listing"})).status,200);
+  assert.equal((await fetch(`${base}/api/v1/donations/${listing.id}`)).status,404);
 });
