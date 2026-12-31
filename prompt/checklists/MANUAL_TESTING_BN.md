@@ -6,6 +6,16 @@
 
 Live Singapore deployment: **https://orpon-mocha.vercel.app**। এই URL-এ test করলে local server/Docker চালাতে হবে না। একই private hosted accounts ব্যবহার করবে। Deployed source, CI ও live checks-এর ফল [deployment evidence](../coordination/naim/vercel-singapore.md)-এ আছে।
 
+### এখন যে sample records দিয়ে শুরু করতে পারো
+
+- `/explore`: School books, winter jackets, desks, kitchen sets, desk fans এবং sealed food packs আছে। মোট ১৩টি নতুন donation-এর মধ্যে available public records দেখা যায়; private draft, pending batch review ও fully allocated offer আলাদা আছে।
+- `/campaigns`: **A reading corner for every learner** ও **Warm layers for the season** active; **Reading room starter drive**-এ ১০টি বইয়ের confirmed contribution ও completed state আছে।
+- Donor account-এ **Laptop stands for home study** draft এবং books-এর incoming claim দেখো। Admin/handler দিয়ে seasonal vegetables-এর pending food review দেখো। Sponsor/recipient accounts-এ offered, accepted ও fulfilled support আছে।
+- Organization names: businessA → Green Basket Market; businessB → Renew Resource Centre; NGO → Community Bridge Foundation; sponsor → RouteWorks Support; community → Northside Neighbourhood Network। Account ID/password আগেরগুলোই।
+- Reservation বা scheduled task-এর সময় শেষ হলে expiry হওয়া স্বাভাবিক। নতুন claim/approval দিয়ে fresh collection window নেবে; expired food বা reservation-এর সময় জোর করে বাড়াবে না।
+
+Synthetic-data disclosure README-তে আছে; website-এ সাধারণ labels ব্যবহার করা হয়েছে। বিস্তারিত [sample-content evidence](../coordination/naim/hosted-sample-content.md)-এ আছে।
+
 Repository root: `/home/naim/Codebase/Orpon`। Node version `.nvmrc` অনুযায়ী `22.23.1`, npm `12.2.2`। Dependencies আগে থেকে থাকলে আবার install দরকার নেই। নতুন checkout হলে `npm ci`।
 
 বর্তমান `.env`-এর hosted Supabase-তে 31 December-এর অনুমোদিত upgrade-এ আগের pending 18 migration এবং নতুন campaign-area migration apply হয়েছে; সব 25 migration history-তে মিলেছে। Hosted data reset করা হয়নি। এই environment ব্যবহার করতে Docker লাগে না। Credentials অন্য কারও environment-এ copy কোরো না।

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import sharp from "sharp";
 import type { DonationDTO } from "../../src/contracts";
 import { failure, individualSession, isolateApi, success } from "./support/isolated-api";
 
@@ -63,3 +64,30 @@ test("an uncertain third photo can retry the same reservation at the photo limit
   await expect(page.getByText("Photo saved.", { exact: false })).toBeVisible();
   expect(uploads).toBe(2);
 });
+
+
+for (const width of [390, 1440]) {
+  test(`listing photo stays inside its preview without covering the title at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const photoId = "e3000000-0000-4000-8000-000000000004";
+    const future = new Date(Date.now() + 3_600_000).toISOString();
+    const listing: DonationDTO = { id: listingId, kind: "ITEM", title: "Books in good condition", description: "Clean books available for a community reading room.", category: "BOOKS", unit: "UNIT", offeredQuantity: 3, availableQuantity: 3, reservedQuantity: 0, inCustodyQuantity: 0, deliveredQuantity: 0, quarantinedQuantity: 0, withdrawnQuantity: 0, status: "PUBLISHED", area: "Northside", publicPin: { latitude: 23.81, longitude: 90.41 }, pickupWindow: { start: new Date().toISOString(), end: future }, cutoff: future, batchId: null, food: null, condition: "GOOD", synthetic: true, eligibleActions: ["REQUEST"], reasons: [], photos: [{ id: photoId, width: 800, height: 500, byteLength: 1000, contentType: "image/webp", state: "READY", canDelete: false }] };
+    const bytes = await sharp({ create: { width: 800, height: 500, channels: 3, background: "#365e69" } }).webp().toBuffer();
+    await isolateApi(page, { handle: async (route, url) => {
+      if (url.pathname === "/api/v1/donations") { await success(route, [listing], null); return true; }
+      if (url.pathname === `/api/v1/donations/${listingId}/photos/${photoId}`) { await route.fulfill({ status: 200, contentType: "image/webp", body: bytes }); return true; }
+      return false;
+    } });
+    await page.goto("/explore");
+    const photo = page.getByRole("img", { name: `Resource: ${listing.title}`, exact: true });
+    await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
+    const bounds = await photo.evaluate((image) => {
+      const visual = image.parentElement!.getBoundingClientRect();
+      const photo = image.getBoundingClientRect();
+      return { visualBottom: visual.bottom, photoBottom: photo.bottom };
+    });
+    expect(bounds.photoBottom).toBeLessThanOrEqual(bounds.visualBottom + 1);
+    await page.getByRole("heading", { name: listing.title, exact: true }).getByRole("link").click();
+    await expect(page).toHaveURL(new RegExp(`/donations/${listingId}$`));
+  });
+}

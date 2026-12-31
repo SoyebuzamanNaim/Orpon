@@ -1,5 +1,7 @@
 # Vercel Singapore deployment
 
+Latest verified release: `ab55cae087537488d68cd367bc1860c8b87a5b16`, READY production deployment `dpl_9a3KqCUaJmv5zobCzmrgs9J4R83A` in `sin1`. It includes the owner's hosted sample dataset, README disclosure, ordinary website copy, corrected listing-photo layout and the completed Groq integration. [Final CI 52929295550](https://github.com/SoyebuzamanNaim/Orpon/actions/runs/52929295550) passed 117 unit, 276 SQL assertions per path, 37 HTTP and 115 browser tests; ten live service/persona tests and four populated-page viewport checks pass. See [sample-content release evidence](hosted-sample-content.md). Earlier deployment records below are historical.
+
 The user authorized Vercel deployment in Singapore and required a pull before every push. The owner's instruction to keep account passwords out of Git and public artifacts remains in force.
 
 ## Configuration
