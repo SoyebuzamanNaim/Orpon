@@ -23,7 +23,8 @@ Environment: https://orpon-mocha.vercel.app, approximately 16:15–16:41 UTC+06.
 - [x] Business A sent a synthetic partnership request to Business B; outgoing state was Requested. Business B acceptance and history are untested.
 - [x] Business A created and published campaign `c45b5f16-8602-4ad0-be36-21dedd939897`, invited its accepted NGO partner, and pledged three books (`e25b813a-08dc-43d7-bf82-eaf6b267f285`). Confirmed remained zero. NGO joined; two organizations displayed Joined.
 - [ ] Confirmed campaign delivery and its counter increase remain untested.
-- [ ] Admin approval/rejection, separate food-review permission and synthetic recall remain untested. Admin queue was empty for pending requests; earlier approval reasons were visible.
+- [x] Admin rejected synthetic volunteer role request `9e8ada7f` at approximately 16:48 UTC+06; the applicant's separate session showed the rejected state and the same decision reason.
+- [ ] A new role approval, separate food-review permission and synthetic recall remain untested. Earlier approval reasons were visible.
 - [x] The volunteer account could not open `/portal/admin`; its `/api/v1/me` response listed no `FOOD_REVIEW` capability. The seeded admin account did list `FOOD_REVIEW`, so its observed permissions do not establish what an admin without a separate grant would receive. Trained-handler eligibility itself was not exercised.
 
 Validation: lint and typecheck passed; two targeted mocked Playwright regressions passed. Local `npm run test:db` could not connect to `127.0.0.1:54322`. No hosted DDL or deployment was performed. Existing unrelated worktree changes were preserved.
