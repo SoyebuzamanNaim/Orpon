@@ -109,6 +109,8 @@ export function AuthForm({
           {register ? "Create your account" : "Sign in to Orpon"}
         </h2>
         <form
+          method="post"
+          action={register ? "/register" : "/login"}
           onSubmit={submit}
           onInvalid={() => {
             if (error) setError("");
