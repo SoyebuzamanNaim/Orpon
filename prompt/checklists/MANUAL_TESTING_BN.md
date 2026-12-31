@@ -4,6 +4,8 @@
 
 ## 1. চালু করা এবং environment check
 
+Live Singapore deployment: **https://orpon-mocha.vercel.app**। এই URL-এ test করলে local server/Docker চালাতে হবে না। একই private hosted accounts ব্যবহার করবে। Deployed source, CI ও live checks-এর ফল [deployment evidence](../coordination/naim/vercel-singapore.md)-এ আছে।
+
 Repository root: `/home/naim/Codebase/Orpon`। Node version `.nvmrc` অনুযায়ী `22.23.1`, npm `12.2.2`। Dependencies আগে থেকে থাকলে আবার install দরকার নেই। নতুন checkout হলে `npm ci`।
 
 বর্তমান `.env`-এর hosted Supabase-তে 31 December-এর অনুমোদিত upgrade-এ আগের pending 18 migration এবং নতুন campaign-area migration apply হয়েছে; সব 25 migration history-তে মিলেছে। Hosted data reset করা হয়নি। এই environment ব্যবহার করতে Docker লাগে না। Credentials অন্য কারও environment-এ copy কোরো না।
@@ -125,4 +127,4 @@ Donor PICKUP PIN issue করবে → volunteer redeem → volunteer MARK_DELI
 
 Issue হলে লিখবে: URL, role/profile, record ID, steps, expected, actual, browser/viewport, সময়, Network status/error request ID। Password, token, private cookie বা `.env` screenshot দেবে না। Refresh-এর আগে error note করো।
 
-Hosted migrations এবং দশটি account-এর login যাচাই করা public deployment নয়। Exact-SHA HTTPS, publicly published disposable credentials for every role, physical device/camera QA, matching <=3-minute video, official eligibility/submission receipt এখনও পৃথক কাজ। Interactive browser tool unavailable থাকলে automated Playwright ফলকে manual visual review বলা যাবে না।
+Exact-SHA Singapore HTTPS, hosted migrations, দশটি account-এর live browser login/role/logout, public APIs, photo processing/privacy এবং চারটি viewport-এর automated checks পাস করেছে। Passwords তোমার নির্দেশে private রাখা হয়েছে। এখন physical device/camera ও interactive manual journey, matching <=3-minute video এবং official eligibility/submission receipt বাকি। Interactive browser tool unavailable থাকায় automated Playwright ফলকে interactive manual review বলা হয়নি।
