@@ -112,6 +112,10 @@ export function AuthForm({
           method="post"
           action={register ? "/register" : "/login"}
           onSubmit={submit}
+          onInvalid={() => {
+            if (error) setError("");
+            if (Object.keys(fields).length) setFields({});
+          }}
           className="stack"
           aria-busy={busy}
         >

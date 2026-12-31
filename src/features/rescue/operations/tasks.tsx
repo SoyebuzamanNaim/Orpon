@@ -83,7 +83,11 @@ export function TasksList() {
                       {task.pickupPoint.name}
                     </Link>
                   </h2>
-                  <Status>{label(task.stage)}</Status>
+                  <Status>
+                    {task.stage === "ASSIGNED" && task.schedule
+                      ? "Scheduled"
+                      : label(task.stage)}
+                  </Status>
                 </div>
                 <p>
                   {label(task.method)} in {task.pickupPoint.area}
@@ -273,7 +277,11 @@ function TaskRecord({
       <header className="page-heading">
         <h1>{task.pickupPoint.name}</h1>
         <div className="actions">
-          <Status>{label(task.stage)}</Status>
+          <Status>
+            {task.stage === "ASSIGNED" && task.schedule
+              ? "Scheduled"
+              : label(task.stage)}
+          </Status>
           <Status>{label(task.method)}</Status>
         </div>
       </header>
