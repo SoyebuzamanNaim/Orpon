@@ -674,14 +674,17 @@ export function CampaignDetail({ id }: { id: string }) {
                 <dd>{contribution.confirmed}</dd>
               </div>
             </dl>
-            <p className="muted">
-              Contribution reference: <code>{contribution.id}</code>
-            </p>
-            {contribution.allocationId && (
+            <details className="field-hint">
+              <summary>Reference IDs</summary>
               <p>
-                Linked allocation: <code>{contribution.allocationId}</code>
+                Contribution: <code>{contribution.id}</code>
               </p>
-            )}
+              {contribution.allocationId && (
+                <p>
+                  Linked allocation: <code>{contribution.allocationId}</code>
+                </p>
+              )}
+            </details>
           </li>
         ))}
       </ul>

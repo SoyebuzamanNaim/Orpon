@@ -111,11 +111,16 @@ export function Notifications() {
                   automatically make affected stock available again.
                 </p>
               )}
-              <p className="field-hint">
-                Activity reference: <code>{item.entityId}</code>
-              </p>
               <p className="muted">{dateText(item.createdAt)}</p>
-              {href && <Link href={href}>View related activity</Link>}
+              {href && (
+                <div className="actions">
+                  <Link href={href}>View related activity</Link>
+                </div>
+              )}
+              <details className="field-hint">
+                <summary>Reference ID</summary>
+                <code>{item.entityId}</code>
+              </details>
               {!item.readAt && (
                 <EntityForm
                   title="Acknowledge this notification"
@@ -231,9 +236,10 @@ export function Messages() {
       {selected && (
         <article className="panel stack conversation-panel">
           <h2>{readable(selected.contextType)} conversation</h2>
-          <p className="field-hint">
-            Activity reference: <code>{selected.contextId}</code>
-          </p>
+          <details className="field-hint">
+            <summary>Reference ID</summary>
+            <code>{selected.contextId}</code>
+          </details>
           <ResourceState {...messages} retry={messages.reload} />
           {messages.data && !messages.data.data.length && (
             <p>No messages yet.</p>

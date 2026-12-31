@@ -420,7 +420,8 @@ export function Sponsor() {
     <section className="stack">
       <Heading icon="items" title="In-kind support">
         Offer transport, storage, packaging, equipment or venues. Orpon does not
-        collect money or process payments.
+        collect money or process payments. Pledges count as fulfilled only after
+        recipient confirmation.
       </Heading>
       <ResourceState {...resource} retry={resource.reload} />
       {resource.data && !resource.data.data.length && (
@@ -436,9 +437,6 @@ export function Sponsor() {
               <h2>{readable(offer.category)}</h2>
               <Status>{readable(offer.state)}</Status>
             </div>
-            <p className="muted">
-              Offer reference: <code>{offer.id}</code>
-            </p>
             <p>
               Recipient organization:{" "}
               {orgNames.get(offer.targetOrganizationId) ?? (
@@ -451,6 +449,10 @@ export function Sponsor() {
             <p className="muted">
               {dateText(offer.availableFrom)} – {dateText(offer.availableUntil)}
             </p>
+            <details className="field-hint">
+              <summary>Offer ID</summary>
+              <code>{offer.id}</code>
+            </details>
             <EntityActions
               actions={[
                 ...(session?.memberships.some(
@@ -482,10 +484,6 @@ export function Sponsor() {
               output={sponsorSchema}
               refresh={resource.reload}
             />
-            <p className="muted">
-              A pledge is not fulfillment. Only a server-confirmed fulfilled
-              offer is displayed as fulfilled.
-            </p>
           </li>
         ))}
       </ul>

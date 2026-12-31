@@ -102,7 +102,8 @@ export function PickupProposals({ admin = false }: { admin?: boolean }) {
     <ResourceState {...resource} retry={resource.reload} />
     {resource.data?.data.map((point) => <article className="panel stack" key={point.id}>
       <h3>{point.name} · {readable(point.reviewState ?? (point.approved ? "APPROVED" : "PENDING"))}</h3>
-      <p>{point.area} · Reference <code>{point.id}</code></p>
+      <p>{point.area}</p>
+      <details className="field-hint"><summary>Reference ID</summary><code>{point.id}</code></details>
       <p>Hours: {point.openingHours}</p><p>Contact: {point.contactAlias}</p><p>Access: {point.accessibility}</p>
       <p>Resources: {point.allowedCategories.map(readable).join(", ")}</p>
       {admin && <EntityForm title="Decide pickup proposal" path={`/pickup-points/${point.id}/decision`} input={coordinationEndpoints.decidePickupPoint.input} output={PickupPointSchema}
