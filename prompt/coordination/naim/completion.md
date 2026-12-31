@@ -40,3 +40,8 @@ One final server-time regression additionally checks that an expired uncollected
 - Incremental migration starts at `20261231000000`, then applies every later migration; the second pass resets the disposable database and validates all migrations from blank. The final expired-availability regression passes in both paths.
 - P2–P5 application integration gates are READY. P6 public RELEASE_READY remains PENDING for the specific external evidence in [the release checklist](../../checklists/RELEASE_CHECKLIST.md).
 - Final gate/checklist/disclosure changes are documentation only and follow the exact tested implementation. No public deployment, hosted schema mutation, credential publication or submission is implied by the main-branch push.
+
+
+## Follow-up codebase quality pass
+
+The user requested another combined Naim/Jihad quality review. Six confirmed issue groups were fixed and verified; see [the detailed quality review](quality-review.md). Tested implementation `21308067b281af9563f5965d51eef3f47bca9b33` was fast-forwarded to `origin/main` after [CI 52874998091](https://github.com/SoyebuzamanNaim/Orpon/actions/runs/52874998091) passed clean install, lint, types, **94 unit tests**, build, **264 SQL assertions on each migration path**, repeated seeds, **37 HTTP tests** and **73 browser tests**, with no integration skips. Later gate/report/checklist changes are documentation only. Existing external release requirements remain pending.

@@ -1,6 +1,6 @@
 # Orpon final release checklist
 
-Application implementation `2176bedb1f1c567339c4b4da849444ebd384c7de` is integrated on public `origin/main`. [Final application CI](https://github.com/SoyebuzamanNaim/Orpon/actions/runs/52872095755) passed 86 unit, 255 SQL assertions on each migration path, 36 HTTP and 70 browser tests. Gate/checklist/disclosure updates after that implementation are documentation only. Unchecked external items are not implied by source integration.
+Application implementation `21308067b281af9563f5965d51eef3f47bca9b33` is integrated on public `origin/main`. [Final application CI](https://github.com/SoyebuzamanNaim/Orpon/actions/runs/52874998091) passed 94 unit, 264 SQL assertions on each migration path, 37 HTTP and 73 browser tests. Gate/checklist/disclosure updates after that implementation are documentation only. Unchecked external items are not implied by source integration.
 
 - [ ] Official portal notices, current eligibility and both developers' registration confirmed by the team.
 - [ ] Competition repository-age/authorship/human-help eligibility confirmed against official rules. Progressive Git history and AI disclosures are preserved; eligibility has not been adjudicated by this session.

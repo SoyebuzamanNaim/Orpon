@@ -46,3 +46,6 @@ The original product specification remains the scope authority. These checks exe
 | S16 | Pseudonymous/aggregate assisted need with organization authority; actual confirmed campaign fulfillment |
 
 M01–M18 are represented by the above cross-role workflows and the original traceability matrix. M19/T24 remain release-dependent; no public readiness is inferred. Physical food operations, true regulatory qualifications and real beneficiary outcomes are outside this synthetic demonstration.
+
+
+Latest unified quality verification: `21308067b281af9563f5965d51eef3f47bca9b33`, [CI 52874998091](https://github.com/SoyebuzamanNaim/Orpon/actions/runs/52874998091), 94 unit / 264 SQL assertions on each migration path / 37 HTTP / 73 browser tests. Additional regressions are `tests/backend/auth-client.test.ts`, the stale-cookie checks in foundation/photo HTTP suites, `tests/ui/api.test.ts`, `tests/e2e/quality-regressions.spec.ts`, and `tests/db/019_quality_validation.test.sql` / `020_live_reliability.test.sql`. No integration journeys were skipped. See [quality-review.md](quality-review.md) for reproduced defects and fixes.

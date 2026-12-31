@@ -22,8 +22,11 @@ Used Ponytail/Ponytail Audit guidance for concrete defects and minimal fixes, Ve
 ## Verification
 
 - Baseline reproductions: three browser tests and one delayed-session unit test failed on the integrated base for the expected reasons.
-- After fixes: the three focused browser regressions and all request-transport unit checks pass. Local production build, lint and typecheck pass.
-- Final clean-install, unit, incremental/blank SQL, HTTP and full browser CI: pending for this candidate; do not infer it from the base's green checks.
+- After fixes: the three focused browser regressions and all request-transport unit checks pass locally. Final production build and full-suite evidence are recorded below.
+- Final tested implementation: `21308067b281af9563f5965d51eef3f47bca9b33`, fast-forwarded to `origin/main` after [CI 52874998091](https://github.com/SoyebuzamanNaim/Orpon/actions/runs/52874998091) completed successfully.
+- Final CI: clean install, lint, typecheck, **94 unit tests**, production build, **264 SQL assertions on each incremental and blank migration path**, repeated synthetic seeds, **37 real HTTP tests** and **73 browser tests**, with no integration skips or failures.
+- Production and development dependency advisory audits both reported zero advisories. The configured private credential comparison and credential-pattern scan found zero matches in tracked files. No new dependency was added.
+- The gate/checklist documentation commit follows the tested implementation and changes no executable application, migration or test files.
 
 ## Limits
 

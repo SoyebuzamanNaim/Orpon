@@ -74,7 +74,7 @@ ORPON_RUN_BROWSER_TESTS=true npm run test:api
 
 Independent HTTP suites restart the application so unrelated setup logins do not accumulate against its production per-worker limiter. The database persists throughout, and all normal authorization, quantity, expiry, safety, rate and custody rules remain enabled. Browser journeys use independent real cookie sessions. Missing local opt-in or a matching seed manifest causes explicit skips, which are not integration evidence.
 
-CI runs clean installation, lint, types, unit tests, production build, blank and incremental migrations, SQL assertions, seed reruns, HTTP tests and browser acceptance. It uses disposable infrastructure without hosted credentials. Current counts, source revisions and failures/fixes belong in the [handoff](prompt/coordination/naim/completion.md).
+CI runs clean installation, lint, types, unit tests, production build, blank and incremental migrations, SQL assertions, seed reruns, HTTP tests and browser acceptance. It uses disposable infrastructure without hosted credentials. Current counts, source revisions and failures/fixes belong in the [handoff](prompt/coordination/naim/completion.md). The subsequent [combined codebase quality review](prompt/coordination/naim/quality-review.md) records reproduced issues, fixes and the latest complete CI evidence.
 
 ## Operational limits and release
 
