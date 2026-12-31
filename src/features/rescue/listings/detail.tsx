@@ -1,10 +1,11 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { PageHeading } from "@/components/page-heading";
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   CreateClaimInputSchema,
   type DonationDTO,
@@ -24,6 +25,11 @@ import {
 import { ActivityHistory } from "@/features/community/completion";
 import { DonationPhotos } from "./photos";
 import { DonationLifecycle } from "./editor";
+
+const ResourceMap = dynamic(() => import("@/components/resource-map"), {
+  ssr: false,
+  loading: () => <LoadingState />,
+});
 
 export function DonationDetail({ id }: { id: string }) {
   const { session, activeOrganizationId } = useSession();
@@ -52,6 +58,18 @@ function ScopedDonationDetail({ id }: { id: string }) {
   const [needId, setNeedId] = useState(params.get("needId") ?? "");
   const effectiveScope = scope === activeOrganizationId ? scope : "";
   const [quantityError, setQuantityError] = useState("");
+  const pinId = item?.id;
+  const pinTitle = item?.title;
+  const pinLat = item?.publicPin.latitude;
+  const pinLng = item?.publicPin.longitude;
+  const mapItems = useMemo(
+    () =>
+      pinId && pinTitle !== undefined && pinLat !== undefined && pinLng !== undefined
+        ? [{ id: pinId, title: pinTitle, publicPin: { latitude: pinLat, longitude: pinLng } }]
+        : [],
+    [pinId, pinTitle, pinLat, pinLng],
+  );
+  const noopSelect = useCallback(() => {}, []);
   useEffect(() => {
     let alive = true;
     void rescueApi
@@ -266,6 +284,18 @@ function ScopedDonationDetail({ id }: { id: string }) {
                 </div>
               )}
             </dl>
+          </article>
+          <article className="panel stack">
+            <h2>Approximate pickup area</h2>
+            <p className="muted">
+              {item.area} · Rounded public location to protect private
+              addresses.
+            </p>
+            <ResourceMap
+              items={mapItems}
+              selectedId={item.id}
+              onSelect={noopSelect}
+            />
           </article>
           {item.food && (
             <article className="panel stack">

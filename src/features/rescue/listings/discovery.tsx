@@ -89,7 +89,6 @@ function DonationDiscovery({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState("");
-  const [mapVisible, setMapVisible] = useState(false);
   const [revision, setRevision] = useState(0);
   useEffect(() => {
     let alive = true;
@@ -259,16 +258,6 @@ function DonationDiscovery({
                 : `${items.length} ${items.length === 1 ? "offer" : "offers"} on this page`}
           </p>
         </div>
-        {!mine && (
-          <Button
-            variant="secondary"
-            aria-pressed={mapVisible}
-            onClick={() => setMapVisible(!mapVisible)}
-          >
-            <ProductIcon name="need" size={18} />
-            {mapVisible ? "Hide map" : "Show map"}
-          </Button>
-        )}
       </div>
       {query.minLatitude !== undefined && (
         <div className="actions">
@@ -312,44 +301,37 @@ function DonationDiscovery({
           donor publishes them.
         </EmptyState>
       )}
-      <div className={!mine && mapVisible ? "rescue-discovery" : "stack"}>
-        <div
-          className={mapVisible ? "stack" : "rescue-card-grid"}
-          aria-busy={loading}
-        >
-          {items.map((item) => (
-            <div key={item.id} className="stack">
-              <DonationCard
-                item={item}
-                selected={item.id === selected}
-                onSelect={
-                  !mine && mapVisible ? () => setSelected(item.id) : undefined
-                }
-              />
-              {mine &&
-                item.status === "DRAFT" &&
-                item.eligibleActions.includes("EDIT") && (
-                  <Link
-                    className="button secondary"
-                    href={`/portal/donations/${item.id}/edit`}
-                  >
-                    Edit draft
-                  </Link>
-                )}
-            </div>
-          ))}
-        </div>
-        {!mine && mapVisible && (
-          <aside className="rescue-map-panel panel stack">
-            <h2>Near your community</h2>
-            <ResourceMap
-              items={items}
-              selectedId={selected}
-              onSelect={setSelected}
-              onBounds={bounds}
+      {!mine && (
+        <section className="panel stack" aria-label="Resource map">
+          <h2>Near your community</h2>
+          <ResourceMap
+            items={items}
+            selectedId={selected}
+            onSelect={setSelected}
+            onBounds={bounds}
+          />
+        </section>
+      )}
+      <div className="rescue-card-grid" aria-busy={loading}>
+        {items.map((item) => (
+          <div key={item.id} className="stack">
+            <DonationCard
+              item={item}
+              selected={item.id === selected}
+              onSelect={!mine ? () => setSelected(item.id) : undefined}
             />
-          </aside>
-        )}
+            {mine &&
+              item.status === "DRAFT" &&
+              item.eligibleActions.includes("EDIT") && (
+                <Link
+                  className="button secondary"
+                  href={`/portal/donations/${item.id}/edit`}
+                >
+                  Edit draft
+                </Link>
+              )}
+          </div>
+        ))}
       </div>
       {cursor && !loading && (
         <Button

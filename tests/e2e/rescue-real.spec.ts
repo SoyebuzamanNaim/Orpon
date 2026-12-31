@@ -247,7 +247,7 @@ test.describe("P2 real disposable synthetic rescue browser journey", () => {
       const claim = (await checked(await request, 201)).data;
       expect(claim.state).toBe("REQUESTED");
       await expect(
-        receiver.page.getByText("A request is not a confirmed reservation.", {
+        receiver.page.getByText("A request is not a confirmed reservation", {
           exact: false,
         }),
       ).toBeVisible();
