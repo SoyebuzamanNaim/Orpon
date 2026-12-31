@@ -12,6 +12,8 @@ import {
 import {
   VerificationDecisionInputSchema,
   AdminUserActionInputSchema,
+  AccountStateSchema,
+  RoleSchema,
   VerificationStateSchema,
   type VerificationDTO,
   type AdminUserDTO,
@@ -86,6 +88,7 @@ function VerificationReview({
         <Status>{request.state.toLowerCase()}</Status>
         <h3>{verificationTargetLabel(request.target)}</h3>
         <p className="muted">Request {request.id.slice(0, 8)}</p>
+        <p className="muted">Applicant account: {request.requesterUserId}</p>
       </div>
       <p>{request.details}</p>
       {request.reason && <p>Previous review — {request.reason}</p>}
@@ -320,6 +323,7 @@ function UserModeration({
   return (
     <article className="panel stack">
       <h3>{user.displayName}</h3>
+      <p className="muted">Account: {user.userId}</p>
       <Status>{user.state.toLowerCase()}</Status>
       <p>
         {user.roles
@@ -360,11 +364,18 @@ function UserDirectory({ currentUserId }: { currentUserId: string }) {
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [role, setRole] = useState("");
+  const [accountState, setAccountState] = useState("");
   const requestVersion = useRef({ value: 0 });
   const load = useCallback(() => {
     const version = ++requestVersion.current.value;
     return api
-      .listUsers({ limit: 20, cursor })
+      .listUsers({
+        limit: 20,
+        cursor,
+        ...(role && { role: RoleSchema.parse(role) }),
+        ...(accountState && { state: AccountStateSchema.parse(accountState) }),
+      })
       .then((result) => {
         if (version === requestVersion.current.value) {
           setUsers(result.data);
@@ -381,7 +392,7 @@ function UserDirectory({ currentUserId }: { currentUserId: string }) {
       .finally(() => {
         if (version === requestVersion.current.value) setLoading(false);
       });
-  }, [cursor]);
+  }, [cursor, role, accountState]);
   useEffect(() => {
     const requestState = requestVersion.current;
     void load();
@@ -392,6 +403,20 @@ function UserDirectory({ currentUserId }: { currentUserId: string }) {
   return (
     <section className="stack">
       <h2>Account moderation</h2>
+      <div className="actions">
+        <Field label="Filter by role">
+          <select value={role} onChange={(event) => { setRole(event.target.value); setCursor(undefined); setLoading(true); }}>
+            <option value="">All roles</option>
+            {RoleSchema.options.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ").toLowerCase()}</option>)}
+          </select>
+        </Field>
+        <Field label="Filter by account status">
+          <select value={accountState} onChange={(event) => { setAccountState(event.target.value); setCursor(undefined); setLoading(true); }}>
+            <option value="">All statuses</option>
+            {AccountStateSchema.options.map((value) => <option key={value} value={value}>{value.toLowerCase()}</option>)}
+          </select>
+        </Field>
+      </div>
       {loading ? (
         <LoadingState />
       ) : error ? (
