@@ -80,6 +80,7 @@ test.describe("real disposable enhancement workflows",()=>{
       await business.page.getByRole("button",{name:"Save donation",exact:true}).click();
       const draftResponse=await created;expect(draftResponse.status()).toBe(201);const draft=(await draftResponse.json()).data;expect(draft.status).toBe("DRAFT");
       await business.page.getByRole("link",{name:"View saved donation",exact:true}).click();
+      await expect(business.page.getByRole("heading",{name,exact:true})).toBeVisible();
       const bytes=await sharp({create:{width:16,height:16,channels:3,background:"#ff00ff"}}).png().toBuffer();
       await business.page.getByLabel("Resource photo",{exact:true}).setInputFiles({name:"synthetic.png",mimeType:"image/png",buffer:bytes});
       const [image] = await Promise.all([
