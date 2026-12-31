@@ -125,4 +125,4 @@ export type ClaimDTO = z.infer<typeof ClaimSchema>;
 export type TaskDTO = z.infer<typeof TaskSchema>;
 
 // Multipart uploads use the same cookie/origin boundary; the idempotency key is a UUID.
-export const donationPhotoUploadEndpoint = { method: "POST", path: `${API_BASE}/donations/{id}/photos`, mediaType: "multipart/form-data", field: "file", maxBytes: 5 * 1024 * 1024, output: successSchema(DonationPhotoSchema) } as const;
+export const donationPhotoUploadEndpoint = { method: "POST", path: `${API_BASE}/donations/{id}/photos`, mediaType: "multipart/form-data", field: "file", maxBytes: 4 * 1024 * 1024, output: successSchema(DonationPhotoSchema) } as const;

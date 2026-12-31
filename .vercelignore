@@ -1,0 +1,35 @@
+# Private configuration and local credentials must never enter an upload.
+.env*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+demo-accounts-*.json
+*-demo-accounts.md
+
+# Database maintenance and test data are not part of the deployed application.
+supabase/
+tests/
+prompt/
+scripts/seed-demo.mjs
+scripts/test-api-local.mjs
+scripts/local-db.mjs
+scripts/db-diagnostics.mjs
+
+# Workstation, generated build and browser artifacts.
+.git/
+.agents/
+.cache/
+.idea/
+.vscode/
+.next/
+node_modules/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/
+*.log
+*.tsbuildinfo
+*.local-backup.json

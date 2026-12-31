@@ -5,6 +5,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { successSchema } from "@/contracts/common";
 import type { DonationDTO } from "@/contracts";
+import { donationPhotoUploadEndpoint } from "@/contracts/rescue";
 import { Button, Field, Notice } from "@/components/ui";
 import { requestEndpoint } from "@/lib/client/api";
 import { uploadPhoto } from "@/lib/client/photos";
@@ -53,10 +54,10 @@ export function DonationPhotos({ listing, reload }: { listing: DonationDTO; relo
     {failed.length > 0 && <Button variant="secondary" onClick={() => setFailed([])}>Retry photo loading</Button>}
     {error && <Notice tone="error">{error}</Notice>}{message && <Notice tone="success">{message}</Notice>}
     {editable && <form ref={form} className="stack" onSubmit={upload}>
-      <Field label="Synthetic resource photo" hint="Up to three still JPEG, PNG or WebP photos, 5 MiB and 16 megapixels each. Do not include people, identity documents or private locations. Location metadata is removed.">
+      <Field label="Synthetic resource photo" hint="Up to three still JPEG, PNG or WebP photos, 4 MiB and 16 megapixels each. Do not include people, identity documents or private locations. Location metadata is removed.">
         <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy || full} required onChange={(event) => {
           const selected = event.target.files?.[0]; setMessage(""); setError("");
-          if (selected && (selected.size > 5 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(selected.type))) { setFile(null); setError("Choose a JPEG, PNG or WebP image up to 5 MiB."); return; }
+          if (selected && (selected.size > donationPhotoUploadEndpoint.maxBytes || !["image/jpeg", "image/png", "image/webp"].includes(selected.type))) { setFile(null); setError("Choose a JPEG, PNG or WebP image up to 4 MiB."); return; }
           setFile(selected ?? null); setUploadKey(crypto.randomUUID());
         }} />
       </Field>

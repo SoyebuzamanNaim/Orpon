@@ -3,16 +3,16 @@ import sharp from "sharp";
 import { createHash, randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { IdSchema, successSchema } from "@/contracts/common";
-import { DonationPhotoSchema } from "@/contracts/rescue";
+import { donationPhotoUploadEndpoint, DonationPhotoSchema } from "@/contracts/rescue";
 import { createRequestClient } from "@/server/auth/client";
 import { policy } from "@/server/config/env";
 import { ApiFailure, checkOrigin, errorEnvelope, parse, providerFailure, readJson } from "@/server/http";
 
-export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+export const MAX_PHOTO_BYTES = donationPhotoUploadEndpoint.maxBytes;
 const BUCKET = "orpon-resource-photos";
 
 export async function normalizePhoto(bytes: Uint8Array, contentType: string) {
-  if (!bytes.length || bytes.length > MAX_PHOTO_BYTES || !["image/jpeg", "image/png", "image/webp"].includes(contentType)) throw new ApiFailure("VALIDATION_ERROR", "Choose a JPEG, PNG or WebP image up to 5 MiB.");
+  if (!bytes.length || bytes.length > MAX_PHOTO_BYTES || !["image/jpeg", "image/png", "image/webp"].includes(contentType)) throw new ApiFailure("VALIDATION_ERROR", "Choose a JPEG, PNG or WebP image up to 4 MiB.");
   const signature = contentType === "image/png" ? Buffer.from(bytes.subarray(0, 8)).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
     : contentType === "image/jpeg" ? bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255
     : Buffer.from(bytes.subarray(0, 4)).toString() === "RIFF" && Buffer.from(bytes.subarray(8, 12)).toString() === "WEBP";
@@ -43,7 +43,7 @@ async function readPhoto(request: Request) {
       const chunk = await reader.read();
       if (chunk.done) break;
       size += chunk.value.byteLength;
-      if (size > MAX_PHOTO_BYTES + 65_536) { await reader.cancel(); throw new ApiFailure("VALIDATION_ERROR", "Choose an image up to 5 MiB."); }
+      if (size > MAX_PHOTO_BYTES + 65_536) { await reader.cancel(); throw new ApiFailure("VALIDATION_ERROR", "Choose an image up to 4 MiB."); }
       chunks.push(chunk.value);
     }
   } finally { reader.releaseLock(); }

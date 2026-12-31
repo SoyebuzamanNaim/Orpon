@@ -4,6 +4,9 @@ vi.mock("server-only", () => ({}));
 import { normalizePhoto, MAX_PHOTO_BYTES } from "@/server/photos";
 
 describe("resource photo processing", () => {
+  it("leaves multipart headroom below the hosting request-body ceiling", () => {
+    expect(MAX_PHOTO_BYTES + 65_536).toBeLessThan(4_500_000);
+  });
   it("strips metadata, applies orientation and emits a bounded WebP", async () => {
     const input = await sharp({ create: { width: 32, height: 16, channels: 3, background: "#ff00ff" } }).withMetadata({ orientation: 6 }).jpeg().toBuffer();
     expect((await sharp(input).metadata()).exif).toBeDefined();

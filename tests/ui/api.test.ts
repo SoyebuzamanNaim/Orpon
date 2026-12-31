@@ -26,6 +26,13 @@ afterEach(() => {
 });
 
 describe("browser request transport and frozen rescue input", () => {
+  it("rejects an oversized photo before it reaches the hosting gateway", async () => {
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    vi.stubGlobal("navigator", { onLine: true });
+    await expect(uploadPhoto(id, new File([new Uint8Array(4 * 1024 * 1024 + 1)], "large.png", { type: "image/png" }), id)).rejects.toMatchObject({ code: "VALIDATION_ERROR", status: 400 });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
   it("blocks offline mutations before fetch and does not queue them", async () => {
     const fetcher = vi.fn();
     vi.stubGlobal("fetch", fetcher);

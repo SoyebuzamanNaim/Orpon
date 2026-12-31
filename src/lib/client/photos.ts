@@ -5,6 +5,7 @@ import { ApiRequestError, sessionExpiryGuard } from "./api";
 export async function uploadPhoto(listingId: string, file: File, key: string) {
   if (!IdSchema.safeParse(listingId).success || !IdSchema.safeParse(key).success) throw new ApiRequestError("Reopen this donation before uploading.", "VALIDATION_ERROR");
   if (!navigator.onLine) throw new ApiRequestError("Reconnect before uploading a photo.", "OFFLINE");
+  if (file.size > donationPhotoUploadEndpoint.maxBytes || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new ApiRequestError("Choose a JPEG, PNG or WebP image up to 4 MiB.", "VALIDATION_ERROR", {}, 400);
   const body = new FormData(); body.set("file", file);
   const expireSession = sessionExpiryGuard();
   let response: Response;

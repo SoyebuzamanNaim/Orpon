@@ -43,7 +43,7 @@ The migrations create private application tables, explicit user-scoped RPC grant
 | Sponsors and AI | In-kind offers with independent recipient confirmation; optional categorical AI wording with an editable manual path. No money or safety certification. |
 | PWA and access | Responsive layouts, keyboard support, public-only offline fallback, map/list fallback and optional camera scanning with manual PIN entry. |
 
-Photos accept at most three still JPEG/PNG/WebP files per draft, up to 5 MiB and 16 megapixels each. The server limits decoding, applies orientation, removes metadata, resizes and stores bounded WebP output. Only completed photos are public; donors can remove interrupted uploads. Images are synthetic and do not prove condition or food safety.
+Photos accept at most three still JPEG/PNG/WebP files per draft, up to 4 MiB and 16 megapixels each. This leaves multipart headroom below Vercel's default request-body limit. The server limits decoding, applies orientation, removes metadata, resizes and stores bounded WebP output. Only completed photos are public; donors can remove interrupted uploads. Images are synthetic and do not prove condition or food safety.
 
 ## Synthetic accounts
 
