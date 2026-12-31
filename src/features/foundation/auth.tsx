@@ -118,7 +118,15 @@ export function AuthForm({ register = false }: { register?: boolean }) {
               />
             </Field>
           )}
-          <Field label="Email" error={fields.email?.[0]}>
+          <Field
+            label="Email"
+            error={fields.email?.[0]}
+            hint={
+              register
+                ? "Use a fictional .test email, such as neighbor@demo.orpon.test."
+                : undefined
+            }
+          >
             <input
               name="email"
               type="email"
