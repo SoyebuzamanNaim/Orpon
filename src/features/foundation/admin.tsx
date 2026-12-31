@@ -157,7 +157,7 @@ function VerificationReview({
   );
 }
 
-function VerificationQueue() {
+function VerificationQueue({ onReviewed }: { onReviewed: () => void }) {
   const [requests, setRequests] = useState<VerificationDTO[]>([]);
   const [state, setState] = useState("PENDING");
   const [cursor, setCursor] = useState<string | undefined>();
@@ -200,6 +200,7 @@ function VerificationQueue() {
   }, [load]);
   async function reviewed() {
     await load();
+    onReviewed();
     setNotice(
       "Review list refreshed. Each request shows its current server status.",
     );
@@ -358,7 +359,7 @@ function UserModeration({
   );
 }
 
-function UserDirectory({ currentUserId }: { currentUserId: string }) {
+function UserDirectory({ currentUserId, reviewVersion }: { currentUserId: string; reviewVersion: number }) {
   const [users, setUsers] = useState<AdminUserDTO[]>([]);
   const [cursor, setCursor] = useState<string | undefined>();
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -392,7 +393,7 @@ function UserDirectory({ currentUserId }: { currentUserId: string }) {
       .finally(() => {
         if (version === requestVersion.current.value) setLoading(false);
       });
-  }, [cursor, role, accountState]);
+  }, [cursor, role, accountState, reviewVersion]);
   useEffect(() => {
     const requestState = requestVersion.current;
     void load();
@@ -476,6 +477,7 @@ function UserDirectory({ currentUserId }: { currentUserId: string }) {
 
 export function AdminPage() {
   const { session, status } = useSession();
+  const [reviewVersion, setReviewVersion] = useState(0);
   if (status === "loading") return <LoadingState />;
   const review = session?.capabilities.includes("VERIFICATION_REVIEW");
   const moderate = session?.capabilities.includes("USER_MODERATE");
@@ -494,11 +496,12 @@ export function AdminPage() {
           decision.
         </p>
       </PageHeading>
-      {review && <VerificationQueue key={`reviews-${session.userId}`} />}
+      {review && <VerificationQueue key={`reviews-${session.userId}`} onReviewed={() => setReviewVersion((value) => value + 1)} />}
       {moderate && (
         <UserDirectory
           key={`users-${session.userId}`}
           currentUserId={session.userId}
+          reviewVersion={reviewVersion}
         />
       )}
     </div>

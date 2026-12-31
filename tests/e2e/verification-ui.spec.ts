@@ -133,10 +133,12 @@ test.describe("P1 isolated verification and review browser interactions", () => 
   }) => {
     let decision: unknown;
     let approved = false;
+    let accountReads = 0;
     await isolateApi(page, {
       session: adminSession,
       handle: async (route, url) => {
         if (url.pathname === "/api/v1/admin/users") {
+          accountReads++;
           await success(route, [], null);
           return true;
         }
@@ -189,6 +191,7 @@ test.describe("P1 isolated verification and review browser interactions", () => 
     await expect(
       page.getByRole("heading", { name: "No requests in this queue" }),
     ).toBeVisible();
+    await expect.poll(() => accountReads).toBeGreaterThan(1);
     expect(decision).toEqual({
       action: "APPROVE",
       reason: "Synthetic independent review.",
