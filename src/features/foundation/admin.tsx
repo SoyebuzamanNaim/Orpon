@@ -393,14 +393,14 @@ function UserDirectory({ currentUserId, reviewVersion }: { currentUserId: string
       .finally(() => {
         if (version === requestVersion.current.value) setLoading(false);
       });
-  }, [cursor, role, accountState, reviewVersion]);
+  }, [cursor, role, accountState]);
   useEffect(() => {
     const requestState = requestVersion.current;
     void load();
     return () => {
       requestState.value++;
     };
-  }, [load]);
+  }, [load, reviewVersion]);
   return (
     <section className="stack">
       <h2>Account moderation</h2>
